@@ -44,6 +44,34 @@
   @keyframes sp { to { transform:rotate(360deg); } }
   .credit { text-align:center; padding:18px 10px 24px; font-size:12px; direction:ltr; }
   .credit a { color:var(--muted); text-decoration:none; font-weight:bold; letter-spacing:.5px; }
+
+  /* ===== مساعد المنيو ===== */
+  .item.flash { box-shadow:0 0 0 3px var(--acc); transition:box-shadow .3s; }
+  #aiFab { position:fixed; z-index:20; bottom:16px; left:16px; display:none; flex-direction:column; align-items:center; gap:4px; }
+  [dir=ltr] #aiFab { left:auto; right:16px; }
+  #aiFab.on { display:flex; }
+  #aiFab small { font-size:11px; font-weight:bold; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:1px 8px; }
+  #aiBtn { width:56px; height:56px; border-radius:50%; border:0; background:var(--acc); color:#fff; font-size:26px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  #aiPanel { position:fixed; z-index:21; bottom:96px; left:16px; width:min(370px, calc(100vw - 32px)); max-height:min(540px, calc(100vh - 120px));
+             display:none; flex-direction:column; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.25); overflow:hidden; }
+  [dir=ltr] #aiPanel { left:auto; right:16px; }
+  #aiPanel.open { display:flex; }
+  #aiHead { background:var(--head); color:#fff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; font-weight:bold; }
+  #aiHead button { background:transparent; border:0; color:#fff; font-size:22px; cursor:pointer; line-height:1; }
+  #aiLog { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; min-height:170px; background:var(--bg); }
+  .aiMsg { max-width:88%; padding:8px 12px; border-radius:12px; font-size:14px; line-height:1.7; white-space:pre-line; }
+  .aiMsg.bot { align-self:flex-start; background:var(--card); border:1px solid var(--line); }
+  .aiMsg.me { align-self:flex-end; background:var(--acc); color:#fff; }
+  .aiList { align-self:stretch; display:flex; flex-direction:column; gap:6px; }
+  .aiList button, .aiList a { text-align:start; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:7px 10px; font:inherit; font-size:13px; cursor:pointer; text-decoration:none; display:block; }
+  .aiList button b { color:var(--acc); }
+  .aiList small { display:block; color:var(--muted); font-size:12px; }
+  #aiChips { display:flex; gap:6px; padding:8px 10px 4px; overflow-x:auto; scrollbar-width:none; border-top:1px solid var(--line); }
+  #aiChips::-webkit-scrollbar { display:none; }
+  #aiChips button { flex:none; background:transparent; color:var(--acc); border:1px solid var(--acc); border-radius:14px; padding:4px 10px; font:inherit; font-size:12px; font-weight:bold; cursor:pointer; }
+  #aiForm { display:flex; gap:6px; padding:8px 10px 10px; }
+  #aiForm input { flex:1; min-width:0; padding:9px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; font-size:16px; background:var(--bg); color:var(--ink); }
+  #aiForm button { border:0; border-radius:10px; padding:0 14px; background:var(--acc); color:#fff; font:inherit; font-weight:bold; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -124,12 +152,14 @@
     h += '<nav class="tabs" id="tabs">' + secs.map((s, k) =>
       '<a href="#s' + k + '" target="_self" onclick="go(event,' + k + ')">' + esc(pick(s, 'name')) + '</a>').join('') + '</nav><main>';
 
+    window.AI_ITEMS = [];
     secs.forEach((s, k) => {
       h += '<h2 id="s' + k + '">' + esc(pick(s, 'name')) + '</h2>';
-      s.items.forEach(it => {
+      s.items.forEach((it, j) => {
         const d = pick(it, 'desc');
         const off = it.available === false;
-        h += '<div class="item' + (off ? ' off' : '') + '">' +
+        window.AI_ITEMS.push({ id: 'it' + k + '_' + j, it, sec: s });
+        h += '<div class="item' + (off ? ' off' : '') + '" id="it' + k + '_' + j + '">' +
              (it.image ? '<img loading="lazy" src="' + img(it.image, 300) + '" alt="">' : '') +
              '<div class="t"><b>' + esc(pick(it, 'name')) + '</b>' + (off ? '<span class="badge">' + T[L].off + '</span>' : '') +
              (d ? '<p>' + esc(d) + '</p>' : '') +
@@ -140,6 +170,7 @@
     });
     app.innerHTML = h + '</main>';
     spy();
+    if (window.aiReady) window.aiReady();
   }
 
   function go(e, k) {
@@ -188,6 +219,349 @@
   }
 
   load();
+</script>
+
+<div id="aiFab"><small id="aiNote"></small><button type="button" id="aiBtn" aria-label="assistant">💬</button></div>
+<div id="aiPanel" role="dialog">
+  <div id="aiHead"><span id="aiTitle"></span><button type="button" id="aiClose" aria-label="close">×</button></div>
+  <div id="aiLog"></div>
+  <div id="aiChips"></div>
+  <form id="aiForm" autocomplete="off"><input type="text" id="aiInput" maxlength="120"><button type="submit" id="aiSend"></button></form>
+</div>
+<script>
+(function () {
+  // ================= النصوص =================
+  const TX = {
+    ar: {
+      note: 'اسأل المنيو', title: 'مساعد المنيو 🤖', ph: 'اسأل عن أي صنف أو سعره…', send: 'إرسال',
+      hi: 'أهلاً بيك في {name} 👋\nأنا مساعد المنيو. اسألني عن أي صنف أو سعره، أو قولّي ميزانيتك، أو خليني أرشّحلك حاجة، أو نلعب فزورة 🧩',
+      today: 'ممكن أقترح عليك تجرب دول النهارده 😋', todayChip: '⭐ اقتراح النهارده',
+      chips: [['🔎 عندكم إيه؟', 'sections'], ['🎲 رشّحلي', 'recommend'], ['💰 أرخص حاجة', 'cheap'], ['🔥 سعرات قليلة', 'light'], ['🧩 فزورة', 'riddle'], ['📞 التواصل', 'contact']],
+      sections: 'المنيو فيه الأقسام دي، اختار قسم:', items: 'لقيت دول 👇 دوس على أي صنف وأوديك عنده:',
+      none: 'ملقتش "{q}" في المنيو 🤔\nجرّب كلمة تانية، أو شوف الأقسام.', cheap: 'أرخص حاجات في المنيو 💰', exp: 'أغلى حاجات في المنيو ✨',
+      light: 'أقل حاجات في السعرات 🔥', noCal: 'صاحب المطعم لسه مكتبش السعرات الحرارية للأصناف.',
+      rec: 'جرّب دول 😋', budget: 'بـ {n} تقدر تطلب حاجة من دول 👇', noBudget: 'مفيش حاجة بـ {n} أو أقل، بس دي أرخص حاجات عندنا:',
+      contact: 'تقدر تتواصل معانا من هنا 👇', noContact: 'صاحب المطعم لسه محطّش بيانات التواصل.',
+      greet: 'أهلاً بيك 👋 اسألني عن أي صنف، أو اطلب ترشيح، أو نلعب فزورة 🧩', thanks: 'العفو! بالهنا والشفا 😊',
+      off: 'غير متاح', cal: 'سعرة',
+      riddle: '🧩 فزورة:\n{q}', riddleHint: 'اكتب الإجابة تحت 👇 (أو اكتب "مش عارف")',
+      right: ['برافو عليك! انت شاطر 👏', 'صح! انت شاطر جداً 🌟', 'عاش! إجابة صح 💯 انت شاطر', 'الله عليك! انت شاطر 🏆'],
+      wrong: 'إجابة غلط 😅\nالإجابة الصح: «{a}»\nولا يهمك، هديك فرصة تانية 💪',
+      giveup: 'الإجابة: «{a}» 😉\nولا يهمك، هديك فرصة تانية 💪',
+      another: '🧩 فزورة تانية', stopped: 'تمام، وقفنا الفوازير 👍 اسألني عن أي حاجة في المنيو.'
+    },
+    en: {
+      note: 'Ask the menu', title: 'Menu assistant 🤖', ph: 'Ask about any item or price…', send: 'Send',
+      hi: 'Welcome to {name} 👋\nI\'m the menu assistant. Ask me about any item or its price, tell me your budget, let me recommend something, or let\'s play a riddle 🧩',
+      today: 'May I suggest you try these today 😋', todayChip: '⭐ Today\'s picks',
+      chips: [['🔎 What do you have?', 'sections'], ['🎲 Recommend', 'recommend'], ['💰 Cheapest', 'cheap'], ['🔥 Low calories', 'light'], ['🧩 Riddle', 'riddle'], ['📞 Contact', 'contact']],
+      sections: 'The menu has these sections, pick one:', items: 'Here you go 👇 Tap any item to jump to it:',
+      none: 'I couldn\'t find "{q}" on the menu 🤔\nTry another word, or browse the sections.', cheap: 'Cheapest items 💰', exp: 'Most expensive items ✨',
+      light: 'Lowest-calorie items 🔥', noCal: 'Calories haven\'t been added for the items yet.',
+      rec: 'Try these 😋', budget: 'With {n} you can order 👇', noBudget: 'Nothing at {n} or less, but here are our cheapest items:',
+      contact: 'You can reach us here 👇', noContact: 'Contact details haven\'t been added yet.',
+      greet: 'Hello 👋 Ask me about any item, ask for a recommendation, or let\'s play a riddle 🧩', thanks: 'You\'re welcome! Enjoy 😊',
+      off: 'Unavailable', cal: 'kcal',
+      riddle: '🧩 Riddle:\n{q}', riddleHint: 'Type your answer below 👇 (or type "I don\'t know")',
+      right: ['Correct! You\'re smart 👏', 'Right! You\'re really smart 🌟', 'Well done, that\'s right 💯'],
+      wrong: 'Not quite 😅\nThe answer is: «{a}»\nNo worries, here\'s another chance 💪',
+      giveup: 'The answer is: «{a}» 😉\nNo worries, here\'s another chance 💪',
+      another: '🧩 Another riddle', stopped: 'OK, riddles stopped 👍 Ask me anything about the menu.'
+    }
+  };
+  const lg = () => TX[L] || TX.ar;
+  const $a = id => document.getElementById(id);
+
+  // ================= أدوات النص =================
+  const NR = s => String(s == null ? '' : s).toLowerCase()
+    .replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim()
+    .split(' ').map(w => w.replace(/^(بال|وال|فال|كال|لل)(?=.{3,}$)/, '').replace(/^ال(?=.{3,}$)/, '')).join(' ');
+  const lev = (a, b) => { if (Math.abs(a.length - b.length) > 1) return 2; let p = []; for (let j = 0; j <= b.length; j++) p[j] = j;
+    for (let i = 1; i <= a.length; i++) { let prev = p[0]; p[0] = i; for (let j = 1; j <= b.length; j++) { const t = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } } return p[b.length]; };
+  const has = (q, list) => { const pq = ' ' + q + ' ', toks = q.split(' ');
+    return list.some(k => { k = NR(k); if (!k) return false; return k.indexOf(' ') > -1 ? pq.includes(' ' + k + ' ') : toks.some(t => t === k || (k.length >= 4 && t.startsWith(k))); }); };
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+
+  const K = {
+    today: ['النهارده', 'انهارده', 'النهاردة', 'اليوم', 'today', 'special', 'specials'],
+    riddle: ['فزوره', 'فوازير', 'لغز', 'الغاز', 'العب', 'لعبه', 'نلعب', 'riddle', 'riddles', 'puzzle', 'game', 'play'],
+    cheap: ['ارخص', 'رخيص', 'اقل سعر', 'cheapest', 'cheap', 'lowest price'],
+    exp: ['اغلي', 'غالي', 'اعلي سعر', 'most expensive', 'expensive'],
+    rec: ['رشح', 'رشحلي', 'ترشح', 'اقتراح', 'اقترح', 'تنصح', 'انصحني', 'احسن حاجه', 'افضل حاجه', 'اطلب ايه', 'اكل ايه', 'اشرب ايه', 'مش عارف اطلب', 'recommend', 'suggest', 'what should i'],
+    light: ['سعرات', 'كالوري', 'دايت', 'رجيم', 'خفيف', 'صحي', 'calorie', 'calories', 'kcal', 'diet', 'healthy'],
+    secs: ['اقسام', 'المنيو', 'منيو', 'عندكم ايه', 'فيه ايه', 'ايه الموجود', 'menu', 'sections', 'categories', 'what do you have'],
+    contact: ['رقم', 'تليفون', 'تلفون', 'موبايل', 'واتساب', 'واتس', 'اتصل', 'اكلمكم', 'عنوان', 'مكانكم', 'لوكيشن', 'انستجرام', 'فيسبوك', 'phone', 'call', 'whatsapp', 'address', 'location', 'instagram', 'facebook', 'contact'],
+    greet: ['اهلا', 'ازيك', 'مرحبا', 'السلام', 'هاي', 'صباح الخير', 'مساء الخير', 'hello', 'hi', 'hey'],
+    thanks: ['شكرا', 'تسلم', 'متشكر', 'ميرسي', 'thanks', 'thank you'],
+    stop: ['خلاص', 'كفايه', 'مش عايز', 'مش عاوز', 'بطل', 'stop', 'enough', 'no more', 'cancel'],
+    giveup: ['مش عارف', 'معرفش', 'مش عارفه', 'قولي', 'الاجابه', 'الحل', 'استسلم', 'give up', 'i dont know', 'dont know', 'idk', 'tell me'],
+    budget: ['معايا', 'معي', 'ميزانيه', 'ميزانيتي', 'اقل من', 'تحت', 'budget', 'under', 'less than', 'i have']
+  };
+  const STOP = new Set(['عندكم', 'عندك', 'فيه', 'في', 'عايز', 'عاوز', 'عايزه', 'اريد', 'ممكن', 'لو', 'سمحت', 'من', 'على', 'علي', 'عن', 'ايه', 'اي', 'هل', 'بكام', 'سعر', 'كام', 'تمن',
+    'هو', 'هي', 'ده', 'دي', 'واحد', 'حاجه', 'لي', 'ليا', 'انا', 'do', 'you', 'have', 'is', 'there', 'a', 'an', 'the', 'i', 'want', 'please', 'price', 'how', 'much', 'of', 'any', 'some', 'what', 'for', 'me']);
+
+  // ================= بيانات المنيو =================
+  let IDX = [];
+  function buildIndex() {
+    IDX = (window.AI_ITEMS || []).map(x => ({
+      id: x.id, it: x.it,
+      name: NR([x.it.nameAr, x.it.nameEn].join(' ')),
+      desc: NR([x.it.descAr, x.it.descEn].join(' ')),
+      sec: NR([x.sec.nameAr, x.sec.nameEn].join(' ')),
+      price: (x.it.price === '' || x.it.price == null || isNaN(Number(x.it.price))) ? null : Number(x.it.price),
+      cal: x.it.calories ? Number(x.it.calories) : null,
+      fav: !!x.it.featured,
+      on: x.it.available !== false
+    }));
+  }
+  function search(q) {
+    const toks = NR(q).split(' ').filter(t => t && t.length >= 2 && !STOP.has(t));
+    if (!toks.length) return [];
+    const stems = toks.map(t => { const m = t.match(/^(.{3,})(ات|ين|ون|s)$/); return m ? [t, m[1]] : [t]; });
+    return IDX.map(x => {
+      let sc = 0;
+      stems.forEach(v => {
+        if (v.some(t => x.name.includes(t))) sc += 3 + v[0].length;
+        else if (v.some(t => x.name.split(' ').some(w => w.length >= 4 && lev(w, t) <= 1))) sc += 2 + v[0].length;
+        else if (v.some(t => x.desc.includes(t))) sc += v[0].length;
+        else if (v.some(t => x.sec.includes(t))) sc += 2;
+      });
+      return { x, sc };
+    }).filter(r => r.sc >= 3).sort((a, b) => b.sc - a.sc).map(r => r.x);
+  }
+
+  // ================= العرض =================
+  function add(text, who) {
+    const d = document.createElement('div'); d.className = 'aiMsg ' + who; d.textContent = text;
+    $a('aiLog').appendChild(d); $a('aiLog').scrollTop = 1e9; return d;
+  }
+  function addItems(list) {
+    const w = document.createElement('div'); w.className = 'aiList';
+    list.forEach(x => {
+      const b = document.createElement('button'); b.type = 'button';
+      const name = pick(x.it, 'name');
+      b.innerHTML = esc(name) + (x.price != null ? ' — <b>' + esc(price(x.it.price)) + '</b>' : '') +
+        (!x.on ? ' <small>(' + lg().off + ')</small>' : '') +
+        (x.cal ? '<small>🔥 ' + esc(x.cal) + ' ' + lg().cal + '</small>' : '') +
+        (pick(x.it, 'desc') ? '<small>' + esc(pick(x.it, 'desc').slice(0, 70)) + '</small>' : '');
+      b.onclick = () => goItem(x.id);
+      w.appendChild(b);
+    });
+    $a('aiLog').appendChild(w); $a('aiLog').scrollTop = 1e9;
+  }
+  function addButtons(list) {
+    const w = document.createElement('div'); w.className = 'aiList';
+    list.forEach(([label, fn, href]) => {
+      const b = document.createElement(href ? 'a' : 'button');
+      if (href) { b.href = href; b.target = '_blank'; b.rel = 'noopener'; } else { b.type = 'button'; b.onclick = fn; }
+      b.textContent = label; w.appendChild(b);
+    });
+    $a('aiLog').appendChild(w); $a('aiLog').scrollTop = 1e9;
+  }
+  function goItem(id) {
+    const el = document.getElementById(id); if (!el) return;
+    if (window.innerWidth < 700) toggle(false);
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800);
+  }
+
+  // ================= الردود الأساسية =================
+  const avail = () => IDX.filter(x => x.on);
+  function doSections() {
+    const secs = (D.sections || []).filter(s => (s.items || []).length);
+    add(lg().sections, 'bot');
+    addButtons(secs.map((s, k) => ['📂 ' + pick(s, 'name') + ' (' + s.items.length + ')', () => {
+      if (window.innerWidth < 700) toggle(false);
+      document.getElementById('s' + k).scrollIntoView({ behavior: 'smooth' });
+    }]));
+  }
+  const todays = () => IDX.filter(x => x.on && x.fav);
+  function doToday() { add(lg().today, 'bot'); addItems(todays()); }
+  function doCheap() { const l = avail().filter(x => x.price != null).sort((a, b) => a.price - b.price).slice(0, 5); add(lg().cheap, 'bot'); addItems(l); }
+  function doExp() { const l = avail().filter(x => x.price != null).sort((a, b) => b.price - a.price).slice(0, 3); add(lg().exp, 'bot'); addItems(l); }
+  function doLight() {
+    const l = avail().filter(x => x.cal).sort((a, b) => a.cal - b.cal).slice(0, 5);
+    if (!l.length) return add(lg().noCal, 'bot');
+    add(lg().light, 'bot'); addItems(l);
+  }
+  function doRec() {
+    const pool = avail(), fav = pool.filter(x => x.it.image || x.desc);
+    const src = (fav.length >= 3 ? fav : pool).slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    add(lg().rec, 'bot'); addItems(src);
+  }
+  function doBudget(n) {
+    const l = avail().filter(x => x.price != null && x.price <= n).sort((a, b) => b.price - a.price).slice(0, 6);
+    const nTxt = price(n);
+    if (l.length) { add(fill(lg().budget, { n: nTxt }), 'bot'); addItems(l); }
+    else { add(fill(lg().noBudget, { n: nTxt }), 'bot'); addItems(avail().filter(x => x.price != null).sort((a, b) => a.price - b.price).slice(0, 3)); }
+  }
+  function doContact() {
+    const i = D.info || {}, b = [];
+    if (i.phone && intl(i.phone)) b.push(['📞 ' + i.phone, null, 'tel:+' + intl(i.phone)]);
+    if (i.whatsapp && intl(i.whatsapp)) b.push(['💬 WhatsApp', null, 'https://wa.me/' + intl(i.whatsapp)]);
+    if (pick(i, 'address')) b.push(['📍 ' + pick(i, 'address'), null, i.mapUrl ? (/^https?:\/\//i.test(i.mapUrl) ? i.mapUrl : 'https://' + i.mapUrl) : 'https://www.google.com/maps/search/' + encodeURIComponent(pick(i, 'address'))]);
+    else if (i.mapUrl) b.push(['📍 Location', null, /^https?:\/\//i.test(i.mapUrl) ? i.mapUrl : 'https://' + i.mapUrl]);
+    [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['tiktok', 'TikTok'], ['snapchat', 'Snapchat'], ['twitter', 'X (Twitter)']].forEach(([k, l]) => {
+      if (i[k]) b.push([l, null, /^https?:\/\//i.test(i[k]) ? i[k] : 'https://' + i[k]]);
+    });
+    if (!b.length) return add(lg().noContact, 'bot');
+    add(lg().contact, 'bot'); addButtons(b);
+  }
+
+  // ================= الفوازير =================
+  let pending = null, bankLoading = false;
+  function loadBank(cb) {
+    if (window.RIDDLES || bankLoading) return cb();
+    bankLoading = true;
+    const s = document.createElement('script');
+    s.src = 'riddles.js?v=1';
+    s.onload = s.onerror = () => { bankLoading = false; cb(); };
+    document.head.appendChild(s);
+  }
+  function usedKey() { return 'menuRiddles_' + L; }
+  function getUsed() { try { return JSON.parse(localStorage.getItem(usedKey()) || '[]'); } catch (e) { return []; } }
+  function setUsed(a) { try { localStorage.setItem(usedKey(), JSON.stringify(a)); } catch (e) {} }
+
+  // فوازير أرقام بتتولّد لوحدها (مالهاش آخر)
+  function genRiddle() {
+    const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const ar = L !== 'en', type = r(1, 5);
+    if (type === 1) {
+      const things = ar ? ['تفاحات', 'كيكات', 'بيضات', 'برتقانات', 'بسكويتات'] : ['apples', 'cupcakes', 'eggs', 'oranges', 'cookies'];
+      const a = r(5, 20), b = r(1, a - 1), t = rnd(things);
+      return { q: ar ? 'لو معاك ' + a + ' ' + t + ' وأديت صاحبك ' + b + '، يفضل معاك كام؟' : 'You have ' + a + ' ' + t + ' and give your friend ' + b + '. How many are left?', a: [String(a - b)], num: true };
+    }
+    if (type === 2) {
+      const a = r(2, 9), b = r(2, 6);
+      return { q: ar ? 'في المطعم ' + a + ' ترابيزات، وعلى كل ترابيزة ' + b + ' كراسي. كام كرسي في المطعم؟' : 'There are ' + a + ' tables with ' + b + ' chairs each. How many chairs?', a: [String(a * b)], num: true };
+    }
+    if (type === 3) {
+      const s0 = r(1, 10), d = r(2, 9);
+      const seq = [s0, s0 + d, s0 + 2 * d, s0 + 3 * d];
+      return { q: ar ? 'كمّل الأرقام: ' + seq.join('، ') + '، ؟' : 'Complete the sequence: ' + seq.join(', ') + ', ?', a: [String(s0 + 4 * d)], num: true };
+    }
+    if (type === 4) {
+      const a = r(3, 15), b = r(1, 10);
+      return { q: ar ? 'ضعف رقم ' + a + ' زائد ' + b + ' يساوي كام؟' : 'Double ' + a + ' plus ' + b + ' equals?', a: [String(a * 2 + b)], num: true };
+    }
+    const a = r(10, 40), b = r(5, 30);
+    return { q: ar ? 'طلبت عصير بـ ' + a + ' وساندوتش بـ ' + b + '. الحساب كام؟' : 'A juice costs ' + a + ' and a sandwich costs ' + b + '. What\'s the total?', a: [String(a + b)], num: true };
+  }
+
+  function nextRiddle() {
+    loadBank(() => {
+      const bank = window.RIDDLES && window.RIDDLES[L === 'en' ? 'en' : 'ar'];
+      let rd;
+      if (bank && bank.length && Math.random() < 0.7) {
+        let used = getUsed();
+        if (used.length >= bank.length) used = [];
+        const free = bank.map((x, i) => i).filter(i => used.indexOf(i) === -1);
+        const i = rnd(free); used.push(i); setUsed(used);
+        rd = { q: bank[i][0], a: bank[i][1], num: false };
+      } else rd = genRiddle();
+      pending = rd;
+      add(fill(lg().riddle, { q: rd.q }), 'bot');
+      add(lg().riddleHint, 'bot');
+    });
+  }
+
+  function isRight(ans, rd) {
+    if (rd.num) {
+      const d = String(ans).replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).match(/\d+/);
+      return !!d && rd.a.indexOf(d[0]) > -1;
+    }
+    const a = NR(ans); if (!a) return false;
+    return rd.a.some(x => {
+      const t = NR(x); if (!t) return false;
+      if (a === t || (' ' + a + ' ').includes(' ' + t + ' ')) return true;
+      if (t.length >= 4 && a.split(' ').some(w => lev(w, t) <= 1)) return true;
+      return t.length >= 4 && a.length >= 4 && (a.includes(t) || t.includes(a));
+    });
+  }
+
+  function answerRiddle(text) {
+    const rd = pending, q = NR(text);
+    if (has(q, K.stop)) { pending = null; return add(lg().stopped, 'bot'); }
+    if (has(q, K.giveup)) { pending = null; add(fill(lg().giveup, { a: rd.a[0] }), 'bot'); return setTimeout(nextRiddle, 500); }
+    if (isRight(text, rd)) {
+      pending = null;
+      add(rnd(lg().right), 'bot');
+      addButtons([[lg().another, nextRiddle]]);
+    } else {
+      pending = null;
+      add(fill(lg().wrong, { a: rd.a[0] }), 'bot');
+      setTimeout(nextRiddle, 600);
+    }
+  }
+
+  // ================= فهم السؤال =================
+  function answer(text) {
+    if (pending) return answerRiddle(text);
+    const q = NR(text);
+    const num = (q.match(/\d+(\.\d+)?/) || [])[0];
+    if (has(q, K.riddle)) return nextRiddle();
+    if (num && (has(q, K.budget) || /(جنيه|ج|ريال|درهم|دينار|egp|sar|aed|\$)/i.test(text))) return doBudget(Number(num));
+    if (has(q, K.cheap)) return doCheap();
+    if (has(q, K.exp)) return doExp();
+    if (has(q, K.light)) return doLight();
+    if (todays().length && (has(q, K.today) || has(q, K.rec))) return doToday();
+    if (has(q, K.rec)) return doRec();
+    const found = search(text);
+    if (found.length) { add(lg().items, 'bot'); return addItems(found.slice(0, 6)); }
+    if (has(q, K.contact)) return doContact();
+    if (has(q, K.secs)) return doSections();
+    if (has(q, K.thanks)) return add(lg().thanks, 'bot');
+    if (has(q, K.greet)) return add(lg().greet, 'bot');
+    add(fill(lg().none, { q: String(text).trim().slice(0, 40) }), 'bot');
+    doSections();
+  }
+
+  function runChip(id) {
+    pending = null;
+    ({ today: doToday, sections: doSections, recommend: doRec, cheap: doCheap, light: doLight, riddle: nextRiddle, contact: doContact })[id]();
+  }
+
+  // ================= اللوحة =================
+  let shownLang = '';
+  function labels() {
+    $a('aiNote').textContent = lg().note; $a('aiTitle').textContent = lg().title;
+    $a('aiInput').placeholder = lg().ph; $a('aiSend').textContent = lg().send;
+    $a('aiChips').innerHTML = '';
+    const chips = (todays().length ? [[lg().todayChip, 'today']] : []).concat(lg().chips);
+    chips.forEach(([label, id]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.onclick = () => { add(label, 'me'); setTimeout(() => runChip(id), 200); };
+      $a('aiChips').appendChild(b);
+    });
+  }
+  function toggle(open) {
+    const p = $a('aiPanel'), o = open == null ? !p.classList.contains('open') : open;
+    p.classList.toggle('open', o);
+    if (o) {
+      labels();
+      if (shownLang !== L) { $a('aiLog').innerHTML = ''; pending = null; add(fill(lg().hi, { name: pick(D.info || {}, 'name') }), 'bot'); shownLang = L; }
+    }
+  }
+  $a('aiBtn').onclick = () => toggle();
+  $a('aiClose').onclick = () => toggle(false);
+  $a('aiForm').onsubmit = e => {
+    e.preventDefault();
+    const v = $a('aiInput').value.trim(); if (!v) return;
+    $a('aiInput').value = ''; add(v, 'me'); setTimeout(() => answer(v), 250);
+  };
+
+  // بيتنادى بعد كل رسم للمنيو (أول مرة، وكل ما اللغة تتغيّر)
+  window.aiReady = function () {
+    buildIndex();
+    $a('aiFab').classList.toggle('on', IDX.length > 0);
+    labels();
+    if ($a('aiPanel').classList.contains('open') && shownLang !== L) { shownLang = ''; toggle(true); }
+  };
+  if (window.AI_ITEMS) window.aiReady();   // لو المنيو اترسم قبل ما المساعد يجهز
+})();
 </script>
 </body>
 </html>
