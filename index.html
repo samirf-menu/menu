@@ -58,7 +58,7 @@
   #aiPanel.open { display:flex; }
   #aiHead { background:var(--head); color:#fff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; font-weight:bold; }
   #aiHead button { background:transparent; border:0; color:#fff; font-size:22px; cursor:pointer; line-height:1; }
-  #aiLog { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; min-height:170px; background:var(--bg); }
+  #aiLog { flex:1 1 auto; min-height:0; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; background:var(--bg); }
   .aiMsg { max-width:88%; padding:8px 12px; border-radius:12px; font-size:14px; line-height:1.7; white-space:pre-line; }
   .aiMsg.bot { align-self:flex-start; background:var(--card); border:1px solid var(--line); }
   .aiMsg.me { align-self:flex-end; background:var(--acc); color:#fff; }
@@ -66,7 +66,8 @@
   .aiList button, .aiList a { text-align:start; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:7px 10px; font:inherit; font-size:13px; cursor:pointer; text-decoration:none; display:block; }
   .aiList button b { color:var(--acc); }
   .aiList small { display:block; color:var(--muted); font-size:12px; }
-  #aiChips { display:flex; gap:6px; padding:8px 10px 4px; overflow-x:auto; scrollbar-width:none; border-top:1px solid var(--line); }
+  #aiChips { flex:none; display:flex; gap:6px; padding:8px 10px 6px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; border-top:1px solid var(--line); }
+  #aiHead, #aiForm { flex:none; }
   #aiChips::-webkit-scrollbar { display:none; }
   #aiChips button { flex:none; background:transparent; color:var(--acc); border:1px solid var(--acc); border-radius:14px; padding:4px 10px; font:inherit; font-size:12px; font-weight:bold; cursor:pointer; }
   #aiForm { display:flex; gap:6px; padding:8px 10px 10px; }
