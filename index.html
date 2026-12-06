@@ -237,6 +237,8 @@
       note: 'اسأل المنيو', title: 'مساعد المنيو 🤖', ph: 'اسأل عن أي صنف أو سعره…', send: 'إرسال',
       hi: 'أهلاً بيك في {name} 👋\nأنا مساعد المنيو. اسألني عن أي صنف أو سعره، أو قولّي ميزانيتك، أو خليني أرشّحلك حاجة، أو نلعب فزورة 🧩',
       today: 'ممكن أقترح عليك تجرب دول النهارده 😋', todayChip: '⭐ اقتراح النهارده',
+      review: '⭐ **ورأيك يهمنا!** لو حابب، شاركنا تجربتك وقيّمنا على جوجل، تقييمك بيساعدنا نبقى أحسن، وبيساعد ناس تانية تعرفنا 💛',
+      reviewBtn: '⭐ قيّمنا على جوجل', reviewChip: '⭐ قيّمنا',
       chips: [['🔎 عندكم إيه؟', 'sections'], ['🎲 رشّحلي', 'recommend'], ['💰 أرخص حاجة', 'cheap'], ['🔥 سعرات قليلة', 'light'], ['🧩 فزورة', 'riddle'], ['📞 التواصل', 'contact']],
       sections: 'المنيو فيه الأقسام دي، اختار قسم:', items: 'لقيت دول 👇 دوس على أي صنف وأوديك عنده:',
       none: 'ملقتش "{q}" في المنيو 🤔\nجرّب كلمة تانية، أو شوف الأقسام.', cheap: 'أرخص حاجات في المنيو 💰', exp: 'أغلى حاجات في المنيو ✨',
@@ -255,6 +257,8 @@
       note: 'Ask the menu', title: 'Menu assistant 🤖', ph: 'Ask about any item or price…', send: 'Send',
       hi: 'Welcome to {name} 👋\nI\'m the menu assistant. Ask me about any item or its price, tell me your budget, let me recommend something, or let\'s play a riddle 🧩',
       today: 'May I suggest you try these today 😋', todayChip: '⭐ Today\'s picks',
+      review: '⭐ **Your opinion matters!** If you\'d like, share your experience and rate us on Google, it helps us improve and helps others find us 💛',
+      reviewBtn: '⭐ Rate us on Google', reviewChip: '⭐ Rate us',
       chips: [['🔎 What do you have?', 'sections'], ['🎲 Recommend', 'recommend'], ['💰 Cheapest', 'cheap'], ['🔥 Low calories', 'light'], ['🧩 Riddle', 'riddle'], ['📞 Contact', 'contact']],
       sections: 'The menu has these sections, pick one:', items: 'Here you go 👇 Tap any item to jump to it:',
       none: 'I couldn\'t find "{q}" on the menu 🤔\nTry another word, or browse the sections.', cheap: 'Cheapest items 💰', exp: 'Most expensive items ✨',
@@ -287,6 +291,7 @@
   const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
 
   const K = {
+    review: ['تقييم', 'تقييمات', 'قيم', 'اقيم', 'ريفيو', 'نجوم', 'review', 'reviews', 'rate', 'rating'],
     today: ['النهارده', 'انهارده', 'النهاردة', 'اليوم', 'today', 'special', 'specials'],
     riddle: ['فزوره', 'فوازير', 'لغز', 'الغاز', 'العب', 'لعبه', 'نلعب', 'riddle', 'riddles', 'puzzle', 'game', 'play'],
     cheap: ['ارخص', 'رخيص', 'اقل سعر', 'cheapest', 'cheap', 'lowest price'],
@@ -378,6 +383,12 @@
       if (window.innerWidth < 700) toggle(false);
       document.getElementById('s' + k).scrollIntoView({ behavior: 'smooth' });
     }]));
+  }
+  const reviewUrl = () => { const u = String((D.info || {}).googleReview || '').trim(); return u ? (/^https?:\/\//i.test(u) ? u : 'https://' + u) : ''; };
+  function doReview() {
+    if (!reviewUrl()) return;
+    const d = add('', 'bot'); d.innerHTML = esc(lg().review).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    addButtons([[lg().reviewBtn, null, reviewUrl()]]);
   }
   const todays = () => IDX.filter(x => x.on && x.fav);
   function doToday() { add(lg().today, 'bot'); addItems(todays()); }
@@ -503,6 +514,7 @@
     if (pending) return answerRiddle(text);
     const q = NR(text);
     const num = (q.match(/\d+(\.\d+)?/) || [])[0];
+    if (reviewUrl() && has(q, K.review)) return doReview();
     if (has(q, K.riddle)) return nextRiddle();
     if (num && (has(q, K.budget) || /(جنيه|ج|ريال|درهم|دينار|egp|sar|aed|\$)/i.test(text))) return doBudget(Number(num));
     if (has(q, K.cheap)) return doCheap();
@@ -522,7 +534,7 @@
 
   function runChip(id) {
     pending = null;
-    ({ today: doToday, sections: doSections, recommend: doRec, cheap: doCheap, light: doLight, riddle: nextRiddle, contact: doContact })[id]();
+    ({ review: doReview, today: doToday, sections: doSections, recommend: doRec, cheap: doCheap, light: doLight, riddle: nextRiddle, contact: doContact })[id]();
   }
 
   // ================= اللوحة =================
@@ -531,7 +543,7 @@
     $a('aiNote').textContent = lg().note; $a('aiTitle').textContent = lg().title;
     $a('aiInput').placeholder = lg().ph; $a('aiSend').textContent = lg().send;
     $a('aiChips').innerHTML = '';
-    const chips = (todays().length ? [[lg().todayChip, 'today']] : []).concat(lg().chips);
+    const chips = (todays().length ? [[lg().todayChip, 'today']] : []).concat(lg().chips).concat(reviewUrl() ? [[lg().reviewChip, 'review']] : []);
     chips.forEach(([label, id]) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
       b.onclick = () => { add(label, 'me'); setTimeout(() => runChip(id), 200); };
@@ -543,7 +555,7 @@
     p.classList.toggle('open', o);
     if (o) {
       labels();
-      if (shownLang !== L) { $a('aiLog').innerHTML = ''; pending = null; add(fill(lg().hi, { name: pick(D.info || {}, 'name') }), 'bot'); shownLang = L; }
+      if (shownLang !== L) { $a('aiLog').innerHTML = ''; pending = null; add(fill(lg().hi, { name: pick(D.info || {}, 'name') }), 'bot'); doReview(); shownLang = L; }
     }
   }
   $a('aiBtn').onclick = () => toggle();
