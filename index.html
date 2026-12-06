@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المنيو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1c1917; --bg:#fafaf9; --card:#ffffff; --acc:#b45309; --head:#292524;
+          --muted:color-mix(in srgb, var(--ink) 58%, var(--bg)); --line:color-mix(in srgb, var(--ink) 13%, var(--bg)); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Cairo", Tahoma, Arial, sans-serif; }
+  .cover { height:170px; background:var(--head) center/cover no-repeat; }
+  .head { max-width:720px; margin:-48px auto 0; padding:0 16px; text-align:center; position:relative; }
+  .logo { width:96px; height:96px; border-radius:50%; border:4px solid #fff; background:#fff center/contain no-repeat; background-origin:content-box; padding:12px;
+          margin:auto; box-shadow:0 2px 8px rgba(0,0,0,.15); display:flex; align-items:center; justify-content:center; font-size:38px; }
+  h1 { font-size:22px; margin:10px 0 4px; }
+  .addr { color:var(--muted); font-size:13px; }
+  .chips { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:12px 0 4px; }
+  .chip { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 12px; font-size:13px; color:var(--ink); text-decoration:none; }
+  .lang { position:fixed; top:10px; left:10px; z-index:5; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:999px;
+          padding:7px 14px; font:inherit; font-weight:bold; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.1); }
+  [dir=ltr] .lang { left:auto; right:10px; }
+  .tabs { position:sticky; top:0; background:var(--bg); z-index:4; border-bottom:1px solid var(--line);
+          overflow-x:auto; white-space:nowrap; padding:10px 12px; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tabs a { display:inline-block; padding:8px 14px; border-radius:999px; color:var(--ink); text-decoration:none; font-size:14px;
+            margin-inline-end:6px; background:var(--card); border:1px solid var(--line); }
+  .tabs a.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  main { max-width:720px; margin:auto; padding:4px 12px 30px; }
+  h2 { font-size:18px; margin:22px 4px 10px; scroll-margin-top:64px; }
+  .item { display:flex; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; }
+  .item img { width:92px; height:92px; border-radius:10px; object-fit:cover; flex:none; background:var(--line); }
+  .item .t { flex:1; min-width:0; }
+  .item b { font-size:16px; }
+  .item p { margin:4px 0; color:var(--muted); font-size:13px; line-height:1.6; }
+  .meta { display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:8px; }
+  .price { font-weight:bold; color:var(--acc); }
+  .cal { font-size:12px; color:var(--muted); }
+  .off { opacity:.45; }
+  .badge { font-size:11px; background:var(--line); border-radius:6px; padding:2px 6px; margin-inline-start:6px; }
+  .empty { text-align:center; color:var(--muted); padding:60px 20px; }
+  .spin { display:inline-block; width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--acc); border-radius:50%; animation:sp .8s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  .credit { text-align:center; padding:18px 10px 24px; font-size:12px; direction:ltr; }
+  .credit a { color:var(--muted); text-decoration:none; font-weight:bold; letter-spacing:.5px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="credit"><a href="https://sites.google.com/view/samirfarag/home" target="_blank">By: SAMIR F</a></div>
+<script>
+  // ⬅️ لينك مشروع الإدارة (اللي بينتهي بـ /exec)
+  const API = 'https://script.google.com/macros/s/AKfycbwHGxc1jhd85FVX73Fie7hGhHadM6OGVMsZ04pLUx4xaEJ8v4t4mKZzlngMTqZ-L2r6/exec';
+  let D = null;
+  let L = 'ar';
+  const T = {
+    ar: { empty:'المنيو لسه بيتجهز.', off:'غير متاح', cal:'سعرة', call:'📞 اتصال', wa:'💬 واتساب', map:'📍 اللوكيشن', lang:'English' },
+    en: { empty:'Menu coming soon.', off:'Unavailable', cal:'kcal', call:'📞 Call', wa:'💬 WhatsApp', map:'📍 Location', lang:'عربي' }
+  };
+  const app = document.getElementById('app');
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function pick(o, k) { return (L === 'en' && o[k + 'En']) ? o[k + 'En'] : (o[k + 'Ar'] || o[k + 'En'] || ''); }
+  function img(id, w) { return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w; }
+  function price(p) {
+    if (p === '' || p == null || isNaN(Number(p))) return '';
+    const s = Number(p).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    return L === 'ar' ? s + ' ' + D.cur.ar : D.cur.en + ' ' + s;
+  }
+  // الرقم مكتوب عادي، وكود الدولة بيتحط لوحده
+  function intl(p) {
+    const dial = String(D.dial || '');
+    let d = String(p || '').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g, '');
+    if (!d) return '';
+    if (d.indexOf('00') === 0) return d.slice(2);
+    if (dial && d.indexOf(dial) === 0 && d.length > dial.length + 6) return d;
+    if (d.charAt(0) === '0') return dial + d.slice(1);
+    return dial + d;
+  }
+  function link(u, label) {
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return '<a class="chip" href="' + esc(u) + '">' + esc(label) + '</a>';
+  }
+  function chips(i) {
+    const c = [];
+    if (i.phone && intl(i.phone)) c.push('<a class="chip" href="tel:+' + intl(i.phone) + '">' + T[L].call + '</a>');
+    if (i.whatsapp && intl(i.whatsapp)) c.push('<a class="chip" href="https://wa.me/' + intl(i.whatsapp) + '">' + T[L].wa + '</a>');
+    if (i.mapUrl) c.push(link(i.mapUrl, T[L].map));
+    if (i.instagram) c.push(link(i.instagram, 'Instagram'));
+    if (i.facebook) c.push(link(i.facebook, 'Facebook'));
+    if (i.tiktok) c.push(link(i.tiktok, 'TikTok'));
+    if (i.snapchat) c.push(link(i.snapchat, 'Snapchat'));
+    if (i.twitter) c.push(link(i.twitter, 'X (Twitter)'));
+    return c.join('');
+  }
+
+  // ألوان كل مطعم (بنقبل أكواد ألوان صحيحة بس)
+  function applyTheme(t) {
+    const map = { bg:'--bg', card:'--card', text:'--ink', accent:'--acc', header:'--head' };
+    Object.keys(map).forEach(k => {
+      if (t && /^#[0-9a-f]{6}$/i.test(t[k] || '')) document.documentElement.style.setProperty(map[k], t[k]);
+    });
+  }
+
+  function render() {
+    document.documentElement.lang = L;
+    document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
+    applyTheme((D.info || {}).theme);
+    if (!D.ok) { app.innerHTML = '<div class="empty">🍽️<br><br>' + esc(D.msg) + '</div>'; return; }
+
+    const i = D.info || {};
+    const secs = (D.sections || []).filter(s => (s.items || []).length);
+    let h = '<button class="lang" onclick="L = L === \'ar\' ? \'en\' : \'ar\'; render()">' + T[L].lang + '</button>';
+    h += '<div class="cover"' + (i.cover ? ' style="background-image:url(\'' + img(i.cover, 1200) + '\')"' : '') + '></div>';
+    h += '<div class="head">' +
+         (i.logo ? '<div class="logo" style="background-image:url(\'' + img(i.logo, 300) + '\')"></div>' : '<div class="logo">🍽️</div>') +
+         '<h1>' + esc(pick(i, 'name')) + '</h1>' +
+         (pick(i, 'address') ? '<div class="addr">' + esc(pick(i, 'address')) + '</div>' : '') +
+         '<div class="chips">' + chips(i) + '</div></div>';
+
+    if (!secs.length) { app.innerHTML = h + '<div class="empty">' + T[L].empty + '</div>'; return; }
+
+    h += '<nav class="tabs" id="tabs">' + secs.map((s, k) =>
+      '<a href="#s' + k + '" target="_self" onclick="go(event,' + k + ')">' + esc(pick(s, 'name')) + '</a>').join('') + '</nav><main>';
+
+    secs.forEach((s, k) => {
+      h += '<h2 id="s' + k + '">' + esc(pick(s, 'name')) + '</h2>';
+      s.items.forEach(it => {
+        const d = pick(it, 'desc');
+        const off = it.available === false;
+        h += '<div class="item' + (off ? ' off' : '') + '">' +
+             (it.image ? '<img loading="lazy" src="' + img(it.image, 300) + '" alt="">' : '') +
+             '<div class="t"><b>' + esc(pick(it, 'name')) + '</b>' + (off ? '<span class="badge">' + T[L].off + '</span>' : '') +
+             (d ? '<p>' + esc(d) + '</p>' : '') +
+             '<div class="meta"><span class="price">' + esc(price(it.price)) + '</span>' +
+             (it.calories ? '<span class="cal">🔥 ' + esc(it.calories) + ' ' + T[L].cal + '</span>' : '') +
+             '</div></div></div>';
+      });
+    });
+    app.innerHTML = h + '</main>';
+    spy();
+  }
+
+  function go(e, k) {
+    e.preventDefault();
+    document.getElementById('s' + k).scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function spy() {
+    const tabs = document.querySelectorAll('#tabs a');
+    const heads = document.querySelectorAll('main h2');
+    let last = -1;
+    const mark = () => {
+      let cur = 0;
+      heads.forEach((h, k) => { if (h.getBoundingClientRect().top < 90) cur = k; });
+      if (cur === last) return;
+      last = cur;
+      tabs.forEach((t, k) => t.classList.toggle('on', k === cur));
+      const on = tabs[cur], bar = on && on.parentNode;
+      if (on) bar.scrollTo({ left: on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
+    };
+    window.onscroll = mark;
+    mark();
+  }
+
+  // ===== تحميل المنيو =====
+  function loading(msg, retry) {
+    app.innerHTML = '<div class="empty">🍽️<br><br>' + esc(msg) +
+      (retry ? '<br><br><button class="chip" style="cursor:pointer;font:inherit" onclick="load()">جرّب تاني</button>' : '<br><br><span class="spin"></span>') + '</div>';
+  }
+
+  function load() {
+    const u = (new URLSearchParams(location.search).get('u') || '').trim().toLowerCase();
+    if (!u) { D = { ok: false, msg: 'اللينك ده ناقص. امسح الباركود اللي على الترابيزة تاني.' }; return render(); }
+    loading('جاري تحميل المنيو…');
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctl && setTimeout(() => ctl.abort(), 25000);
+    fetch(API + '?api=menu&u=' + encodeURIComponent(u) + '&_=' + Date.now(), { redirect: 'follow', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+      .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(d => {
+        clearTimeout(t);
+        D = d || { ok: false, msg: 'حصلت مشكلة.' };
+        if (D.ok) document.title = (D.info.nameAr || D.info.nameEn || 'المنيو') + ' | المنيو';
+        render();
+      })
+      .catch(() => { clearTimeout(t); loading('مقدرناش نحمّل المنيو. اتأكد من النت وجرّب تاني.', true); });
+  }
+
+  load();
+</script>
+</body>
+</html>
