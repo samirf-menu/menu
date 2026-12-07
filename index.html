@@ -251,6 +251,7 @@
       right: ['برافو عليك! انت شاطر 👏', 'صح! انت شاطر جداً 🌟', 'عاش! إجابة صح 💯 انت شاطر', 'الله عليك! انت شاطر 🏆'],
       wrong: 'إجابة غلط 😅\nالإجابة الصح: «{a}»\nولا يهمك، هديك فرصة تانية 💪',
       giveup: 'الإجابة: «{a}» 😉\nولا يهمك، هديك فرصة تانية 💪',
+      joke: 'بص… هضحك عليك وأقولك إنها صح 😅 عشان نفسك تتفتح ونكمل لعب!\nبس بيني وبينك، الإجابة كانت «{a}» 😉',
       another: '🧩 فزورة تانية', stopped: 'تمام، وقفنا الفوازير 👍 اسألني عن أي حاجة في المنيو.'
     },
     en: {
@@ -271,6 +272,7 @@
       right: ['Correct! You\'re smart 👏', 'Right! You\'re really smart 🌟', 'Well done, that\'s right 💯'],
       wrong: 'Not quite 😅\nThe answer is: «{a}»\nNo worries, here\'s another chance 💪',
       giveup: 'The answer is: «{a}» 😉\nNo worries, here\'s another chance 💪',
+      joke: 'Okay… I\'ll pretend that\'s right 😅 so you don\'t lose heart and we keep playing!\nBetween us, the answer was «{a}» 😉',
       another: '🧩 Another riddle', stopped: 'OK, riddles stopped 👍 Ask me anything about the menu.'
     }
   };
@@ -424,12 +426,12 @@
   }
 
   // ================= الفوازير =================
-  let pending = null, bankLoading = false;
+  let pending = null, bankLoading = false, wrongStreak = 0;
   function loadBank(cb) {
     if (window.RIDDLES || bankLoading) return cb();
     bankLoading = true;
     const s = document.createElement('script');
-    s.src = 'riddles.js?v=1';
+    s.src = 'riddles.js?v=2';
     s.onload = s.onerror = () => { bankLoading = false; cb(); };
     document.head.appendChild(s);
   }
@@ -480,17 +482,56 @@
     });
   }
 
+  // ===== تصحيح الإجابة (متساهل: بالمعنى مش بالحرف) =====
+  const levN = (a, b) => {
+    const p = []; for (let j = 0; j <= b.length; j++) p[j] = j;
+    for (let i = 1; i <= a.length; i++) { let prev = p[0]; p[0] = i;
+      for (let j = 1; j <= b.length; j++) { const t = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+    return p[b.length];
+  };
+  // كلام زيادة بيتكتب مع الإجابة وملوش لازمة
+  const FILL = new Set(['هي', 'هو', 'هيا', 'هوا', 'ده', 'دي', 'دا', 'اكيد', 'يمكن', 'ممكن', 'اعتقد', 'اظن', 'اجابه', 'بقي', 'بقا', 'يا', 'طب', 'طيب', 'اه', 'ايوه',
+    'كده', 'بتاع', 'بتاعه', 'the', 'a', 'an', 'its', 'it', 'is', 'answer', 'maybe', 'think', 'my', 'your']);
+  const GENERIC = new Set(['حرف', 'رقم', 'كلمه']);
+  // ث = ت، ذ = د، ظ = ض (زي ما بنتكلم)، وبنشيل ضماير الملكية: أمي = أمك = أم
+  const loose = s => s.replace(/ث/g, 'ت').replace(/ذ/g, 'د').replace(/ظ/g, 'ض');
+  const stemW = w => { if (w.length < 3) return w; const r = w.replace(/(كي|كم|نا|ها|ك|ي|ه)$/, ''); return r.length >= 2 ? r : w; };
+  const toks = str => loose(NR(str)).split(' ').filter(w => w && !FILL.has(w)).map(stemW);
+  const near = (x, y) => {
+    if (x === y) return true;
+    if (x.length < 4 || y.length < 4) return false;
+    if (x.includes(y) || y.includes(x)) return true;
+    return levN(x, y) <= (Math.max(x.length, y.length) >= 7 ? 2 : 1);
+  };
+
+  // الأرقام بالكلام: "خمسة وعشرين" = 25، "twenty five" = 25
+  const NUMW = { صفر: 0, واحد: 1, واحده: 1, اتنين: 2, اتنان: 2, تلاته: 3, تلات: 3, اربعه: 4, اربع: 4, خمسه: 5, خمس: 5, سته: 6, ست: 6, سبعه: 7, سبع: 7,
+    تمانيه: 8, تمنيه: 8, تمان: 8, تسعه: 9, تسع: 9, عشره: 10, عشر: 10, حداشر: 11, اتناشر: 12, تلتاشر: 13, اربعتاشر: 14, خمستاشر: 15, ستاشر: 16,
+    سبعتاشر: 17, تمنتاشر: 18, تسعتاشر: 19, عشرين: 20, تلاتين: 30, اربعين: 40, خمسين: 50, ستين: 60, سبعين: 70, تمانين: 80, تسعين: 90, ميه: 100, ميتين: 200,
+    zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14,
+    fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };
+  function numOf(text) {
+    const d = String(text).replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).match(/\d+/);
+    if (d) return d[0];
+    let sum = 0, found = false;
+    loose(NR(text)).replace(/-/g, ' ').split(' ').forEach(w => {
+      if (w in NUMW) { sum += NUMW[w]; found = true; }
+      else if (w.charAt(0) === 'و' && w.slice(1) in NUMW) { sum += NUMW[w.slice(1)]; found = true; }
+    });
+    return found ? String(sum) : null;
+  }
+
   function isRight(ans, rd) {
-    if (rd.num) {
-      const d = String(ans).replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).match(/\d+/);
-      return !!d && rd.a.indexOf(d[0]) > -1;
-    }
-    const a = NR(ans); if (!a) return false;
+    const n = numOf(ans);
+    if (rd.num) return n != null && rd.a.indexOf(n) > -1;
+    if (n != null && rd.a.some(x => numOf(x) === n)) return true;
+    const ua = toks(ans);
+    if (!ua.length) return false;
     return rd.a.some(x => {
-      const t = NR(x); if (!t) return false;
-      if (a === t || (' ' + a + ' ').includes(' ' + t + ' ')) return true;
-      if (t.length >= 4 && a.split(' ').some(w => lev(w, t) <= 1)) return true;
-      return t.length >= 4 && a.length >= 4 && (a.includes(t) || t.includes(a));
+      let need = toks(x).filter(w => !GENERIC.has(w));
+      if (!need.length) need = toks(x);
+      if (!need.length) return false;
+      return need.every(t => ua.some(w => near(w, t)));
     });
   }
 
@@ -499,13 +540,21 @@
     if (has(q, K.stop)) { pending = null; return add(lg().stopped, 'bot'); }
     if (has(q, K.giveup)) { pending = null; add(fill(lg().giveup, { a: rd.a[0] }), 'bot'); return setTimeout(nextRiddle, 500); }
     if (isRight(text, rd)) {
-      pending = null;
+      pending = null; wrongStreak = 0;
       add(rnd(lg().right), 'bot');
       addButtons([[lg().another, nextRiddle]]);
     } else {
       pending = null;
-      add(fill(lg().wrong, { a: rd.a[0] }), 'bot');
-      setTimeout(nextRiddle, 600);
+      wrongStreak++;
+      // التالتة غلط ورا بعض: نضحك عليه ونقوله صح عشان نفسه تتفتح 😅
+      if (wrongStreak >= 3) {
+        wrongStreak = 0;
+        add(fill(lg().joke, { a: rd.a[0] }), 'bot');
+        addButtons([[lg().another, nextRiddle]]);
+      } else {
+        add(fill(lg().wrong, { a: rd.a[0] }), 'bot');
+        setTimeout(nextRiddle, 600);
+      }
     }
   }
 
