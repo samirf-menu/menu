@@ -99,13 +99,13 @@
   }
   // الرقم مكتوب عادي، وكود الدولة بيتحط لوحده
   function intl(p) {
-    const dial = String(D.dial || '');
-    let d = String(p || '').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g, '');
+    const dial = String(D.dial || '').replace(/\D/g, '');
+    let d = String(p || '').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[۰-۹]/g, x => '۰۱۲۳۴۵۶۷۸۹'.indexOf(x)).replace(/\D/g, '');
     if (!d) return '';
-    if (d.indexOf('00') === 0) return d.slice(2);
-    if (dial && d.indexOf(dial) === 0 && d.length > dial.length + 6) return d;
-    if (d.charAt(0) === '0') return dial + d.slice(1);
-    return dial + d;
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    else if (!(dial && d.indexOf(dial) === 0 && d.length > dial.length + 6)) return dial + d.replace(/^0/, '');
+    const cc = dial && d.indexOf(dial) === 0 ? dial : '';
+    return cc ? cc + d.slice(cc.length).replace(/^0/, '') : d;
   }
   function link(u, label) {
     if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
@@ -294,7 +294,7 @@
 
   const K = {
     review: ['تقييم', 'تقييمات', 'قيم', 'اقيم', 'ريفيو', 'نجوم', 'review', 'reviews', 'rate', 'rating'],
-    today: ['النهارده', 'انهارده', 'النهاردة', 'اليوم', 'today', 'special', 'specials'],
+    today: ['النهارده', 'انهارده', 'النهاردة', 'اليوم', 'today', 'specials'],
     riddle: ['فزوره', 'فوازير', 'لغز', 'الغاز', 'العب', 'لعبه', 'نلعب', 'riddle', 'riddles', 'puzzle', 'game', 'play'],
     cheap: ['ارخص', 'رخيص', 'اقل سعر', 'cheapest', 'cheap', 'lowest price'],
     exp: ['اغلي', 'غالي', 'اعلي سعر', 'most expensive', 'expensive'],
@@ -305,7 +305,7 @@
     greet: ['اهلا', 'ازيك', 'مرحبا', 'السلام', 'هاي', 'صباح الخير', 'مساء الخير', 'hello', 'hi', 'hey'],
     thanks: ['شكرا', 'تسلم', 'متشكر', 'ميرسي', 'thanks', 'thank you'],
     stop: ['خلاص', 'كفايه', 'مش عايز', 'مش عاوز', 'بطل', 'stop', 'enough', 'no more', 'cancel'],
-    giveup: ['مش عارف', 'معرفش', 'مش عارفه', 'قولي', 'الاجابه', 'الحل', 'استسلم', 'give up', 'i dont know', 'dont know', 'idk', 'tell me'],
+    giveup: ['مش عارف', 'معرفش', 'مش عارفه', 'مش عارفين', 'قولي الاجابه', 'قولي الحل', 'استسلم', 'give up', 'i dont know', 'dont know', 'don t know', 'no idea', 'idk', 'tell me the answer'],
     budget: ['معايا', 'معي', 'ميزانيه', 'ميزانيتي', 'اقل من', 'تحت', 'budget', 'under', 'less than', 'i have']
   };
   const STOP = new Set(['عندكم', 'عندك', 'فيه', 'في', 'عايز', 'عاوز', 'عايزه', 'اريد', 'ممكن', 'لو', 'سمحت', 'من', 'على', 'علي', 'عن', 'ايه', 'اي', 'هل', 'بكام', 'سعر', 'كام', 'تمن',
@@ -332,9 +332,9 @@
     return IDX.map(x => {
       let sc = 0;
       stems.forEach(v => {
-        if (v.some(t => x.name.includes(t))) sc += 3 + v[0].length;
+        if (v.some(t => x.name.split(' ').some(w => w.indexOf(t) === 0))) sc += 3 + v[0].length;
         else if (v.some(t => x.name.split(' ').some(w => w.length >= 4 && lev(w, t) <= 1))) sc += 2 + v[0].length;
-        else if (v.some(t => x.desc.includes(t))) sc += v[0].length;
+        else if (v.some(t => x.desc.split(' ').some(w => w.indexOf(t) === 0))) sc += v[0].length;
         else if (v.some(t => x.sec.includes(t))) sc += 2;
       });
       return { x, sc };
@@ -426,12 +426,15 @@
   }
 
   // ================= الفوازير =================
-  let pending = null, bankLoading = false, wrongStreak = 0;
+  let pending = null, bankLoading = false, wrongStreak = 0, rTok = 0, rTimer = 0;
+  // أي زرار أو سؤال جديد بيلغي الفزورة اللي كانت جاية في الطريق
+  function cancelRiddle() { pending = null; rTok++; clearTimeout(rTimer); }
+  function laterRiddle(ms) { clearTimeout(rTimer); rTimer = setTimeout(nextRiddle, ms); }
   function loadBank(cb) {
     if (window.RIDDLES || bankLoading) return cb();
     bankLoading = true;
     const s = document.createElement('script');
-    s.src = 'riddles.js?v=2';
+    s.src = 'riddles.js?v=3';
     s.onload = s.onerror = () => { bankLoading = false; cb(); };
     document.head.appendChild(s);
   }
@@ -466,7 +469,9 @@
   }
 
   function nextRiddle() {
+    const tk = ++rTok;
     loadBank(() => {
+      if (tk !== rTok) return;
       const bank = window.RIDDLES && window.RIDDLES[L === 'en' ? 'en' : 'ar'];
       let rd;
       if (bank && bank.length && Math.random() < 0.7) {
@@ -490,12 +495,19 @@
     return p[b.length];
   };
   // كلام زيادة بيتكتب مع الإجابة وملوش لازمة
-  const FILL = new Set(['هي', 'هو', 'هيا', 'هوا', 'ده', 'دي', 'دا', 'اكيد', 'يمكن', 'ممكن', 'اعتقد', 'اظن', 'اجابه', 'بقي', 'بقا', 'يا', 'طب', 'طيب', 'اه', 'ايوه',
+  const FILL = new Set(['هي', 'هو', 'هيا', 'ده', 'دي', 'دا', 'اكيد', 'يمكن', 'ممكن', 'اعتقد', 'اظن', 'اجابه', 'بقي', 'بقا', 'يا', 'طب', 'طيب', 'اه', 'ايوه',
     'كده', 'بتاع', 'بتاعه', 'the', 'a', 'an', 'its', 'it', 'is', 'answer', 'maybe', 'think', 'my', 'your']);
-  const GENERIC = new Set(['حرف', 'رقم', 'كلمه']);
+  const GENERIC = new Set(['حرف', 'رقم', 'كلمه', 'كلم', 'word', 'letter', 'number']);
   // ث = ت، ذ = د، ظ = ض (زي ما بنتكلم)، وبنشيل ضماير الملكية: أمي = أمك = أم
   const loose = s => s.replace(/ث/g, 'ت').replace(/ذ/g, 'د').replace(/ظ/g, 'ض');
-  const stemW = w => { if (w.length < 3) return w; const r = w.replace(/(كي|كم|نا|ها|ك|ي|ه)$/, ''); return r.length >= 2 ? r : w; };
+  // بنشيل ضمير الملكية بس لو الكلمة فضلت ٣ حروف (أو أم/أب/أخ/جد) عشان "بسه" متبقاش "بس"
+  const KIN = ['ام', 'اب', 'اخ', 'جد'];
+  const stemW = w => {
+    if (/^[a-z]{3,}s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
+    if (w.length < 3) return w;
+    const r = w.replace(/(كي|كم|نا|ها|ك|ي|ه)$/, '');
+    return r.length >= 3 || KIN.indexOf(r) > -1 ? r : w;
+  };
   const toks = str => loose(NR(str)).split(' ').filter(w => w && !FILL.has(w)).map(stemW);
   const near = (x, y) => {
     if (x === y) return true;
@@ -510,9 +522,10 @@
     سبعتاشر: 17, تمنتاشر: 18, تسعتاشر: 19, عشرين: 20, تلاتين: 30, اربعين: 40, خمسين: 50, ستين: 60, سبعين: 70, تمانين: 80, تسعين: 90, ميه: 100, ميتين: 200,
     zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14,
     fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };
+  function numsOf(text) { return String(text).replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).match(/\d+/g) || []; }
   function numOf(text) {
-    const d = String(text).replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).match(/\d+/);
-    if (d) return d[0];
+    const d = numsOf(text);
+    if (d.length) return d[d.length - 1];
     let sum = 0, found = false;
     loose(NR(text)).replace(/-/g, ' ').split(' ').forEach(w => {
       if (w in NUMW) { sum += NUMW[w]; found = true; }
@@ -525,21 +538,30 @@
     const n = numOf(ans);
     if (rd.num) return n != null && rd.a.indexOf(n) > -1;
     if (n != null && rd.a.some(x => numOf(x) === n)) return true;
-    const ua = toks(ans);
+    let ua = toks(ans).filter(w => !GENERIC.has(w));
+    if (!ua.length) ua = toks(ans);
     if (!ua.length) return false;
     return rd.a.some(x => {
       let need = toks(x).filter(w => !GENERIC.has(w));
       if (!need.length) need = toks(x);
       if (!need.length) return false;
+      if (ua.length > need.length + 2) return false;   // كذا إجابة في رسالة واحدة
+      if (need.some(t => t.length <= 2) && ua.length !== need.length) return false;   // إجابة قصيرة زي "أم" لازم تتكتب لوحدها
       return need.every(t => ua.some(w => near(w, t)));
     });
   }
 
   function answerRiddle(text) {
     const rd = pending, q = NR(text);
-    if (has(q, K.stop)) { pending = null; return add(lg().stopped, 'bot'); }
-    if (has(q, K.giveup)) { pending = null; add(fill(lg().giveup, { a: rd.a[0] }), 'bot'); return setTimeout(nextRiddle, 500); }
-    if (isRight(text, rd)) {
+    if (has(q, K.stop)) { cancelRiddle(); return add(lg().stopped, 'bot'); }
+    const ok = isRight(text, rd);
+    if (!ok && has(q, K.giveup)) { pending = null; add(fill(lg().giveup, { a: rd.a[0] }), 'bot'); return laterRiddle(500); }
+    // لو كتب سؤال عن المنيو بدل الإجابة، نسيب الفزورة ونرد على سؤاله
+    const asks = /[؟?]|بكام|بكم|عندكم|عايز|عاوز|price|how much|do you have/i.test(text);
+    if (!ok && !rd.num && (has(q, K.contact) || has(q, K.cheap) || has(q, K.rec) || has(q, K.secs) || (asks && search(text).length))) {
+      cancelRiddle(); return answer(text);
+    }
+    if (ok) {
       pending = null; wrongStreak = 0;
       add(rnd(lg().right), 'bot');
       addButtons([[lg().another, nextRiddle]]);
@@ -553,7 +575,7 @@
         addButtons([[lg().another, nextRiddle]]);
       } else {
         add(fill(lg().wrong, { a: rd.a[0] }), 'bot');
-        setTimeout(nextRiddle, 600);
+        laterRiddle(600);
       }
     }
   }
@@ -565,13 +587,15 @@
     const num = (q.match(/\d+(\.\d+)?/) || [])[0];
     if (reviewUrl() && has(q, K.review)) return doReview();
     if (has(q, K.riddle)) return nextRiddle();
-    if (num && (has(q, K.budget) || /(جنيه|ج|ريال|درهم|دينار|egp|sar|aed|\$)/i.test(text))) return doBudget(Number(num));
+    const tx = String(text).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const money = /\d\s*(جنيه|جنية|ج\.?\s?م|ج(?![\u0621-\u064A])|ريال|درهم|دينار|ليره|ليرة|egp|sar|aed|kwd|usd|eur|\$|€)/i.test(tx) || /[$€]\s*\d/.test(tx);
+    if (num && (has(q, K.budget) || money)) return doBudget(Number(num));
     if (has(q, K.cheap)) return doCheap();
     if (has(q, K.exp)) return doExp();
     if (has(q, K.light)) return doLight();
-    if (todays().length && (has(q, K.today) || has(q, K.rec))) return doToday();
-    if (has(q, K.rec)) return doRec();
     const found = search(text);
+    if (todays().length && (has(q, K.rec) || (has(q, K.today) && !found.length))) return doToday();
+    if (has(q, K.rec)) return doRec();
     if (found.length) { add(lg().items, 'bot'); return addItems(found.slice(0, 6)); }
     if (has(q, K.contact)) return doContact();
     if (has(q, K.secs)) return doSections();
@@ -582,7 +606,7 @@
   }
 
   function runChip(id) {
-    pending = null;
+    cancelRiddle();
     ({ review: doReview, today: doToday, sections: doSections, recommend: doRec, cheap: doCheap, light: doLight, riddle: nextRiddle, contact: doContact })[id]();
   }
 
