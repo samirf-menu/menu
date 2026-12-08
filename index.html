@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>المنيو</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root { --ink:#1c1917; --bg:#fafaf9; --card:#ffffff; --acc:#b45309; --head:#292524;
           --muted:color-mix(in srgb, var(--ink) 58%, var(--bg)); --line:color-mix(in srgb, var(--ink) 13%, var(--bg)); }
@@ -18,26 +18,28 @@
   .addr { color:var(--muted); font-size:13px; }
   .chips { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:12px 0 4px; }
   .chip { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 12px; font-size:13px; color:var(--ink); text-decoration:none; }
-  .lang { position:fixed; top:10px; left:10px; z-index:5; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:999px;
+  .lang { position:fixed; top:10px; left:10px; z-index:7; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:999px;
           padding:7px 14px; font:inherit; font-weight:bold; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.1); }
   [dir=ltr] .lang { left:auto; right:10px; }
-  .tabs { position:sticky; top:0; background:var(--bg); z-index:4; border-bottom:1px solid var(--line);
-          overflow-x:auto; white-space:nowrap; padding:10px 12px; scrollbar-width:none; }
+  .tabs { position:sticky; top:0; background:var(--bg); z-index:6; border-bottom:1px solid var(--line);
+          overflow-x:auto; white-space:nowrap; padding:10px 12px; padding-inline-end:96px; scrollbar-width:none; }
   .tabs::-webkit-scrollbar { display:none; }
   .tabs a { display:inline-block; padding:8px 14px; border-radius:999px; color:var(--ink); text-decoration:none; font-size:14px;
             margin-inline-end:6px; background:var(--card); border:1px solid var(--line); }
-  .tabs a.on { background:var(--acc); color:#fff; border-color:var(--acc); }
-  main { max-width:720px; margin:auto; padding:4px 12px 30px; }
+  .tabs a.on { background:var(--acc); color:var(--on-acc, #fff); border-color:var(--acc); }
+  main { max-width:720px; margin:auto; padding:4px 12px 90px; }
   h2 { font-size:18px; margin:22px 4px 10px; scroll-margin-top:64px; }
   .item { display:flex; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; }
   .item img { width:92px; height:92px; border-radius:10px; object-fit:cover; flex:none; background:var(--line); }
-  .item .t { flex:1; min-width:0; }
+  .item .t { flex:1; min-width:0; overflow-wrap:anywhere; }
+  h1, h2, .addr { overflow-wrap:anywhere; }
   .item b { font-size:16px; }
   .item p { margin:4px 0; color:var(--muted); font-size:13px; line-height:1.6; }
   .meta { display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:8px; }
   .price { font-weight:bold; color:var(--acc); }
   .cal { font-size:12px; color:var(--muted); }
-  .off { opacity:.45; }
+  .off img, .off .price, .off .t > b, .off .t > p { opacity:.45; }
+  .off .badge { background:var(--ink); color:var(--bg); }
   .badge { font-size:11px; background:var(--line); border-radius:6px; padding:2px 6px; margin-inline-start:6px; }
   .empty { text-align:center; color:var(--muted); padding:60px 20px; white-space:pre-line; }
   .spin { display:inline-block; width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--acc); border-radius:50%; animation:sp .8s linear infinite; }
@@ -51,17 +53,17 @@
   [dir=ltr] #aiFab { left:auto; right:16px; }
   #aiFab.on { display:flex; }
   #aiFab small { font-size:11px; font-weight:bold; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:1px 8px; }
-  #aiBtn { width:56px; height:56px; border-radius:50%; border:0; background:var(--acc); color:#fff; font-size:26px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  #aiBtn { width:56px; height:56px; border-radius:50%; border:0; background:var(--acc); color:var(--on-acc, #fff); font-size:26px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.25); }
   #aiPanel { position:fixed; z-index:21; bottom:96px; left:16px; width:min(370px, calc(100vw - 32px)); max-height:min(540px, calc(100vh - 120px));
              display:none; flex-direction:column; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.25); overflow:hidden; }
   [dir=ltr] #aiPanel { left:auto; right:16px; }
   #aiPanel.open { display:flex; }
-  #aiHead { background:var(--head); color:#fff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; font-weight:bold; }
-  #aiHead button { background:transparent; border:0; color:#fff; font-size:22px; cursor:pointer; line-height:1; }
-  #aiLog { flex:1 1 auto; min-height:0; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; background:var(--bg); }
+  #aiHead { background:var(--head); color:var(--on-head, #fff); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; font-weight:bold; }
+  #aiHead button { background:transparent; border:0; color:inherit; font-size:22px; cursor:pointer; line-height:1; }
+  #aiLog { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:12px; display:flex; flex-direction:column; gap:8px; background:var(--bg); }
   .aiMsg { max-width:88%; padding:8px 12px; border-radius:12px; font-size:14px; line-height:1.7; white-space:pre-line; }
   .aiMsg.bot { align-self:flex-start; background:var(--card); border:1px solid var(--line); }
-  .aiMsg.me { align-self:flex-end; background:var(--acc); color:#fff; }
+  .aiMsg.me { align-self:flex-end; background:var(--acc); color:var(--on-acc, #fff); }
   .aiList { align-self:stretch; display:flex; flex-direction:column; gap:6px; }
   .aiList button, .aiList a { text-align:start; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:7px 10px; font:inherit; font-size:13px; cursor:pointer; text-decoration:none; display:block; }
   .aiList button b { color:var(--acc); }
@@ -72,7 +74,12 @@
   #aiChips button { flex:none; background:transparent; color:var(--acc); border:1px solid var(--acc); border-radius:14px; padding:4px 10px; font:inherit; font-size:12px; font-weight:bold; cursor:pointer; }
   #aiForm { display:flex; gap:6px; padding:8px 10px 10px; }
   #aiForm input { flex:1; min-width:0; padding:9px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; font-size:16px; background:var(--bg); color:var(--ink); }
-  #aiForm button { border:0; border-radius:10px; padding:0 14px; background:var(--acc); color:#fff; font:inherit; font-weight:bold; cursor:pointer; }
+  #aiForm button { border:0; border-radius:10px; padding:0 14px; background:var(--acc); color:var(--on-acc, #fff); font:inherit; font-weight:bold; cursor:pointer; }
+  /* على الموبايل: المساعد ياخد الشاشة كلها وبيتظبط مع الكيبورد */
+  @media (max-width:600px) {
+    #aiPanel { inset:0; left:0; right:0; bottom:0; top:auto; width:100%; max-height:none; height:var(--vvh, 100dvh); border-radius:0; border:0; }
+    [dir=ltr] #aiPanel { right:0; }
+  }
 </style>
 </head>
 <body>
@@ -92,6 +99,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function pick(o, k) { return (L === 'en' && o[k + 'En']) ? o[k + 'En'] : (o[k + 'Ar'] || o[k + 'En'] || ''); }
   function img(id, w) { return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w; }
+  function img2(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w; }
   function price(p) {
     if (p === '' || p == null || isNaN(Number(p))) return '';
     const s = Number(p).toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -100,14 +108,21 @@
   // الرقم مكتوب عادي، وكود الدولة بيتحط لوحده
   function intl(p) {
     const dial = String(D.dial || '').replace(/\D/g, '');
-    let d = String(p || '').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[۰-۹]/g, x => '۰۱۲۳۴۵۶۷۸۹'.indexOf(x)).replace(/\D/g, '');
+    const raw = String(p || '').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[۰-۹]/g, x => '۰۱۲۳۴۵۶۷۸۹'.indexOf(x));
+    const plus = /^\s*\+/.test(raw);
+    let d = raw.replace(/\D/g, '');
     if (!d) return '';
-    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (plus) { /* فيه كود دولة */ }
+    else if (d.indexOf('00') === 0) d = d.slice(2);
     else if (!(dial && d.indexOf(dial) === 0 && d.length > dial.length + 6)) return dial + d.replace(/^0/, '');
     const cc = dial && d.indexOf(dial) === 0 ? dial : '';
     return cc ? cc + d.slice(cc.length).replace(/^0/, '') : d;
   }
+  // "@name" أو "name" لوحدها بتتحول للينك الصح للموقع
+  const SOCIAL = { Instagram: 'instagram.com/', Facebook: 'facebook.com/', TikTok: 'tiktok.com/@', Snapchat: 'snapchat.com/add/', 'X (Twitter)': 'x.com/' };
   function link(u, label) {
+    u = String(u || '').trim();
+    if (SOCIAL[label] && /^@?[\w.\-]+$/.test(u) && !/\.(com|net|me|app|ly)$/i.test(u)) u = SOCIAL[label] + u.replace(/^@/, '');
     if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
     return '<a class="chip" href="' + esc(u) + '">' + esc(label) + '</a>';
   }
@@ -130,13 +145,27 @@
     Object.keys(map).forEach(k => {
       if (t && /^#[0-9a-f]{6}$/i.test(t[k] || '')) document.documentElement.style.setProperty(map[k], t[k]);
     });
+    // الكلام اللي على لون المطعم يبقى أبيض أو أسود حسب اللون عشان يتقري
+    const cs = getComputedStyle(document.documentElement);
+    const onColor = v => {
+      const m = String(v).trim().match(/^#([0-9a-f]{6})$/i); if (!m) return '#fff';
+      const n = parseInt(m[1], 16), ch = [n >> 16 & 255, n >> 8 & 255, n & 255].map(c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+      const lum = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+      return lum > 0.4 ? '#111' : '#fff';
+    };
+    document.documentElement.style.setProperty('--on-acc', onColor(cs.getPropertyValue('--acc')));
+    document.documentElement.style.setProperty('--on-head', onColor(cs.getPropertyValue('--head')));
   }
 
   function render() {
     document.documentElement.lang = L;
     document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
     applyTheme((D.info || {}).theme);
-    if (!D.ok) { app.innerHTML = '<div class="empty">🍽️<br><br>' + esc(D.msg) + '</div>'; return; }
+    if (!D.ok) {
+      app.innerHTML = '<div class="empty">🍽️<br><br>' + esc(D.msg || 'حصلت مشكلة. / Something went wrong.') +
+        '<br><br><button class="chip" style="cursor:pointer;font:inherit" onclick="load()">جرّب تاني / Try again</button></div>';
+      return;
+    }
 
     const i = D.info || {};
     const secs = (D.sections || []).filter(s => (s.items || []).length);
@@ -161,7 +190,7 @@
         const off = it.available === false;
         window.AI_ITEMS.push({ id: 'it' + k + '_' + j, it, sec: s });
         h += '<div class="item' + (off ? ' off' : '') + '" id="it' + k + '_' + j + '">' +
-             (it.image ? '<img loading="lazy" src="' + img(it.image, 300) + '" alt="">' : '') +
+             (it.image ? '<img loading="lazy" src="' + img(it.image, 300) + '" alt="' + esc(pick(it, 'name')) + '" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'' + img2(it.image, 300) + '\'}">' : '') +
              '<div class="t"><b>' + esc(pick(it, 'name')) + '</b>' + (off ? '<span class="badge">' + T[L].off + '</span>' : '') +
              (d ? '<p>' + esc(d) + '</p>' : '') +
              '<div class="meta"><span class="price">' + esc(price(it.price)) + '</span>' +
@@ -205,18 +234,26 @@
   function load() {
     const u = (new URLSearchParams(location.search).get('u') || '').trim().toLowerCase();
     if (!u) { D = { ok: false, msg: 'اللينك ده ناقص. امسح الباركود اللي على الترابيزة تاني. / This link is incomplete. Please scan the QR code on the table again.' }; return render(); }
-    loading('جاري تحميل المنيو… / Loading menu…');
+    // آخر نسخة اتفتحت بتظهر على طول، والجديدة بتيجي في الخلفية
+    const LK = 'menuCache_' + u;
+    let shown = false;
+    try { const c = JSON.parse(localStorage.getItem(LK) || 'null'); if (c && c.ok) { D = c; render(); shown = true; } } catch (e) {}
+    if (!shown) loading('جاري تحميل المنيو… / Loading menu…');
     const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const t = ctl && setTimeout(() => ctl.abort(), 25000);
     fetch(API + '?api=menu&u=' + encodeURIComponent(u) + '&_=' + Date.now(), { redirect: 'follow', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
       .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(d => {
         clearTimeout(t);
-        D = d || { ok: false, msg: 'حصلت مشكلة. / Something went wrong.' };
+        d = d || { ok: false, msg: 'حصلت مشكلة. / Something went wrong.' };
+        if (shown && !d.ok && !/مش موجود|متوقف/.test(d.msg || '')) return;   // مشكلة مؤقتة: نسيب النسخة المحفوظة
+        try { if (d.ok) localStorage.setItem(LK, JSON.stringify(d)); else localStorage.removeItem(LK); } catch (e) {}
+        const same = shown && JSON.stringify(d) === JSON.stringify(D);
+        D = d;
         if (D.ok) document.title = (D.info.nameAr || D.info.nameEn || 'المنيو') + ' | المنيو';
-        render();
+        if (!same) { const y = window.scrollY; render(); window.scrollTo(0, y); }
       })
-      .catch(() => { clearTimeout(t); loading('مقدرناش نحمّل المنيو. اتأكد من النت وجرّب تاني. / Couldn\'t load the menu. Check your connection and try again.', true); });
+      .catch(() => { clearTimeout(t); if (shown) return; loading('مقدرناش نحمّل المنيو. اتأكد من النت وجرّب تاني. / Couldn\'t load the menu. Check your connection and try again.', true); });
   }
 
   load();
@@ -301,9 +338,9 @@
     rec: ['رشح', 'رشحلي', 'ترشح', 'اقتراح', 'اقترح', 'تنصح', 'انصحني', 'احسن حاجه', 'افضل حاجه', 'اطلب ايه', 'اكل ايه', 'اشرب ايه', 'مش عارف اطلب', 'recommend', 'suggest', 'what should i'],
     light: ['سعرات', 'كالوري', 'دايت', 'رجيم', 'خفيف', 'صحي', 'calorie', 'calories', 'kcal', 'diet', 'healthy'],
     secs: ['اقسام', 'المنيو', 'منيو', 'عندكم ايه', 'فيه ايه', 'ايه الموجود', 'menu', 'sections', 'categories', 'what do you have'],
-    contact: ['رقم', 'تليفون', 'تلفون', 'موبايل', 'واتساب', 'واتس', 'اتصل', 'اكلمكم', 'عنوان', 'مكانكم', 'لوكيشن', 'انستجرام', 'فيسبوك', 'phone', 'call', 'whatsapp', 'address', 'location', 'instagram', 'facebook', 'contact'],
+    contact: ['رقم', 'تليفون', 'تلفون', 'موبايل', 'واتساب', 'واتس', 'اتصل', 'اكلم', 'نكلم', 'كلموني', 'اكلمكم', 'عنوان', 'مكانكم', 'لوكيشن', 'انستجرام', 'فيسبوك', 'phone', 'call', 'whatsapp', 'address', 'location', 'instagram', 'facebook', 'contact'],
     greet: ['اهلا', 'ازيك', 'مرحبا', 'السلام', 'هاي', 'صباح الخير', 'مساء الخير', 'hello', 'hi', 'hey'],
-    thanks: ['شكرا', 'تسلم', 'متشكر', 'ميرسي', 'thanks', 'thank you'],
+    thanks: ['شكرا', 'تسلم', 'متشكر', 'ميرسي', 'مع السلامه', 'باي', 'thanks', 'thank you', 'bye'],
     stop: ['خلاص', 'كفايه', 'مش عايز', 'مش عاوز', 'بطل', 'stop', 'enough', 'no more', 'cancel'],
     giveup: ['مش عارف', 'معرفش', 'مش عارفه', 'مش عارفين', 'قولي الاجابه', 'قولي الحل', 'استسلم', 'give up', 'i dont know', 'dont know', 'don t know', 'no idea', 'idk', 'tell me the answer'],
     budget: ['معايا', 'معي', 'ميزانيه', 'ميزانيتي', 'اقل من', 'تحت', 'budget', 'under', 'less than', 'i have']
@@ -332,9 +369,10 @@
     return IDX.map(x => {
       let sc = 0;
       stems.forEach(v => {
-        if (v.some(t => x.name.split(' ').some(w => w.indexOf(t) === 0))) sc += 3 + v[0].length;
+        const hit = str => v.some(t => str.split(' ').some(w => t.length < 3 ? w === t : w.indexOf(t) === 0));
+        if (hit(x.name)) sc += 3 + v[0].length;
         else if (v.some(t => x.name.split(' ').some(w => w.length >= 4 && lev(w, t) <= 1))) sc += 2 + v[0].length;
-        else if (v.some(t => x.desc.split(' ').some(w => w.indexOf(t) === 0))) sc += v[0].length;
+        else if (hit(x.desc)) sc += v[0].length;
         else if (v.some(t => x.sec.includes(t))) sc += 2;
       });
       return { x, sc };
@@ -509,17 +547,21 @@
     return r.length >= 3 || KIN.indexOf(r) > -1 ? r : w;
   };
   const toks = str => loose(NR(str)).split(' ').filter(w => w && !FILL.has(w)).map(stemW);
+  // مقارنة متساهلة بس مش أوي: الكلمات القصيرة لازم تبقى زي بعض، والطويلة مسموح فيها غلطة أو اتنين
   const near = (x, y) => {
     if (x === y) return true;
-    if (x.length < 4 || y.length < 4) return false;
-    if (x.includes(y) || y.includes(x)) return true;
-    return levN(x, y) <= (Math.max(x.length, y.length) >= 7 ? 2 : 1);
+    const a = x.replace(/^ال(?=..)/, ''), b = y.replace(/^ال(?=..)/, '');
+    if (a === b) return true;
+    const n = Math.min(a.length, b.length);
+    if (n < 5 || a[0] !== b[0]) return false;
+    if (n >= 6 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) return true;
+    return levN(a, b) <= (n >= 8 ? 2 : 1);
   };
 
   // الأرقام بالكلام: "خمسة وعشرين" = 25، "twenty five" = 25
   const NUMW = { صفر: 0, واحد: 1, واحده: 1, اتنين: 2, اتنان: 2, تلاته: 3, تلات: 3, اربعه: 4, اربع: 4, خمسه: 5, خمس: 5, سته: 6, ست: 6, سبعه: 7, سبع: 7,
     تمانيه: 8, تمنيه: 8, تمان: 8, تسعه: 9, تسع: 9, عشره: 10, عشر: 10, حداشر: 11, اتناشر: 12, تلتاشر: 13, اربعتاشر: 14, خمستاشر: 15, ستاشر: 16,
-    سبعتاشر: 17, تمنتاشر: 18, تسعتاشر: 19, عشرين: 20, تلاتين: 30, اربعين: 40, خمسين: 50, ستين: 60, سبعين: 70, تمانين: 80, تسعين: 90, ميه: 100, ميتين: 200,
+    سبعتاشر: 17, تمنتاشر: 18, تسعتاشر: 19, عشرين: 20, تلاتين: 30, اربعين: 40, خمسين: 50, ستين: 60, سبعين: 70, تمانين: 80, تسعين: 90, ميه: 100, ميتين: 200, احداشر: 11, اتنعشر: 12, تلطاشر: 13, تلاتاشر: 13, اربعطاشر: 14, خمسطاشر: 15, ستطاشر: 16, سبعطاشر: 17, تمانتاشر: 18, تمنطاشر: 18, تسعطاشر: 19,
     zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14,
     fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };
   function numsOf(text) { return String(text).replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).match(/\d+/g) || []; }
@@ -558,13 +600,13 @@
     if (!ok && has(q, K.giveup)) { pending = null; add(fill(lg().giveup, { a: rd.a[0] }), 'bot'); return laterRiddle(500); }
     // لو كتب سؤال عن المنيو بدل الإجابة، نسيب الفزورة ونرد على سؤاله
     const asks = /[؟?]|بكام|بكم|عندكم|عايز|عاوز|price|how much|do you have/i.test(text);
-    if (!ok && !rd.num && (has(q, K.contact) || has(q, K.cheap) || has(q, K.rec) || has(q, K.secs) || (asks && search(text).length))) {
+    if (!ok && (!rd.num || numOf(text) == null) && (has(q, K.contact) || has(q, K.cheap) || has(q, K.rec) || has(q, K.secs) || has(q, K.thanks) || (asks && search(text).length))) {
       cancelRiddle(); return answer(text);
     }
     if (ok) {
       pending = null; wrongStreak = 0;
       add(rnd(lg().right), 'bot');
-      addButtons([[lg().another, nextRiddle]]);
+      addButtons([[lg().another, () => { cancelRiddle(); nextRiddle(); }]]);
     } else {
       pending = null;
       wrongStreak++;
@@ -572,7 +614,7 @@
       if (wrongStreak >= 3) {
         wrongStreak = 0;
         add(fill(lg().joke, { a: rd.a[0] }), 'bot');
-        addButtons([[lg().another, nextRiddle]]);
+        addButtons([[lg().another, () => { cancelRiddle(); nextRiddle(); }]]);
       } else {
         add(fill(lg().wrong, { a: rd.a[0] }), 'bot');
         laterRiddle(600);
@@ -590,6 +632,7 @@
     const tx = String(text).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
     const money = /\d\s*(جنيه|جنية|ج\.?\s?م|ج(?![\u0621-\u064A])|ريال|درهم|دينار|ليره|ليرة|egp|sar|aed|kwd|usd|eur|\$|€)/i.test(tx) || /[$€]\s*\d/.test(tx);
     if (num && (has(q, K.budget) || money)) return doBudget(Number(num));
+    if (num && /(^|\s)بـ?\s*\d/.test(tx) && !search(text).length) return doBudget(Number(num));
     if (has(q, K.cheap)) return doCheap();
     if (has(q, K.exp)) return doExp();
     if (has(q, K.light)) return doLight();
@@ -623,12 +666,24 @@
       $a('aiChips').appendChild(b);
     });
   }
+  let reviewShown = false;
+  // على الموبايل: الشاشة بتصغر لما الكيبورد يفتح، فبنظبط طول المساعد على المساحة الظاهرة
+  function fitPanel() {
+    const vv = window.visualViewport;
+    if (vv) { document.documentElement.style.setProperty('--vvh', vv.height + 'px'); $a('aiPanel').style.top = innerWidth <= 600 ? vv.offsetTop + 'px' : ''; }
+  }
+  if (window.visualViewport) { visualViewport.addEventListener('resize', fitPanel); visualViewport.addEventListener('scroll', fitPanel); }
   function toggle(open) {
     const p = $a('aiPanel'), o = open == null ? !p.classList.contains('open') : open;
     p.classList.toggle('open', o);
     if (o) {
       labels();
-      if (shownLang !== L) { $a('aiLog').innerHTML = ''; pending = null; add(fill(lg().hi, { name: pick(D.info || {}, 'name') }), 'bot'); doReview(); shownLang = L; }
+      if (shownLang !== L) {
+        $a('aiLog').innerHTML = ''; cancelRiddle(); add(fill(lg().hi, { name: pick(D.info || {}, 'name') }), 'bot');
+        if (!reviewShown) { reviewShown = true; doReview(); }   // طلب التقييم مرة واحدة بس
+        shownLang = L;
+      }
+      fitPanel();
     }
   }
   $a('aiBtn').onclick = () => toggle();
