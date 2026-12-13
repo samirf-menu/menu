@@ -94,12 +94,14 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function pick(o, k) { return (L === 'en' && o[k + 'En']) ? o[k + 'En'] : (o[k + 'Ar'] || o[k + 'En'] || ''); }
-  function img(id, w) { return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w; }
-  function img2(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w; }
+  function cid(id) { return String(id || '').replace(/[^A-Za-z0-9_-]/g, ''); }
+  function img(id, w) { return 'https://lh3.googleusercontent.com/d/' + cid(id) + '=w' + w; }
+  function img2(id, w) { return 'https://drive.google.com/thumbnail?id=' + cid(id) + '&sz=w' + w; }
   function price(p) {
     if (p === '' || p == null || isNaN(Number(p))) return '';
     const s = Number(p).toLocaleString('en-US', { maximumFractionDigits: 2 });
-    return L === 'ar' ? s + ' ' + D.cur.ar : D.cur.en + ' ' + s;
+    const cu = D.cur || {};
+    return L === 'ar' ? s + ' ' + (cu.ar || '') : (cu.en || '') + ' ' + s;
   }
 
   function intl(p) {
@@ -185,7 +187,7 @@
         const off = it.available === false;
         window.AI_ITEMS.push({ id: 'it' + k + '_' + j, it, sec: s });
         h += '<div class="item' + (off ? ' off' : '') + '" id="it' + k + '_' + j + '">' +
-             (it.image ? '<img loading="lazy" src="' + img(it.image, 300) + '" alt="' + esc(pick(it, 'name')) + '" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'' + img2(it.image, 300) + '\'}">' : '') +
+             (it.image ? '<img loading="lazy" src="' + img(it.image, 300) + '" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'' + img2(it.image, 300) + '\'}else{this.remove()}">' : '') +
              '<div class="t"><b>' + esc(pick(it, 'name')) + '</b>' + (off ? '<span class="badge">' + T[L].off + '</span>' : '') +
              (d ? '<p>' + esc(d) + '</p>' : '') +
              '<div class="meta"><span class="price">' + esc(price(it.price)) + '</span>' +
