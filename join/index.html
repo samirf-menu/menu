@@ -36,6 +36,7 @@
   .iab-box b { display:block; font-size:17px; margin-bottom:6px; }
   .iab-box p { margin:0 0 12px; }
   .iab-box .btn { display:block; width:100%; margin-top:8px; text-decoration:none; box-sizing:border-box; }
+  .iab-hint { font-size:13px; color:var(--muted); margin:10px 0 0; }
   .linkbtn { background:none; border:0; color:var(--muted); text-decoration:underline; font:inherit; font-size:13px; cursor:pointer; margin-top:6px; }
   .reauth { position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
   .reauth .card { max-width:380px; width:100%; text-align:center; }
@@ -128,6 +129,7 @@
     <h2 data-t="signinT"></h2>
     <p class="muted" data-t="signinB"></p>
     <div id="gsi-btn"><div class="spin-s"></div></div>
+    <p id="iab-hint" class="hide iab-hint"><span data-t="iabHint"></span> <button type="button" class="linkbtn" onclick="showIab()" data-t="iabHintBtn"></button></p>
     <div id="iab" class="hide">
       <div class="iab-box">
         <b data-t="iabT"></b>
@@ -227,7 +229,7 @@
       appTitle: '🍽️ لوحة تحكم المنيو', langBtn: 'English', loading: 'جاري التحميل…',
       regTitle: 'طلب اشتراك جديد', regIntro: 'املا البيانات دي، وهنتواصل معاك بالرسوم وطريقة الدفع.',
       fName: 'اسمك', fBizAr: 'اسم المحل بالعربي', fBizEn: 'اسم المحل بالإنجليزي', fType: 'نوع النشاط', fCountry: 'الدولة', fCity: 'المدينة',
-      iabT: '⚠️ افتح الصفحة في المتصفح', iabAndroid: 'جوجل مش بتسمح بتسجيل الدخول من جوه فيسبوك أو انستجرام. دوس على الزرار عشان الصفحة تفتح في المتصفح.', iabIos: 'جوجل مش بتسمح بتسجيل الدخول من جوه فيسبوك أو انستجرام.\n١) دوس على علامة ⋯ اللي فوق.\n٢) اختار «فتح في المتصفح» أو «Open in browser».\nأو انسخ اللينك وافتحه في Safari.', iabOpen: 'افتح في المتصفح', iabCopy: '📋 انسخ اللينك', iabCopied: '✅ اتنسخ، افتح Safari أو Chrome والصقه', iabTry: 'جرّب تسجيل الدخول من هنا برضه',
+      iabT: '⚠️ افتح الصفحة في المتصفح', iabAndroid: 'جوجل مش بتسمح بتسجيل الدخول من جوه فيسبوك أو انستجرام. دوس على الزرار عشان الصفحة تفتح في المتصفح.', iabIos: 'جوجل مش بتسمح بتسجيل الدخول من جوه فيسبوك أو انستجرام.\n١) دوس على علامة ⋯ اللي فوق.\n٢) اختار «فتح في المتصفح» أو «Open in browser».\nأو انسخ اللينك وافتحه في Safari.', iabOpen: 'افتح في المتصفح', iabCopy: '📋 انسخ اللينك', iabCopied: '✅ اتنسخ، افتح Safari أو Chrome والصقه', iabTry: 'جرّب تسجيل الدخول من هنا برضه', iabHint: 'الزرار مش شغال؟', iabHintBtn: 'افتح الصفحة في المتصفح',
       signinT: 'أهلاً بيك 👋', signinB: 'سجّل دخول بحساب جوجل بتاعك عشان تسجّل في المنصة أو تدخل لوحة تحكم المنيو.', signout: 'خروج',
       pinAgainB: 'وقت الجلسة خلص. اكتب الرقم السري ونكمّل من مكانك، ومفيش أي تعديل هيضيع.',
       reauthT: 'سجّل دخول تاني', reauthB: 'تسجيل الدخول خلص لأمان حسابك. سجّل دخول تاني وهنكمّل من مكانك، ومفيش أي تعديل هيضيع.',
@@ -280,7 +282,7 @@
       appTitle: '🍽️ Menu Dashboard', langBtn: 'عربي', loading: 'Loading…',
       regTitle: 'New subscription request', regIntro: 'Fill in your details and we\'ll contact you with the fees and payment method.',
       fName: 'Your name', fBizAr: 'Business name (Arabic)', fBizEn: 'Business name (English)', fType: 'Business type', fCountry: 'Country', fCity: 'City',
-      iabT: '⚠️ Open this page in your browser', iabAndroid: 'Google doesn\'t allow signing in from inside Facebook or Instagram. Tap the button to open this page in your browser.', iabIos: 'Google doesn\'t allow signing in from inside Facebook or Instagram.\n1) Tap the ⋯ button at the top.\n2) Choose "Open in browser".\nOr copy the link and open it in Safari.', iabOpen: 'Open in browser', iabCopy: '📋 Copy link', iabCopied: '✅ Copied, open Safari or Chrome and paste it', iabTry: 'Try signing in here anyway',
+      iabT: '⚠️ Open this page in your browser', iabAndroid: 'Google doesn\'t allow signing in from inside Facebook or Instagram. Tap the button to open this page in your browser.', iabIos: 'Google doesn\'t allow signing in from inside Facebook or Instagram.\n1) Tap the ⋯ button at the top.\n2) Choose "Open in browser".\nOr copy the link and open it in Safari.', iabOpen: 'Open in browser', iabCopy: '📋 Copy link', iabCopied: '✅ Copied, open Safari or Chrome and paste it', iabTry: 'Try signing in here anyway', iabHint: 'Button not working?', iabHintBtn: 'Open the page in your browser',
       signinT: 'Welcome 👋', signinB: 'Sign in with your Google account to sign up or open your menu dashboard.', signout: 'Sign out',
       pinAgainB: 'Your session ended. Enter your PIN and we\'ll continue where you left off — nothing will be lost.',
       reauthT: 'Sign in again', reauthB: 'Your sign-in expired for your account\'s safety. Sign in again and we\'ll continue where you left off — nothing will be lost.',
@@ -580,6 +582,7 @@
   let iabSkip = false, iabWait = null;
   function showIab() {
     $('gsi-btn').classList.add('hide');
+    $('iab-hint').classList.add('hide');
     $('iab').classList.remove('hide');
     $('iab-b').innerHTML = esc(T(IS_ANDROID ? 'iabAndroid' : 'iabIos')).replace(/\n/g, '<br>');
     const a = $('iab-open');
@@ -595,6 +598,7 @@
     iabSkip = true;
     $('iab').classList.add('hide');
     $('gsi-btn').classList.remove('hide');
+    if (IN_APP) $('iab-hint').classList.remove('hide');
     if (iabWait) { const f = iabWait; iabWait = null; f(); }
   }
 
@@ -603,7 +607,7 @@
     show('v-loading');
     if (!tokOk()) {
       show('v-signin');
-      if (IN_APP && !iabSkip) { showIab(); await new Promise(r => { iabWait = r; }); }
+      if (IN_APP) $('iab-hint').classList.remove('hide');
       try { await signIn($('gsi-btn')); } catch (e) { return msgErr(e); }
       show('v-loading');
     }
