@@ -31,6 +31,7 @@
   .btn:disabled { opacity:.45; cursor:default; }
   .out { flex:none; background:transparent; color:#fff; border:0; font:inherit; font-size:12px; opacity:.8; cursor:pointer; text-decoration:underline; padding:0; }
   #gsi-btn { display:flex; justify-content:center; min-height:44px; margin:14px 0 6px; }
+  .spin-s { width:30px; height:30px; border-radius:50%; border:4px solid #dbeafe; border-top-color:var(--pri); animation:spin .9s linear infinite; }
   .reauth { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
   .reauth .card { max-width:380px; width:100%; text-align:center; }
   input.fbad, select.fbad, textarea.fbad { border:2px solid var(--bad) !important; background:#fef2f2 !important; }
@@ -121,7 +122,7 @@
   <div id="v-signin" class="card hide center">
     <h2 data-t="signinT"></h2>
     <p class="muted" data-t="signinB"></p>
-    <div id="gsi-btn"></div>
+    <div id="gsi-btn"><div class="spin-s"></div></div>
   </div>
   <div id="v-loading" class="card center" data-t="loading"></div>
   <div id="v-register" class="card hide">
@@ -397,7 +398,7 @@
 
   const API = 'https://script.google.com/macros/s/AKfycbwHGxc1jhd85FVX73Fie7hGhHadM6OGVMsZ04pLUx4xaEJ8v4t4mKZzlngMTqZ-L2r6/exec';
   const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k) || ''; if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) { return ''; } };
-  let IDT = ss('idt'), SESS = ss('sess'), CID = '', gsiInit = false, waiters = [];
+  let IDT = ss('idt'), SESS = ss('sess'), CID = '674602175886-0u0u25net82nk02o5ds8qpb71n7p6g3d.apps.googleusercontent.com', gsiInit = false, waiters = [];
   function tokExp(t) {
     try { const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(atob(p + '==='.slice((p.length + 3) % 4))).exp * 1000; }
     catch (e) { return 0; }
