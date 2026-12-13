@@ -16,7 +16,7 @@
   .top { background:var(--dark); color:#fff; padding:12px 16px; font-weight:bold; font-size:18px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
   .top .side { display:flex; align-items:center; gap:10px; min-width:0; }
   .top small { font-weight:normal; opacity:.8; font-size:12px; direction:ltr; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  @media (max-width:480px) { .top small { display:none; } }
+  @media (max-width:480px) { .top small { font-size:10px; max-width:40vw; } }
   .lang { flex:none; background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.7); border-radius:999px; padding:4px 14px; font:inherit; font-size:13px; font-weight:bold; cursor:pointer; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
   h2 { font-size:18px; margin:0 0 12px; }
@@ -32,7 +32,12 @@
   .out { flex:none; background:transparent; color:#fff; border:0; font:inherit; font-size:12px; opacity:.8; cursor:pointer; text-decoration:underline; padding:0; }
   #gsi-btn { display:flex; justify-content:center; min-height:44px; margin:14px 0 6px; }
   .spin-s { width:30px; height:30px; border-radius:50%; border:4px solid #dbeafe; border-top-color:var(--pri); animation:spin .9s linear infinite; }
-  .reauth { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .iab-box { background:#fff7ed; border:2px solid #fb923c; border-radius:12px; padding:16px; margin:14px 0 8px; line-height:1.9; }
+  .iab-box b { display:block; font-size:17px; margin-bottom:6px; }
+  .iab-box p { margin:0 0 12px; }
+  .iab-box .btn { display:block; width:100%; margin-top:8px; text-decoration:none; box-sizing:border-box; }
+  .linkbtn { background:none; border:0; color:var(--muted); text-decoration:underline; font:inherit; font-size:13px; cursor:pointer; margin-top:6px; }
+  .reauth { position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
   .reauth .card { max-width:380px; width:100%; text-align:center; }
   input.fbad, select.fbad, textarea.fbad { border:2px solid var(--bad) !important; background:#fef2f2 !important; }
   label.bad-l { color:var(--bad); font-weight:bold; }
@@ -123,6 +128,15 @@
     <h2 data-t="signinT"></h2>
     <p class="muted" data-t="signinB"></p>
     <div id="gsi-btn"><div class="spin-s"></div></div>
+    <div id="iab" class="hide">
+      <div class="iab-box">
+        <b data-t="iabT"></b>
+        <p id="iab-b"></p>
+        <a id="iab-open" class="btn ok hide" href="#" data-t="iabOpen"></a>
+        <button type="button" class="btn sec" id="iab-copy" onclick="copyJoin()" data-t="iabCopy"></button>
+      </div>
+      <button type="button" class="linkbtn" onclick="iabTry()" data-t="iabTry"></button>
+    </div>
   </div>
   <div id="v-loading" class="card center" data-t="loading"></div>
   <div id="v-register" class="card hide">
@@ -213,6 +227,7 @@
       appTitle: '🍽️ لوحة تحكم المنيو', langBtn: 'English', loading: 'جاري التحميل…',
       regTitle: 'طلب اشتراك جديد', regIntro: 'املا البيانات دي، وهنتواصل معاك بالرسوم وطريقة الدفع.',
       fName: 'اسمك', fBizAr: 'اسم المحل بالعربي', fBizEn: 'اسم المحل بالإنجليزي', fType: 'نوع النشاط', fCountry: 'الدولة', fCity: 'المدينة',
+      iabT: '⚠️ افتح الصفحة في المتصفح', iabAndroid: 'جوجل مش بتسمح بتسجيل الدخول من جوه فيسبوك أو انستجرام. دوس على الزرار عشان الصفحة تفتح في المتصفح.', iabIos: 'جوجل مش بتسمح بتسجيل الدخول من جوه فيسبوك أو انستجرام.\n١) دوس على علامة ⋯ اللي فوق.\n٢) اختار «فتح في المتصفح» أو «Open in browser».\nأو انسخ اللينك وافتحه في Safari.', iabOpen: 'افتح في المتصفح', iabCopy: '📋 انسخ اللينك', iabCopied: '✅ اتنسخ، افتح Safari أو Chrome والصقه', iabTry: 'جرّب تسجيل الدخول من هنا برضه',
       signinT: 'أهلاً بيك 👋', signinB: 'سجّل دخول بحساب جوجل بتاعك عشان تسجّل في المنصة أو تدخل لوحة تحكم المنيو.', signout: 'خروج',
       pinAgainB: 'وقت الجلسة خلص. اكتب الرقم السري ونكمّل من مكانك، ومفيش أي تعديل هيضيع.',
       reauthT: 'سجّل دخول تاني', reauthB: 'تسجيل الدخول خلص لأمان حسابك. سجّل دخول تاني وهنكمّل من مكانك، ومفيش أي تعديل هيضيع.',
@@ -265,6 +280,7 @@
       appTitle: '🍽️ Menu Dashboard', langBtn: 'عربي', loading: 'Loading…',
       regTitle: 'New subscription request', regIntro: 'Fill in your details and we\'ll contact you with the fees and payment method.',
       fName: 'Your name', fBizAr: 'Business name (Arabic)', fBizEn: 'Business name (English)', fType: 'Business type', fCountry: 'Country', fCity: 'City',
+      iabT: '⚠️ Open this page in your browser', iabAndroid: 'Google doesn\'t allow signing in from inside Facebook or Instagram. Tap the button to open this page in your browser.', iabIos: 'Google doesn\'t allow signing in from inside Facebook or Instagram.\n1) Tap the ⋯ button at the top.\n2) Choose "Open in browser".\nOr copy the link and open it in Safari.', iabOpen: 'Open in browser', iabCopy: '📋 Copy link', iabCopied: '✅ Copied, open Safari or Chrome and paste it', iabTry: 'Try signing in here anyway',
       signinT: 'Welcome 👋', signinB: 'Sign in with your Google account to sign up or open your menu dashboard.', signout: 'Sign out',
       pinAgainB: 'Your session ended. Enter your PIN and we\'ll continue where you left off — nothing will be lost.',
       reauthT: 'Sign in again', reauthB: 'Your sign-in expired for your account\'s safety. Sign in again and we\'ll continue where you left off — nothing will be lost.',
@@ -319,7 +335,7 @@
     ['الرقم السري غلط', 'Wrong PIN.'], ['جربت كتير غلط', 'Too many wrong attempts. Wait 15 minutes or use "Forgot your PIN?".'],
     ['الرقم السري لازم يكون', 'PIN must be 6 digits.'], ['عندك طلب لسه منتظر', 'You already have a pending request. We\'ll contact you soon.'],
     ['الإيميل ده عنده منيو متفعّل', 'This email already has an active menu.'], ['اتبعتلك لينك من شوية', 'A link was sent recently. Wait 5 minutes before requesting again.'],
-    ['الجلسة انتهت', 'Your session expired. Refresh the page and enter your PIN again.'], ['رقم التليفون مش صحيح', 'Invalid phone number.'],
+    ['الجلسة انتهت', 'Your session ended. Enter your PIN again.'], ['دخلت بإيميل تاني', 'You signed in with a different email. Please use the same email.'], ['زرار جوجل مفتحش', 'The Google button didn\'t load. Check your connection or open the page in Chrome or Safari.'], ['رقم التليفون مش صحيح', 'Invalid phone number.'],
     ['فيه خانات ناقصة', 'Some fields are missing.'], ['اسم المحل بالإنجليزي لازم', 'The English business name must contain English letters.'],
     ['تسجيل الدخول انتهى', 'Your sign-in expired. Please sign in again.'], ['المنيو بتاعك متوقف', 'Your menu is suspended. Please contact the platform.'],
     ['السيرفر مش بيرد', 'The server isn\'t responding. Try again.'], ['الصورة كبيرة', 'The image is too large.'],
@@ -403,10 +419,14 @@
     try { const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(atob(p + '==='.slice((p.length + 3) % 4))).exp * 1000; }
     catch (e) { return 0; }
   }
+  function tokEmail(t) {
+    try { const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return String(JSON.parse(atob(p + '==='.slice((p.length + 3) % 4))).email || '').toLowerCase(); }
+    catch (e) { return ''; }
+  }
   const tokOk = () => IDT && tokExp(IDT) > Date.now() + 60000;
   async function gsi() {
     for (let i = 0; i < 150 && !(window.google && google.accounts && google.accounts.id); i++) await new Promise(r => setTimeout(r, 100));
-    if (!(window.google && google.accounts && google.accounts.id)) throw new Error('السيرفر مش بيرد، جرّب تاني.');
+    if (!(window.google && google.accounts && google.accounts.id)) throw new Error('زرار جوجل مفتحش. اتأكد من النت، أو افتح الصفحة في Chrome أو Safari.');
     if (!CID) {
       const r = await fetch(API + '?api=config&_=' + Date.now()).then(x => x.json()).catch(() => null);
       CID = r && r.clientId;
@@ -436,22 +456,27 @@
     return reauthP;
   }
 
-  async function pinAgain() {
+  let pinP = null;
+  function pinAgain() {
+    if (pinP) return pinP;
     const d = document.createElement('div'); d.className = 'reauth';
     d.innerHTML = '<div class="card"><h2>' + esc(T('pinT')) + '</h2><p class="muted">' + esc(T('pinAgainB')) + '</p>' +
-      '<input class="pin" maxlength="6" inputmode="numeric" type="password" id="pa-1"><p><button class="btn" id="pa-ok">' + esc(T('enter')) + '</button> ' +
-      '<button class="btn sec" id="pa-no">' + esc(T('cancel')) + '</button></p></div>';
+      '<input class="pin" maxlength="6" inputmode="numeric" type="password" data-r="in"><p><button class="btn" data-r="ok">' + esc(T('enter')) + '</button> ' +
+      '<button class="btn sec" data-r="no">' + esc(T('cancel')) + '</button></p></div>';
     document.body.appendChild(d);
-    $('pa-1').focus();
-    return new Promise(res => {
-      const done = v => { d.remove(); res(v); };
-      $('pa-no').onclick = () => done(false);
-      $('pa-ok').onclick = async () => {
-        const p = num($('pa-1').value);
+    const q = r => d.querySelector('[data-r="' + r + '"]');
+    q('in').focus();
+    pinP = new Promise(res => {
+      const done = v => { d.remove(); pinP = null; res(v); };
+      q('no').onclick = () => done(false);
+      q('ok').onclick = async () => {
+        const p = num(q('in').value);
         if (!/^\d{6}$/.test(p)) return toast(T('pin6'));
-        try { await run('verifyPin', p); done(true); } catch (e) { $('pa-1').value = ''; err(e); }
+        q('ok').disabled = true;
+        try { await run('verifyPin', p); done(true); } catch (e) { q('in').value = ''; q('ok').disabled = false; err(e); }
       };
     });
+    return pinP;
   }
   function signOut() {
     try { google.accounts.id.disableAutoSelect(); } catch (e) {}
@@ -473,7 +498,13 @@
   async function run(fn, ...args) {
     const [action, data] = ACTIONS[fn](...args);
     for (let attempt = 0; attempt < 2; attempt++) {
-      if (!tokOk()) await reauth();
+      if (!tokOk()) {
+        await reauth();
+        if (ST && ST.email && tokEmail(IDT) && tokEmail(IDT) !== String(ST.email).toLowerCase()) {
+          IDT = ''; ss('idt', '');
+          throw new Error('دخلت بإيميل تاني غير ' + ST.email + '. سجّل دخول بنفس الإيميل.');
+        }
+      }
       let out;
       try {
         const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -517,6 +548,7 @@
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
     document.querySelectorAll('[data-t-ph]').forEach(el => { el.placeholder = T(el.dataset.tPh); });
     $('langBtn').textContent = T('langBtn');
+    if (!$('iab').classList.contains('hide')) showIab();
     document.title = T('appTitle').replace('🍽️ ', '');
     $('r-notice').innerHTML = T('notice', { email: '<b style="direction:ltr;display:inline-block">' + esc((ST && ST.email) || '') + '</b>' });
   }
@@ -541,11 +573,37 @@
   }
   function msgErr(e) { lastMsg = { t: 'errTitle', e, act: 'retry' }; renderMsg(); show('v-msg'); }
 
+  const JOIN_URL = 'https://samirf-menu.github.io/menu/join/';
+  const UA = navigator.userAgent || '';
+  const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Snapchat|TikTok|musical_ly|LinkedInApp|Twitter|Line\//i.test(UA);
+  const IS_ANDROID = /Android/i.test(UA);
+  let iabSkip = false, iabWait = null;
+  function showIab() {
+    $('gsi-btn').classList.add('hide');
+    $('iab').classList.remove('hide');
+    $('iab-b').innerHTML = esc(T(IS_ANDROID ? 'iabAndroid' : 'iabIos')).replace(/\n/g, '<br>');
+    const a = $('iab-open');
+    a.classList.toggle('hide', !IS_ANDROID);
+    a.href = 'intent://' + JOIN_URL.replace(/^https:\/\//, '') + '#Intent;scheme=https;S.browser_fallback_url=' + encodeURIComponent(JOIN_URL) + ';end';
+  }
+  function copyJoin() {
+    const done = () => toast(T('iabCopied'));
+    try { navigator.clipboard.writeText(JOIN_URL).then(done, () => { prompt('', JOIN_URL); }); }
+    catch (e) { prompt('', JOIN_URL); }
+  }
+  function iabTry() {
+    iabSkip = true;
+    $('iab').classList.add('hide');
+    $('gsi-btn').classList.remove('hide');
+    if (iabWait) { const f = iabWait; iabWait = null; f(); }
+  }
+
   async function start() {
     applyStatic();
     show('v-loading');
     if (!tokOk()) {
       show('v-signin');
+      if (IN_APP && !iabSkip) { showIab(); await new Promise(r => { iabWait = r; }); }
       try { await signIn($('gsi-btn')); } catch (e) { return msgErr(e); }
       show('v-loading');
     }
@@ -684,13 +742,14 @@
 
   async function forgotFromChange() {
     if (dirty && !(await dlg({ icon: '⚠️', title: T('forgot'), html: esc(T('forgotDirty')), ok: T('forgotGo') }))) return;
+    const was = dirty;
     dirty = false;
-    forgotPin();
+    if (!(await forgotPin())) dirty = was;
   }
   async function forgotPin() {
     busy(true, 'busyWork');
-    try { await run('forgotPin'); busy(false); msg('mailT', 'mailB', { email: ST.email }, 'back'); }
-    catch (e) { busy(false); err(e); }
+    try { await run('forgotPin'); busy(false); msg('mailT', 'mailB', { email: ST.email }, 'back'); return true; }
+    catch (e) { busy(false); err(e); return false; }
   }
 
   async function changePin() {
@@ -800,7 +859,9 @@
   function applyPreset(i) { MENU.info.theme = Object.assign({}, PRESETS[i]); setDirty(true); renderInfo(); }
 
   async function pickInfoImg(k, input) {
-    const id = await uploadFile(input.files[0], k === 'cover' ? 1200 : 480);
+    const file = input.files[0];
+    input.value = '';
+    const id = await uploadFile(file, k === 'cover' ? 1200 : 480);
     if (id) { MENU.info[k] = id; setDirty(true); renderInfo(); }
   }
 
@@ -1150,8 +1211,8 @@
       a: { ar: 'من لوحة التحكم دوس **🔒 تغيير الرقم السري**، واكتب الرقم الحالي، وبعدين الجديد مرتين.',
            en: 'In the dashboard tap **🔒 Change PIN**, enter your current PIN, then the new one twice.' }, rel: ['forgot'], act: ['pin'] },
     { id: 'session', q: { ar: 'بيقولي الجلسة انتهت', en: 'It says my session expired' }, kw: ['الجلسه', 'جلسه', 'انتهت', 'session', 'expired', 'refresh'],
-      a: { ar: 'الجلسة بتفضل مفتوحة **٣ ساعات** بعد ما تكتب الرقم السري. لو انتهت:\n1) **احفظ** لو فيه تعديلات.\n2) اعمل **Refresh** للصفحة.\n3) اكتب الرقم السري تاني.',
-           en: 'Sessions last **3 hours** after you enter your PIN. If it expired:\n1) **Save** if you have changes.\n2) **Refresh** the page.\n3) Enter your PIN again.' }, rel: ['save'] },
+      a: { ar: 'الجلسة بتفضل مفتوحة **٣ ساعات** بعد ما تكتب الرقم السري. لو انتهت وانت شغال، هيظهرلك مربع تكتب فيه الرقم السري تاني، **ومفيش أي تعديل هيضيع**.\nمتعملش Refresh قبل ما تحفظ.',
+           en: 'Sessions last **3 hours** after you enter your PIN. If it ends while you work, a box asks for your PIN again and **nothing is lost**.\nDon\'t refresh before saving.' }, rel: ['save'] },
     { id: 'section', q: { ar: 'أعمل قسم', en: 'Add a section' }, kw: ['قسم', 'اقسام', 'تصنيف', 'section', 'sections', 'category', 'مشروبات', 'حلويات'],
       a: { ar: 'من تاب **الأقسام والأصناف**:\n• **➕ قسم جديد**: اكتب اسمه بالعربي أو الإنجليزي، والتاني بيتترجم لوحده.\n• **⬆ ⬇**: ترتيب الأقسام.\n• **🗑**: مسح القسم بكل اللي فيه.\nومتنساش **💾 حفظ التعديلات**.',
            en: 'In the **Sections & items** tab:\n• **➕ New section**: type its name in Arabic or English, the other is translated automatically.\n• **⬆ ⬇**: reorder sections.\n• **🗑**: delete a section with all its items.\nDon\'t forget **💾 Save changes**.' }, rel: ['item', 'save'], act: ['addSec'] },
