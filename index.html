@@ -3,654 +3,107 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة تحكم المنيو | Menu Dashboard</title>
-<meta property="og:title" content="سجّل في المنيو الإلكتروني واتحكم في المنيو بنفسك وقت ما تحب">
-<meta property="og:description" content="منيو إلكتروني لمطعمك أو الكافيه بتاعك، بلينك وباركود ثابتين.">
-<script src="https://accounts.google.com/gsi/client" async></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<title>المنيو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-  :root { --bg:#f4f4f5; --card:#fff; --ink:#18181b; --muted:#71717a; --line:#e4e4e7; --pri:#2563eb; --ok:#16a34a; --bad:#dc2626; --dark:#1f2937; }
+  :root { --ink:#1c1917; --bg:#fafaf9; --card:#ffffff; --acc:#b45309; --head:#292524;
+          --muted:color-mix(in srgb, var(--ink) 58%, var(--bg)); --line:color-mix(in srgb, var(--ink) 13%, var(--bg)); }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:"Cairo", Tahoma, Arial, sans-serif; background:var(--bg); color:var(--ink); font-size:15px; }
-  .wrap { max-width:760px; margin:auto; padding:16px; }
-  .top { background:var(--dark); color:#fff; padding:12px 16px; font-weight:bold; font-size:18px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
-  .top .side { display:flex; align-items:center; gap:10px; min-width:0; }
-  .top small { font-weight:normal; opacity:.8; font-size:12px; direction:ltr; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  @media (max-width:480px) { .top small { display:none; } }
-  .lang { flex:none; background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.7); border-radius:999px; padding:4px 14px; font:inherit; font-size:13px; font-weight:bold; cursor:pointer; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
-  h2 { font-size:18px; margin:0 0 12px; }
-  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
-  input, select, textarea { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; color:var(--ink); }
-  textarea { min-height:60px; resize:vertical; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; } .row > * { flex:1; min-width:180px; }
-  .btn { display:inline-block; border:0; border-radius:8px; padding:10px 14px; font:inherit; font-weight:bold; cursor:pointer; background:var(--pri); color:#fff; text-decoration:none; }
-  .btn.sec { background:#e4e4e7; color:var(--ink); } .btn.ok { background:var(--ok); } .btn.bad { background:var(--bad); }
-  .btn.sm { padding:9px 12px; font-size:13px; min-height:40px; min-width:40px; }
-  body:has(#modal:not(.hide)) #hFab { display:none; }
-  .btn:disabled { opacity:.45; cursor:default; }
-  .out { flex:none; background:transparent; color:#fff; border:0; font:inherit; font-size:12px; opacity:.8; cursor:pointer; text-decoration:underline; padding:0; }
-  #gsi-btn { display:flex; justify-content:center; min-height:44px; margin:14px 0 6px; }
-  .reauth { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
-  .reauth .card { max-width:380px; width:100%; text-align:center; }
-  input.fbad, select.fbad, textarea.fbad { border:2px solid var(--bad) !important; background:#fef2f2 !important; }
-  label.bad-l { color:var(--bad); font-weight:bold; }
-  .chk-bad, .chk-bad span { color:var(--bad) !important; font-weight:bold; }
-  #busy { position:fixed; inset:0; z-index:80; background:rgba(255,255,255,.85); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:20px; }
-  #busy.hide { display:none; }
-  #busy .spin { width:54px; height:54px; border-radius:50%; border:5px solid #dbeafe; border-top-color:var(--pri); animation:spin .9s linear infinite; }
-  #busy b { font-size:17px; }
-  #busy small { color:var(--muted); }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  .muted { color:var(--muted); font-size:13px; }
-  .hide { display:none !important; }
-  .center { text-align:center; }
-  .pin { letter-spacing:10px; text-align:center; font-size:24px; direction:ltr; max-width:260px; margin:auto; display:block; }
-  .tabs { display:flex; gap:6px; margin-bottom:12px; } .tabs .btn { flex:1; }
-  .sec-card { background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:12px; overflow:hidden; }
-  .sec-head { background:#f9fafb; padding:10px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
-  .sec-head input { flex:1; min-width:130px; }
-  .item { display:flex; gap:10px; align-items:center; padding:10px; border-top:1px solid var(--line); }
-  .item img, .thumb { width:52px; height:52px; border-radius:8px; object-fit:cover; background:#e4e4e7; flex:none; }
-  .item .t { flex:1; min-width:0; }
-  .item .t b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .off { opacity:.5; }
-  .savebar { position:sticky; bottom:0; background:#fff; border-top:1px solid var(--line); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:flex-end; justify-content:center; z-index:9; }
-  .modal .card { width:100%; max-width:600px; max-height:92vh; overflow:auto; margin:0; border-radius:14px 14px 0 0; }
-  .toast { position:fixed; top:12px; left:50%; transform:translateX(-50%); background:var(--dark); color:#fff; padding:10px 16px; border-radius:8px; z-index:40; max-width:90%; text-align:center; }
-  .imgbox { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  .imgbox img, .imgbox .thumb { width:80px; height:80px; border-radius:8px; object-fit:cover; }
-  .pickbtn { margin:0 !important; color:var(--ink) !important; font-size:13px !important; }
-  .credit { text-align:center; padding:14px 10px 20px; font-size:12px; direction:ltr; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Cairo", Tahoma, Arial, sans-serif; }
+  .cover { height:170px; background:var(--head) center/cover no-repeat; }
+  .head { max-width:720px; margin:-48px auto 0; padding:0 16px; text-align:center; position:relative; }
+  .logo { width:96px; height:96px; border-radius:50%; border:4px solid #fff; background:#fff center/contain no-repeat; background-origin:content-box; padding:12px;
+          margin:auto; box-shadow:0 2px 8px rgba(0,0,0,.15); display:flex; align-items:center; justify-content:center; font-size:38px; }
+  h1 { font-size:22px; margin:10px 0 4px; }
+  .addr { color:var(--muted); font-size:13px; }
+  .chips { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:12px 0 4px; }
+  .chip { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 12px; font-size:13px; color:var(--ink); text-decoration:none; }
+  .lang { position:fixed; top:10px; left:10px; z-index:7; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:999px;
+          padding:7px 14px; font:inherit; font-weight:bold; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.1); }
+  [dir=ltr] .lang { left:auto; right:10px; }
+  .tabs { position:sticky; top:0; background:var(--bg); z-index:6; border-bottom:1px solid var(--line);
+          overflow-x:auto; white-space:nowrap; padding:10px 12px; padding-inline-end:96px; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tabs a { display:inline-block; padding:8px 14px; border-radius:999px; color:var(--ink); text-decoration:none; font-size:14px;
+            margin-inline-end:6px; background:var(--card); border:1px solid var(--line); }
+  .tabs a.on { background:var(--acc); color:var(--on-acc, #fff); border-color:var(--acc); }
+  main { max-width:720px; margin:auto; padding:4px 12px 90px; }
+  h2 { font-size:18px; margin:22px 4px 10px; scroll-margin-top:64px; }
+  .item { display:flex; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; }
+  .item img { width:92px; height:92px; border-radius:10px; object-fit:cover; flex:none; background:var(--line); }
+  .item .t { flex:1; min-width:0; overflow-wrap:anywhere; }
+  h1, h2, .addr { overflow-wrap:anywhere; }
+  .item b { font-size:16px; }
+  .item p { margin:4px 0; color:var(--muted); font-size:13px; line-height:1.6; }
+  .meta { display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:8px; }
+  .price { font-weight:bold; color:var(--acc); }
+  .cal { font-size:12px; color:var(--muted); }
+  .off img, .off .price, .off .t > b, .off .t > p { opacity:.45; }
+  .off .badge { background:var(--ink); color:var(--bg); }
+  .badge { font-size:11px; background:var(--line); border-radius:6px; padding:2px 6px; margin-inline-start:6px; }
+  .empty { text-align:center; color:var(--muted); padding:60px 20px; white-space:pre-line; }
+  .spin { display:inline-block; width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--acc); border-radius:50%; animation:sp .8s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  .credit { text-align:center; padding:18px 10px 24px; font-size:12px; direction:ltr; }
   .credit a { color:var(--muted); text-decoration:none; font-weight:bold; letter-spacing:.5px; }
-  .dial { flex:none; display:flex; align-items:center; padding:0 12px; background:#f4f4f5; border:1px solid var(--line); border-radius:8px; font-weight:bold; direction:ltr; }
-  .notice { background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:12px; margin-top:14px; line-height:1.8; font-size:14px; }
-  .linkbox { direction:ltr; word-break:break-all; background:#f9fafb; border:1px dashed var(--line); padding:8px; border-radius:8px; font-size:13px; margin:6px 0 10px; }
-  .dlg { position:fixed; inset:0; z-index:30; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:16px; animation:fadeIn .15s ease; }
-  .dlg-box { width:100%; max-width:400px; background:#fff; border-radius:18px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.3); animation:popIn .18s ease; }
-  .dlg-head { text-align:center; padding:22px 20px 6px; }
-  .dlg-ico { width:58px; height:58px; border-radius:50%; margin:0 auto 10px; display:flex; align-items:center; justify-content:center; font-size:28px; background:#eff6ff; }
-  .dlg-ico.bad { background:#fef2f2; }
-  .dlg-head h3 { margin:0; font-size:18px; }
-  .dlg-body { padding:8px 20px 4px; font-size:14px; line-height:1.8; color:#3f3f46; text-align:center; }
-  .dlg-rows { margin:10px 0 4px; border:1px solid var(--line); border-radius:12px; overflow:hidden; text-align:start; }
-  .dlg-row { display:flex; justify-content:space-between; gap:10px; padding:10px 12px; border-top:1px solid var(--line); font-size:14px; }
-  .dlg-row:first-child { border-top:0; }
-  .dlg-row span { color:var(--muted); flex:none; }
-  .dlg-row b { direction:ltr; unicode-bidi:isolate; word-break:break-all; text-align:end; }
-  .dlg-note { background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:8px 10px; margin-top:10px; font-size:13px; }
-  .dlg-btns { display:flex; gap:8px; padding:16px 20px 20px; }
-  .dlg-btns .btn { flex:1; padding:12px; }
-  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
-  @keyframes popIn { from { transform:scale(.94); opacity:0; } to { transform:scale(1); opacity:1; } }
-  #hFab { position:fixed; z-index:20; bottom:16px; left:16px; display:flex; flex-direction:column; align-items:center; gap:4px; }
-  [dir=ltr] #hFab { left:auto; right:16px; }
-  body.dash #hFab { bottom:78px; }
-  #hFab small { font-size:11px; font-weight:bold; background:#fff; border:1px solid var(--line); border-radius:10px; padding:1px 8px; }
-  #hBtn { width:54px; height:54px; border-radius:50%; border:0; background:var(--pri); color:#fff; font-size:24px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.25); }
-  #hPanel { position:fixed; z-index:21; bottom:92px; left:16px; width:min(370px, calc(100vw - 32px)); max-height:min(560px, calc(100vh - 120px));
-            display:none; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.25); overflow:hidden; }
-  [dir=ltr] #hPanel { left:auto; right:16px; }
-  body.dash #hPanel { bottom:154px; max-height:min(520px, calc(100vh - 180px)); }
-  #hPanel.open { display:flex; }
-  #hHead { background:var(--dark); color:#fff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; font-weight:bold; }
-  #hHead button { background:transparent; border:0; color:#fff; font-size:22px; cursor:pointer; }
-  #hLog { flex:1 1 auto; min-height:0; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; background:var(--bg); }
-  .hMsg { max-width:90%; padding:8px 12px; border-radius:12px; font-size:14px; line-height:1.75; white-space:pre-line; }
-  .hMsg.bot { align-self:flex-start; background:#fff; border:1px solid var(--line); }
-  .hMsg.me { align-self:flex-end; background:var(--pri); color:#fff; }
-  .hAct { align-self:stretch; display:flex; flex-wrap:wrap; gap:6px; }
-  .hAct button { background:#fff; color:var(--pri); border:1px solid var(--pri); border-radius:14px; padding:4px 10px; font:inherit; font-size:12px; font-weight:bold; cursor:pointer; }
-  #hChips { flex:none; display:flex; gap:6px; padding:8px 10px 6px; overflow-x:auto; overflow-y:hidden; border-top:1px solid var(--line); scrollbar-width:none; }
-  #hHead, #hForm { flex:none; }
-  #hChips::-webkit-scrollbar { display:none; }
-  #hChips button { flex:none; background:transparent; color:var(--pri); border:1px solid var(--pri); border-radius:14px; padding:4px 10px; font:inherit; font-size:12px; font-weight:bold; cursor:pointer; }
-  #hForm { display:flex; gap:6px; padding:8px 10px 10px; }
-  #hForm input { flex:1; min-width:0; font-size:16px; }
-  #hForm button { border:0; border-radius:8px; padding:0 14px; background:var(--pri); color:#fff; font:inherit; font-weight:bold; cursor:pointer; }
+  .item.flash { box-shadow:0 0 0 3px var(--acc); transition:box-shadow .3s; }
+  #aiFab { position:fixed; z-index:20; bottom:16px; left:16px; display:none; flex-direction:column; align-items:center; gap:4px; }
+  [dir=ltr] #aiFab { left:auto; right:16px; }
+  #aiFab.on { display:flex; }
+  #aiFab small { font-size:11px; font-weight:bold; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:1px 8px; }
+  #aiBtn { width:56px; height:56px; border-radius:50%; border:0; background:var(--acc); color:var(--on-acc, #fff); font-size:26px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  #aiPanel { position:fixed; z-index:21; bottom:96px; left:16px; width:min(370px, calc(100vw - 32px)); max-height:min(540px, calc(100vh - 120px));
+             display:none; flex-direction:column; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.25); overflow:hidden; }
+  [dir=ltr] #aiPanel { left:auto; right:16px; }
+  #aiPanel.open { display:flex; }
+  #aiHead { background:var(--head); color:var(--on-head, #fff); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; font-weight:bold; }
+  #aiHead button { background:transparent; border:0; color:inherit; font-size:22px; cursor:pointer; line-height:1; }
+  #aiLog { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:12px; display:flex; flex-direction:column; gap:8px; background:var(--bg); }
+  .aiMsg { max-width:88%; padding:8px 12px; border-radius:12px; font-size:14px; line-height:1.7; white-space:pre-line; }
+  .aiMsg.bot { align-self:flex-start; background:var(--card); border:1px solid var(--line); }
+  .aiMsg.me { align-self:flex-end; background:var(--acc); color:var(--on-acc, #fff); }
+  .aiList { align-self:stretch; display:flex; flex-direction:column; gap:6px; }
+  .aiList button, .aiList a { text-align:start; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:7px 10px; font:inherit; font-size:13px; cursor:pointer; text-decoration:none; display:block; }
+  .aiList button b { color:var(--acc); }
+  .aiList small { display:block; color:var(--muted); font-size:12px; }
+  #aiChips { flex:none; display:flex; gap:6px; padding:8px 10px 6px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; border-top:1px solid var(--line); }
+  #aiHead, #aiForm { flex:none; }
+  #aiChips::-webkit-scrollbar { display:none; }
+  #aiChips button { flex:none; background:transparent; color:var(--acc); border:1px solid var(--acc); border-radius:14px; padding:4px 10px; font:inherit; font-size:12px; font-weight:bold; cursor:pointer; }
+  #aiForm { display:flex; gap:6px; padding:8px 10px 10px; }
+  #aiForm input { flex:1; min-width:0; padding:9px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; font-size:16px; background:var(--bg); color:var(--ink); }
+  #aiForm button { border:0; border-radius:10px; padding:0 14px; background:var(--acc); color:var(--on-acc, #fff); font:inherit; font-weight:bold; cursor:pointer; }
+  @media (max-width:600px) {
+    #aiPanel { inset:0; left:0; right:0; bottom:0; top:auto; width:100%; max-height:none; height:var(--vvh, 100dvh); border-radius:0; border:0; }
+    [dir=ltr] #aiPanel { right:0; }
+  }
 </style>
 </head>
 <body>
-<div class="top">
-  <span data-t="appTitle"></span>
-  <span class="side"><small id="who"></small><button type="button" class="out hide" id="outBtn" onclick="signOut()" data-t="signout"></button><button type="button" class="lang" id="langBtn" onclick="toggleLang()"></button></span>
-</div>
-<div id="busy" class="hide" role="alert" aria-live="assertive"><div class="spin"></div><b id="busy-t"></b><small id="busy-s"></small></div>
-<div class="wrap">
-  <div id="v-signin" class="card hide center">
-    <h2 data-t="signinT"></h2>
-    <p class="muted" data-t="signinB"></p>
-    <div id="gsi-btn"></div>
-  </div>
-  <div id="v-loading" class="card center" data-t="loading"></div>
-  <div id="v-register" class="card hide">
-    <h2 data-t="regTitle"></h2>
-    <p class="muted" data-t="regIntro"></p>
-    <label data-t="fName"></label><input id="r-name">
-    <div class="row">
-      <div><label data-t="fBizAr"></label><input id="r-bizAr" dir="rtl"></div>
-      <div><label data-t="fBizEn"></label><input id="r-bizEn" dir="ltr"></div>
-    </div>
-    <label data-t="fType"></label><select id="r-type"></select>
-    <div class="row">
-      <div><label data-t="fCountry"></label><select id="r-country"></select></div>
-      <div><label data-t="fCity"></label><input id="r-city"></div>
-    </div>
-    <div class="row">
-      <div><label data-t="fCurrency"></label><select id="r-currency"></select></div>
-      <div><label data-t="fPhone"></label>
-        <div style="display:flex;gap:6px;direction:ltr"><span class="dial" id="r-dial">+</span><input id="r-phone" dir="ltr" inputmode="tel"></div>
-      </div>
-    </div>
-    <div><label data-t="fAgent"></label><input id="r-agent" dir="ltr" inputmode="tel" maxlength="20" data-t-ph="phAgent"></div>
-    <div class="notice" id="r-notice"></div>
-    <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px">
-      <input type="checkbox" id="r-ok" style="width:auto"> <span data-t="okCheck"></span>
-    </label>
-    <p><button class="btn" id="r-send" onclick="sendRequest()" data-t="send"></button></p>
-  </div>
-  <div id="v-msg" class="card center hide">
-    <h2 id="msg-title"></h2>
-    <p id="msg-body"></p>
-    <div id="msg-actions"></div>
-  </div>
-  <div id="v-pinset" class="card hide center">
-    <h2 data-t="pinsetT"></h2>
-    <p class="muted" data-t="pinsetB"></p>
-    <label data-t="pinLbl"></label><input id="ps-1" class="pin" maxlength="6" inputmode="numeric" type="password">
-    <label data-t="pinAgain"></label><input id="ps-2" class="pin" maxlength="6" inputmode="numeric" type="password">
-    <p><button class="btn" onclick="setPin()" data-t="save"></button></p>
-  </div>
-  <div id="v-pin" class="card hide center">
-    <h2 data-t="pinT"></h2>
-    <input id="p-1" class="pin" maxlength="6" inputmode="numeric" type="password" oninput="if(num(this.value).length===6)verifyPin()">
-    <p><button class="btn" onclick="verifyPin()" data-t="enter"></button></p>
-    <p><a href="#" target="_self" onclick="forgotPin();return false" class="muted" data-t="forgot"></a></p>
-  </div>
-  <div id="v-pinchange" class="card hide center">
-    <h2 data-t="pcT"></h2>
-    <label data-t="pcCur"></label><input id="pc-0" class="pin" maxlength="6" inputmode="numeric" type="password">
-    <label data-t="pcNew"></label><input id="pc-1" class="pin" maxlength="6" inputmode="numeric" type="password">
-    <label data-t="pcNew2"></label><input id="pc-2" class="pin" maxlength="6" inputmode="numeric" type="password">
-    <p><button class="btn" onclick="changePin()" data-t="save"></button> <button class="btn sec" onclick="show('v-dash')" data-t="back"></button></p>
-    <p><a href="#" target="_self" onclick="forgotFromChange();return false" class="muted" data-t="forgot"></a></p>
-  </div>
-  <div id="v-dash" class="hide">
-    <div class="card">
-      <h2 id="d-title"></h2>
-      <div class="muted" data-t="linkLbl"></div>
-      <div class="linkbox" id="d-link"></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <a class="btn ok sm" id="d-open" target="_blank" data-t="openMenu"></a>
-        <a class="btn sec sm" id="d-pdf" target="_blank" data-t="sticker"></a>
-        <button class="btn sec sm" onclick="copyLink()" data-t="copy"></button>
-        <button class="btn sec sm" onclick="show('v-pinchange')" data-t="changePin"></button>
-      </div>
-    </div>
-    <div class="tabs">
-      <button class="btn" id="tab-menu" onclick="tab('menu')" data-t="tabMenu"></button>
-      <button class="btn sec" id="tab-info" onclick="tab('info')" data-t="tabInfo"></button>
-    </div>
-    <div id="p-menu">
-      <div id="featured" class="card"></div>
-      <div id="sections"></div>
-      <button class="btn" onclick="addSection()" data-t="addSection"></button>
-    </div>
-    <div id="p-info" class="card hide"></div>
-  </div>
-</div>
-<div class="savebar hide" id="savebar">
-  <span id="save-state" class="muted"></span>
-  <button class="btn ok" id="save-btn" onclick="save()" data-t="saveAll"></button>
-</div>
+<div id="app"></div>
 <div class="credit"><a href="https://sites.google.com/view/samirfarag/home" target="_blank">By: SAMIR F</a></div>
-<div id="modal" class="modal hide"></div>
 <script>
-  const STR = {
-    ar: {
-      appTitle: '🍽️ لوحة تحكم المنيو', langBtn: 'English', loading: 'جاري التحميل…',
-      regTitle: 'طلب اشتراك جديد', regIntro: 'املا البيانات دي، وهنتواصل معاك بالرسوم وطريقة الدفع.',
-      fName: 'اسمك', fBizAr: 'اسم المحل بالعربي', fBizEn: 'اسم المحل بالإنجليزي', fType: 'نوع النشاط', fCountry: 'الدولة', fCity: 'المدينة',
-      signinT: 'أهلاً بيك 👋', signinB: 'سجّل دخول بحساب جوجل بتاعك عشان تسجّل في المنصة أو تدخل لوحة تحكم المنيو.', signout: 'خروج',
-      pinAgainB: 'وقت الجلسة خلص. اكتب الرقم السري ونكمّل من مكانك، ومفيش أي تعديل هيضيع.',
-      reauthT: 'سجّل دخول تاني', reauthB: 'تسجيل الدخول خلص لأمان حسابك. سجّل دخول تاني وهنكمّل من مكانك، ومفيش أي تعديل هيضيع.',
-      fCurrency: 'عملة المنيو', fPhone: 'التليفون / واتساب (اكتبه عادي)', fAgent: 'رقم المندوب (إن وجد)', phAgent: 'سيبها فاضية لو مفيش مندوب', cfAgent: 'رقم المندوب', chooseCountry: 'اختار الدولة',
-      notice: '⚠️ <b>اتأكد من بياناتك كويس.</b> هنتواصل معاك على <b>رقم التليفون / الواتساب</b> ده، وعلى إيميلك {email}، وعن طريقهم هنبعتلك الرسوم وطريقة الدفع وبيانات التفعيل.',
-      okCheck: 'اتأكدت إن رقم التليفون والإيميل صحيحين', send: 'ابعت الطلب',
-      busySend: 'جاري إرسال طلبك…', busyWork: 'لحظة واحدة…', busyWait: 'متقفلش الصفحة ومتعملش Refresh، ثواني وهتخلص ⏳',
-      fillAll: '⚠️ املا الخانات اللي متعلّمة بالأحمر', badPhone: '⚠️ رقم التليفون مش صحيح', mustCheck: '⚠️ علّم على "اتأكدت إن رقم التليفون والإيميل صحيحين"',
-      cfTitle: 'راجع بياناتك قبل الإرسال', cfIntro: 'اتأكد إن البيانات دي صحيحة:', cfEmail: 'الإيميل', cfPhone: 'التليفون / واتساب', cfBiz: 'المحل', cfCountry: 'الدولة',
-      cfNote: '📞 هنتواصل معاك على الرقم والإيميل دول بالرسوم وطريقة الدفع وبيانات التفعيل.', cfOk: 'تمام، ابعت الطلب ✓', cfEdit: 'تعديل',
-      errTitle: 'حصلت مشكلة', retry: 'جرّب تاني',
-      pendingT: 'طلبك قيد المراجعة ⏳', pendingB: 'طلبك رقم #{id} وصل، وهنتواصل معاك بالرسوم وطريقة الدفع.',
-      rejectedT: 'طلبك اترفض', rejectedB: 'طلبك رقم #{id} مكانش مقبول. تقدر تقدّم طلب جديد.', newReq: 'قدّم طلب جديد',
-      suspT: 'المنيو متوقف', suspB: 'المنيو بتاعك متوقف حالياً، تواصل مع إدارة المنصة.',
-      mailT: 'بعتنالك إيميل 📧', mailB: 'افتح إيميلك ({email}) ودوس على لينك إعادة تعيين الرقم السري. اللينك صالح لمدة ساعة. بعدها ارجع هنا واعمل Refresh.', back: 'رجوع',
-      pinsetT: 'اعمل رقم سري 🔒', pinsetB: 'رقم من ٦ أرقام هيتطلب منك كل مرة تدخل لوحة التحكم.', pinLbl: 'الرقم السري', pinAgain: 'اكتبه تاني', save: 'حفظ',
-      pinT: 'اكتب الرقم السري 🔒', enter: 'دخول', forgot: 'نسيت الرقم السري؟',
-      pcT: 'تغيير الرقم السري', pcCur: 'الرقم الحالي', pcNew: 'الرقم الجديد', pcNew2: 'اكتب الجديد تاني',
-      pin6: '⚠️ الرقم السري لازم يكون ٦ أرقام', pinMismatch: '⚠️ الرقمين مش زي بعض', pinNewMismatch: '⚠️ الرقمين الجداد مش زي بعض', pinChanged: '✅ الرقم السري اتغيّر',
-      linkLbl: 'لينك المنيو بتاعك (ثابت):', openMenu: '🍽️ افتح المنيو', sticker: '📄 ستيكر الباركود PDF', copy: '📋 انسخ اللينك', changePin: '🔒 تغيير الرقم السري',
-      tabMenu: 'الأقسام والأصناف', tabInfo: 'بيانات المحل', addSection: '➕ قسم جديد', saveAll: '💾 حفظ التعديلات',
-      unsaved: '⚠️ فيه تعديلات مش محفوظة', allSaved: 'كل التعديلات محفوظة ✓', saving: 'جاري الترجمة والحفظ…', savedToast: '✅ اتحفظ، والتعديلات ظهرت في المنيو',
-      copied: '✅ اتنسخ', copyManual: 'انسخه من الخانة',
-      infoT: 'بيانات المحل', logo: 'اللوجو', cover: 'صورة الغلاف', pickImg: '📷 اختار صورة', del: 'مسح',
-      i_nameAr: 'اسم المحل بالعربي', i_nameEn: 'اسم المحل بالإنجليزي',
-      i_phone: 'رقم التليفون (اكتبه عادي، وكود الدولة بيتحط لوحده)', i_whatsapp: 'رقم الواتساب (اكتبه عادي، وكود الدولة بيتحط لوحده)',
-      i_addressAr: 'العنوان بالعربي', i_addressEn: 'العنوان بالإنجليزي', i_mapUrl: 'لينك اللوكيشن على جوجل ماب',
-      i_googleReview: '⭐ لينك تقييمات جوجل (اختياري، المساعد هيقترح على الزبون يقيّمكم)',
-      i_instagram: 'لينك انستجرام', i_facebook: 'لينك فيسبوك', i_tiktok: 'لينك تيك توك', i_snapchat: 'لينك سناب شات', i_twitter: 'لينك تويتر (X)',
-      themeT: '🎨 ألوان المنيو', themeIntro: 'اختار شكل جاهز، أو حدد كل لون براحتك:', preview: 'معاينة:', pvSection: 'قسم', pvItem: 'اسم الصنف',
-      th_header: 'لون الغلاف', th_bg: 'لون الخلفية', th_card: 'لون كروت الأصناف', th_text: 'لون الكلام', th_accent: 'لون الأسعار والأزرار',
-      p0: 'كلاسيك', p1: 'داكن', p2: 'أخضر', p3: 'أحمر', p4: 'أزرق', p5: 'بني',
-      featT: '⭐ اقتراحات النهارده', featHas: 'المساعد هيقول للزبون: "ممكن أقترح عليك تجرب دول النهارده 😋"', featGone: '(خلصان، مش هيظهر)',
-      featRemove: '✕ شيل', featClear: 'مسح كل الاقتراحات', featClearQ: 'تمسح كل اقتراحات النهارده؟',
-      featNone: 'مفيش اقتراحات دلوقتي، فالاختيار ده مش هيظهر في المساعد.<br>عشان تضيف: دوس ✏️ على أي صنف وعلّم على ⭐ «اقتراحات النهارده».',
-      noSections: 'لسه مفيش أقسام. ابدأ بإضافة قسم (مثلاً: مشروبات ساخنة).', secPhAr: 'اسم القسم بالعربي', secPhEn: 'Section name (English)',
-      noName: 'بدون اسم', soldOut: 'خلصان', newItem: '➕ صنف جديد',
-      delSecT: 'مسح القسم', delSecQ: 'هتمسح قسم «{name}» وكل الأصناف اللي فيه ({n}).', delItemT: 'مسح الصنف', delItemQ: 'هتمسح «{name}» من المنيو.',
-      delYes: 'أيوه، امسح', cancel: 'إلغاء',
-      itemNew: 'صنف جديد', itemEdit: 'تعديل صنف', imgChange: '📷 غيّر الصورة', imgChoose: '📷 اختار الصورة', imgDel: 'مسح الصورة',
-      trHint: '🌐 اكتب بالعربي أو بالإنجليزي، واللغة التانية هتتترجم لوحدها، وتقدر تعدّل الترجمة.',
-      m_nameAr: 'الاسم بالعربي', m_nameEn: 'الاسم بالإنجليزي', m_descAr: 'الوصف بالعربي (اختياري)', m_descEn: 'الوصف بالإنجليزي (اختياري)',
-      m_price: 'السعر *', m_cal: 'السعرات الحرارية (اختياري)', m_avail: 'متاح', m_feat: '⭐ ضمن «اقتراحات النهارده» في مساعد المنيو',
-      done: 'تمام', delItem: '🗑 مسح الصنف', translating: 'جاري الترجمة…', needName: '⚠️ اكتب اسم الصنف', needPrice: '⚠️ اكتب السعر', secNoName: '⚠️ فيه قسم من غير اسم',
-      uploading: 'جاري رفع الصورة…', uploaded: '✅ الصورة اترفعت. متنساش تدوس حفظ', imgBad: 'نوع الصورة دي مش مدعوم', imgRead: 'مش قادر أقرا الصورة. جرّب صورة JPG أو PNG.',
-      conflictT: 'المنيو اتعدّل من مكان تاني', conflictQ: 'المنيو اتحفظ من تاب أو جهاز تاني بعد ما فتحته. تحب تحفظ النسخة اللي قدامك دلوقتي فوقه؟ (أي تعديل اتعمل في المكان التاني هيتلغي)', conflictKeep: 'احفظ نسختي',
-      forgotDirty: 'عندك تعديلات لسه متحفظتش وهتضيع. احفظ الأول، أو كمّل لو مش مهمين.', forgotGo: 'كمّل'
-    },
-    en: {
-      appTitle: '🍽️ Menu Dashboard', langBtn: 'عربي', loading: 'Loading…',
-      regTitle: 'New subscription request', regIntro: 'Fill in your details and we\'ll contact you with the fees and payment method.',
-      fName: 'Your name', fBizAr: 'Business name (Arabic)', fBizEn: 'Business name (English)', fType: 'Business type', fCountry: 'Country', fCity: 'City',
-      signinT: 'Welcome 👋', signinB: 'Sign in with your Google account to sign up or open your menu dashboard.', signout: 'Sign out',
-      pinAgainB: 'Your session ended. Enter your PIN and we\'ll continue where you left off — nothing will be lost.',
-      reauthT: 'Sign in again', reauthB: 'Your sign-in expired for your account\'s safety. Sign in again and we\'ll continue where you left off — nothing will be lost.',
-      fCurrency: 'Menu currency', fPhone: 'Phone / WhatsApp (type it normally)', fAgent: 'Sales rep\'s phone (if any)', phAgent: 'Leave empty if there is no sales rep', cfAgent: 'Sales rep\'s phone', chooseCountry: 'Choose country',
-      notice: '⚠️ <b>Please double-check your details.</b> We\'ll contact you on this <b>phone / WhatsApp number</b> and your email {email} to send the fees, payment method and activation details.',
-      okCheck: 'I confirm my phone number and email are correct', send: 'Send request',
-      busySend: 'Sending your request…', busyWork: 'One moment…', busyWait: 'Don\'t close or refresh the page — just a few seconds ⏳',
-      fillAll: '⚠️ Please fill in the fields marked in red', badPhone: '⚠️ Invalid phone number', mustCheck: '⚠️ Please tick "I confirm my phone number and email are correct"',
-      cfTitle: 'Review your details', cfIntro: 'Make sure these details are correct:', cfEmail: 'Email', cfPhone: 'Phone / WhatsApp', cfBiz: 'Business', cfCountry: 'Country',
-      cfNote: '📞 We\'ll contact you on this number and email with the fees, payment method and activation details.', cfOk: 'Send ✓', cfEdit: 'Edit',
-      errTitle: 'Something went wrong', retry: 'Try again',
-      pendingT: 'Your request is under review ⏳', pendingB: 'Request #{id} received. We\'ll contact you with the fees and payment method.',
-      rejectedT: 'Your request was declined', rejectedB: 'Request #{id} was not accepted. You can submit a new request.', newReq: 'Submit a new request',
-      suspT: 'Menu suspended', suspB: 'Your menu is currently suspended. Please contact the platform.',
-      mailT: 'Check your email 📧', mailB: 'Open your email ({email}) and tap the PIN reset link. The link is valid for one hour. Then come back here and refresh.', back: 'Back',
-      pinsetT: 'Create a PIN 🔒', pinsetB: 'A 6-digit PIN you\'ll enter every time you open the dashboard.', pinLbl: 'PIN', pinAgain: 'Enter it again', save: 'Save',
-      pinT: 'Enter your PIN 🔒', enter: 'Log in', forgot: 'Forgot your PIN?',
-      pcT: 'Change PIN', pcCur: 'Current PIN', pcNew: 'New PIN', pcNew2: 'Enter the new PIN again',
-      pin6: '⚠️ PIN must be 6 digits', pinMismatch: '⚠️ The two PINs don\'t match', pinNewMismatch: '⚠️ The new PINs don\'t match', pinChanged: '✅ PIN changed',
-      linkLbl: 'Your menu link (permanent):', openMenu: '🍽️ Open menu', sticker: '📄 QR sticker PDF', copy: '📋 Copy link', changePin: '🔒 Change PIN',
-      tabMenu: 'Sections & items', tabInfo: 'Business info', addSection: '➕ New section', saveAll: '💾 Save changes',
-      unsaved: '⚠️ You have unsaved changes', allSaved: 'All changes saved ✓', saving: 'Translating and saving…', savedToast: '✅ Saved. Your changes are live on the menu',
-      copied: '✅ Copied', copyManual: 'Copy it from the box',
-      infoT: 'Business info', logo: 'Logo', cover: 'Cover photo', pickImg: '📷 Choose image', del: 'Remove',
-      i_nameAr: 'Business name (Arabic)', i_nameEn: 'Business name (English)',
-      i_phone: 'Phone number (type it normally, the country code is added automatically)', i_whatsapp: 'WhatsApp number (type it normally, the country code is added automatically)',
-      i_addressAr: 'Address (Arabic)', i_addressEn: 'Address (English)', i_mapUrl: 'Google Maps location link',
-      i_googleReview: '⭐ Google reviews link (optional, the assistant will invite customers to rate you)',
-      i_instagram: 'Instagram link', i_facebook: 'Facebook link', i_tiktok: 'TikTok link', i_snapchat: 'Snapchat link', i_twitter: 'X (Twitter) link',
-      themeT: '🎨 Menu colors', themeIntro: 'Pick a ready-made style, or set each color yourself:', preview: 'Preview:', pvSection: 'Section', pvItem: 'Item name',
-      th_header: 'Cover', th_bg: 'Background', th_card: 'Item cards', th_text: 'Text', th_accent: 'Prices & buttons',
-      p0: 'Classic', p1: 'Dark', p2: 'Green', p3: 'Red', p4: 'Blue', p5: 'Brown',
-      featT: '⭐ Today\'s picks', featHas: 'The assistant will tell customers: "May I suggest you try these today 😋"', featGone: '(sold out, won\'t show)',
-      featRemove: '✕ Remove', featClear: 'Clear all picks', featClearQ: 'Clear all of today\'s picks?',
-      featNone: 'No picks right now, so this option won\'t show in the assistant.<br>To add one: tap ✏️ on any item and tick ⭐ "Today\'s picks".',
-      noSections: 'No sections yet. Start by adding one (e.g. Hot drinks).', secPhAr: 'اسم القسم بالعربي', secPhEn: 'Section name (English)',
-      noName: 'No name', soldOut: 'Sold out', newItem: '➕ New item',
-      delSecT: 'Delete section', delSecQ: 'This will delete the section "{name}" and all its items ({n}).', delItemT: 'Delete item', delItemQ: 'This will remove "{name}" from the menu.',
-      delYes: 'Yes, delete', cancel: 'Cancel',
-      itemNew: 'New item', itemEdit: 'Edit item', imgChange: '📷 Change image', imgChoose: '📷 Choose image', imgDel: 'Remove image',
-      trHint: '🌐 Write in Arabic or English, the other language is translated automatically, and you can edit the translation.',
-      m_nameAr: 'Name (Arabic)', m_nameEn: 'Name (English)', m_descAr: 'Description in Arabic (optional)', m_descEn: 'Description in English (optional)',
-      m_price: 'Price *', m_cal: 'Calories (optional)', m_avail: 'Available', m_feat: '⭐ Include in "Today\'s picks" in the menu assistant',
-      done: 'Done', delItem: '🗑 Delete item', translating: 'Translating…', needName: '⚠️ Enter the item name', needPrice: '⚠️ Enter the price', secNoName: '⚠️ A section has no name',
-      uploading: 'Uploading image…', uploaded: '✅ Image uploaded. Don\'t forget to save', imgBad: 'This image type is not supported', imgRead: 'Couldn\'t read the image. Try a JPG or PNG photo.',
-      conflictT: 'The menu was changed elsewhere', conflictQ: 'The menu was saved from another tab or device after you opened it. Save the version in front of you over it? (Changes made elsewhere will be lost.)', conflictKeep: 'Save my version',
-      forgotDirty: 'You have unsaved changes that will be lost. Save first, or continue if they don\'t matter.', forgotGo: 'Continue'
-    }
-  };
-
-  const ERR_EN = [
-    ['الرقم السري غلط', 'Wrong PIN.'], ['جربت كتير غلط', 'Too many wrong attempts. Wait 15 minutes or use "Forgot your PIN?".'],
-    ['الرقم السري لازم يكون', 'PIN must be 6 digits.'], ['عندك طلب لسه منتظر', 'You already have a pending request. We\'ll contact you soon.'],
-    ['الإيميل ده عنده منيو متفعّل', 'This email already has an active menu.'], ['اتبعتلك لينك من شوية', 'A link was sent recently. Wait 5 minutes before requesting again.'],
-    ['الجلسة انتهت', 'Your session expired. Refresh the page and enter your PIN again.'], ['رقم التليفون مش صحيح', 'Invalid phone number.'],
-    ['فيه خانات ناقصة', 'Some fields are missing.'], ['اسم المحل بالإنجليزي لازم', 'The English business name must contain English letters.'],
-    ['تسجيل الدخول انتهى', 'Your sign-in expired. Please sign in again.'], ['المنيو بتاعك متوقف', 'Your menu is suspended. Please contact the platform.'],
-    ['السيرفر مش بيرد', 'The server isn\'t responding. Try again.'], ['الصورة كبيرة', 'The image is too large.'],
-    ['مفيش رقم سري متسجل', 'No PIN is set. Refresh the page.'], ['فيه رقم سري متسجل بالفعل', 'A PIN is already set.'],
-    ['المنصة لسه مش جاهزة', 'The platform isn\'t ready yet.'], ['مساحة الصور', 'Image storage is full right now. Please try again later.'], ['مشكلة في الدرايف', 'Google Drive error.'], ['المنيو كبير جداً', 'The menu is too large.'],
-    ['مش متفعّل', 'Your menu is not active.'], ['نوع الصورة دي مش مدعوم', 'This image type is not supported.'],
-    ['المنصة لسه مش', 'The platform isn\'t ready yet.'], ['مفيش منيو متفعّل', 'There is no active menu for this email.'],
-    ['الدولة دي مش موجودة', 'This country is not in the list.'], ['العملة دي مش موجودة', 'This currency is not in the list.'],
-    ['لازم تسجل دخول بجوجل', 'Please sign in with Google first.'], ['الإيميل ده مش متأكد منه', 'This email is not verified by Google.'],
-    ['طلب غير معروف', 'Unknown request.'], ['طلب غير', 'Request not allowed.'], ['الإيميل مش موجود', 'Email is missing.'],
-    ['فيه حفظ شغال', 'A save is running. Wait a few seconds and try again.'], ['Lock timeout', 'The server is busy. Try again in a few seconds.'],
-    ['حسابك مش بيسمح بمشاركة', 'Your account doesn\'t allow sharing files with anyone who has the link. Use a regular Gmail account, or ask your account admin to allow sharing.'],
-    ['مقدرتش أعمل الباركود', 'Couldn\'t create the QR code right now. Try again later.'], ['مش قادر أوصل لملف المنيو', 'Can\'t reach the menu file.'],
-    ['الملف ده مش بتاعك', 'This file doesn\'t belong to you.'], ['مش قادر أوصل للدرايف', 'Can\'t reach Google Drive right now. Try again shortly.'],
-    ['ملف المنيو فيه مشكلة', 'The menu file is damaged. Contact the platform.'],
-    ['المنيو اتعدّل من مكان تاني', 'The menu was changed from another tab or device. Refresh the page and edit again.'],
-    ['فيه حفظ تاني شغال', 'Another save is running. Wait a few seconds and try again.'],
-    ['اتبعتلك لينكات كتير', 'Too many links were sent. Try again in a few hours.'],
-    ['المنصة عليها ضغط', 'The platform is busy today. Try again tomorrow.'], ['حصلت مشكلة', 'Something went wrong.']
-  ];
-
-  let L = 'ar';
-  try { L = localStorage.getItem('dashLang') === 'en' ? 'en' : 'ar'; } catch (e) {}
-  const T = (k, v) => { let s = (STR[L][k] != null ? STR[L][k] : STR.ar[k]) || k; if (v) s = s.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)); return s; };
-
-  const TYPES = [['مطعم', 'Restaurant'], ['كافيه', 'Cafe'], ['محل حلويات', 'Dessert shop'], ['عصائر', 'Juice bar'], ['مخبز', 'Bakery'], ['أخرى', 'Other']];
-  const VIEWS = ['v-signin', 'v-loading', 'v-register', 'v-msg', 'v-pinset', 'v-pin', 'v-pinchange', 'v-dash'];
-  const INFO_FIELDS = [['nameAr', 0], ['nameEn', 1], ['phone', 1], ['whatsapp', 1], ['addressAr', 0], ['addressEn', 1], ['mapUrl', 1], ['googleReview', 1],
-    ['instagram', 1], ['facebook', 1], ['tiktok', 1], ['snapchat', 1], ['twitter', 1]];
-  const THEME_KEYS = ['header', 'bg', 'card', 'text', 'accent'];
-  const PRESETS = [
-    { header:'#292524', bg:'#fafaf9', card:'#ffffff', text:'#1c1917', accent:'#b45309' },
-    { header:'#000000', bg:'#111111', card:'#1c1c1e', text:'#f5f5f5', accent:'#f59e0b' },
-    { header:'#14532d', bg:'#f3f8f4', card:'#ffffff', text:'#14301f', accent:'#15803d' },
-    { header:'#7f1d1d', bg:'#fdf6f5', card:'#ffffff', text:'#2b1210', accent:'#b91c1c' },
-    { header:'#1e3a8a', bg:'#f4f7fb', card:'#ffffff', text:'#0f1e33', accent:'#1d4ed8' },
-    { header:'#3f2a1d', bg:'#f7f1ea', card:'#fffaf3', text:'#2e1f14', accent:'#8b5a2b' }
-  ];
-
-  const PHONE_EX = { '20': '01012345678', '966': '0501234567', '971': '0501234567', '965': '50012345', '974': '33123456', '973': '36001234',
-    '968': '92123456', '962': '0791234567', '961': '71123456', '963': '0944123456', '964': '07901234567', '970': '0599123456', '967': '712345678',
-    '218': '0912345678', '216': '20123456', '213': '0551234567', '212': '0612345678', '222': '22123456', '249': '0912345678', '252': '612345678',
-    '253': '77831001', '269': '3212345' };
-  const exFor = dial => PHONE_EX[String(dial || '')] || '';
-  const myDial = () => { const c = ST && LISTS && LISTS.countries.find(x => x.ar === ST.country); return c ? c.dial : ''; };
-  let ST = null, LISTS = null, MENU = null, EDIT = null, dirty = false, curView = 'v-loading', lastMsg = null;
-
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const num = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٬،]/g, '').replace(/,(?=\d{3}(\D|$))/g, '').replace(/[٫,]/g, '.').replace(/[^\d.]/g, '').replace(/\.(?=.*\.)/g, '').replace(/^\./, '0.').replace(/\.$/, '');
-  const uid = () => Math.random().toString(36).slice(2, 10);
-  const imgUrl = (id, w) => 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + (w || 400);
-  const loc = (o, k) => (L === 'en' ? (o[k + 'En'] || o[k + 'Ar']) : (o[k + 'Ar'] || o[k + 'En'])) || '';
-
-  function show(v) {
-    curView = v;
-    VIEWS.forEach(x => $(x).classList.toggle('hide', x !== v));
-    $('savebar').classList.toggle('hide', v !== 'v-dash');
-    document.body.classList.toggle('dash', v === 'v-dash');
-    if (window.helpView) window.helpView(v);
-    window.scrollTo(0, 0);
-  }
-  function toast(t) {
-    const d = document.createElement('div');
-    d.className = 'toast'; d.textContent = t;
-    document.body.appendChild(d);
-    setTimeout(() => d.remove(), 3500);
-  }
-  function errText(e) {
-    const m = String((e && e.message) || e).replace(/^Error:\s*/, '');
-    if (L !== 'en') return m;
-    const hit = ERR_EN.find(x => m.indexOf(x[0]) > -1);
-    return hit ? hit[1] : m;
-  }
-  function err(e) { toast('⚠️ ' + errText(e)); }
-
   const API = 'https://script.google.com/macros/s/AKfycbwHGxc1jhd85FVX73Fie7hGhHadM6OGVMsZ04pLUx4xaEJ8v4t4mKZzlngMTqZ-L2r6/exec';
-  const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k) || ''; if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) { return ''; } };
-  let IDT = ss('idt'), SESS = ss('sess'), CID = '', gsiInit = false, waiters = [];
-  function tokExp(t) {
-    try { const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(atob(p + '==='.slice((p.length + 3) % 4))).exp * 1000; }
-    catch (e) { return 0; }
-  }
-  const tokOk = () => IDT && tokExp(IDT) > Date.now() + 60000;
-  async function gsi() {
-    for (let i = 0; i < 150 && !(window.google && google.accounts && google.accounts.id); i++) await new Promise(r => setTimeout(r, 100));
-    if (!(window.google && google.accounts && google.accounts.id)) throw new Error('السيرفر مش بيرد، جرّب تاني.');
-    if (!CID) {
-      const r = await fetch(API + '?api=config&_=' + Date.now()).then(x => x.json()).catch(() => null);
-      CID = r && r.clientId;
-      if (!CID || CID.indexOf('PUT_') === 0) throw new Error('المنصة لسه مش جاهزة تستقبل طلبات.');
-    }
-    if (!gsiInit) {
-      google.accounts.id.initialize({ client_id: CID, auto_select: true, cancel_on_tap_outside: false, use_fedcm_for_prompt: true,
-        callback: r => { IDT = r.credential; ss('idt', IDT); waiters.splice(0).forEach(f => f()); } });
-      gsiInit = true;
-    }
-  }
-
-  async function signIn(box) {
-    await gsi();
-    box.innerHTML = '';
-    google.accounts.id.renderButton(box, { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'continue_with', locale: L });
-    try { google.accounts.id.prompt(); } catch (e) {}
-    return new Promise(res => waiters.push(res));
-  }
-  let reauthP = null;
-  function reauth() {
-    if (reauthP) return reauthP;
-    const d = document.createElement('div'); d.className = 'reauth';
-    d.innerHTML = '<div class="card"><h2>' + esc(T('reauthT')) + '</h2><p class="muted">' + esc(T('reauthB')) + '</p><div id="gsi-re" style="display:flex;justify-content:center;min-height:44px"></div></div>';
-    document.body.appendChild(d);
-    reauthP = signIn(d.querySelector('#gsi-re')).finally(() => { d.remove(); reauthP = null; });
-    return reauthP;
-  }
-
-  async function pinAgain() {
-    const d = document.createElement('div'); d.className = 'reauth';
-    d.innerHTML = '<div class="card"><h2>' + esc(T('pinT')) + '</h2><p class="muted">' + esc(T('pinAgainB')) + '</p>' +
-      '<input class="pin" maxlength="6" inputmode="numeric" type="password" id="pa-1"><p><button class="btn" id="pa-ok">' + esc(T('enter')) + '</button> ' +
-      '<button class="btn sec" id="pa-no">' + esc(T('cancel')) + '</button></p></div>';
-    document.body.appendChild(d);
-    $('pa-1').focus();
-    return new Promise(res => {
-      const done = v => { d.remove(); res(v); };
-      $('pa-no').onclick = () => done(false);
-      $('pa-ok').onclick = async () => {
-        const p = num($('pa-1').value);
-        if (!/^\d{6}$/.test(p)) return toast(T('pin6'));
-        try { await run('verifyPin', p); done(true); } catch (e) { $('pa-1').value = ''; err(e); }
-      };
-    });
-  }
-  function signOut() {
-    try { google.accounts.id.disableAutoSelect(); } catch (e) {}
-    ss('idt', ''); ss('sess', '');
-    location.reload();
-  }
-  const ACTIONS = {
-    init: () => ['init', {}],
-    submitRequest: d => ['submitRequest', d],
-    setPin: p => ['setPin', { pin: String(p) }],
-    verifyPin: p => ['verifyPin', { pin: String(p) }],
-    changePin: (o, n) => ['changePin', { oldPin: String(o), newPin: String(n) }],
-    forgotPin: () => ['requestPinReset', {}],
-    loadMenu: () => ['loadMenu', {}],
-    saveMenu: (json, force) => ['saveMenu', { json, force: force === true }],
-    uploadImage: (b64, mime, name) => ['uploadImage', { b64, mime, name }],
-    translate: (text, from, to) => ['translate', { text, from, to }]
+  let D = null;
+  let L = 'ar';
+  const T = {
+    ar: { empty:'المنيو لسه بيتجهز.', off:'غير متاح', cal:'سعرة', call:'📞 اتصال', wa:'💬 واتساب', map:'📍 اللوكيشن', lang:'English' },
+    en: { empty:'Menu coming soon.', off:'Unavailable', cal:'kcal', call:'📞 Call', wa:'💬 WhatsApp', map:'📍 Location', lang:'عربي' }
   };
-  async function run(fn, ...args) {
-    const [action, data] = ACTIONS[fn](...args);
-    for (let attempt = 0; attempt < 2; attempt++) {
-      if (!tokOk()) await reauth();
-      let out;
-      try {
-        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, idToken: IDT, data: Object.assign({ sess: SESS }, data) }) });
-        out = await r.json();
-      } catch (e) { throw new Error('السيرفر مش بيرد، جرّب تاني.'); }
-      if (!out || !out.ok) {
-        const m = (out && out.error) || 'حصلت مشكلة.';
-        if (attempt === 0 && /تسجيل الدخول انتهى|لازم تسجل دخول/.test(m)) { IDT = ''; ss('idt', ''); continue; }
+  const app = document.getElementById('app');
 
-        if (attempt === 0 && /الجلسة انتهت/.test(m) && MENU && fn !== 'verifyPin' && (await pinAgain())) continue;
-        throw new Error(m);
-      }
-      if (out.sess) { SESS = out.sess; ss('sess', SESS); }
-      if (fn === 'forgotPin') { SESS = ''; ss('sess', ''); }
-      return fn === 'translate' ? out.text : out;
-    }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function pick(o, k) { return (L === 'en' && o[k + 'En']) ? o[k + 'En'] : (o[k + 'Ar'] || o[k + 'En'] || ''); }
+  function img(id, w) { return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w; }
+  function img2(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w; }
+  function price(p) {
+    if (p === '' || p == null || isNaN(Number(p))) return '';
+    const s = Number(p).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    return L === 'ar' ? s + ' ' + D.cur.ar : D.cur.en + ' ' + s;
   }
 
-  function dlg(o) {
-    return new Promise(res => {
-      const d = document.createElement('div');
-      d.className = 'dlg';
-      d.innerHTML = '<div class="dlg-box" role="dialog">' +
-        '<div class="dlg-head"><div class="dlg-ico' + (o.danger ? ' bad' : '') + '">' + (o.icon || '✅') + '</div><h3>' + esc(o.title) + '</h3></div>' +
-        '<div class="dlg-body">' + (o.html || '') + '</div>' +
-        '<div class="dlg-btns"><button class="btn ' + (o.danger ? 'bad' : 'ok') + '" data-a="1">' + esc(o.ok) + '</button>' +
-        '<button class="btn sec" data-a="0">' + esc(o.cancel || T('cancel')) + '</button></div></div>';
-      const close = v => { d.remove(); document.removeEventListener('keydown', key); res(v); };
-      const key = e => { if (e.key === 'Escape') close(false); };
-      d.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) close(a.dataset.a === '1'); else if (e.target === d) close(false); });
-      document.addEventListener('keydown', key);
-      document.body.appendChild(d);
-      d.querySelector('[data-a="1"]').focus();
-    });
-  }
-
-  function applyStatic() {
-    document.documentElement.lang = L;
-    document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
-    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
-    document.querySelectorAll('[data-t-ph]').forEach(el => { el.placeholder = T(el.dataset.tPh); });
-    $('langBtn').textContent = T('langBtn');
-    document.title = T('appTitle').replace('🍽️ ', '');
-    $('r-notice').innerHTML = T('notice', { email: '<b style="direction:ltr;display:inline-block">' + esc((ST && ST.email) || '') + '</b>' });
-  }
-  function toggleLang() {
-    L = L === 'ar' ? 'en' : 'ar';
-    try { localStorage.setItem('dashLang', L); } catch (e) {}
-    applyStatic();
-    if (curView === 'v-register') fillRegister(true);
-    if (curView === 'v-msg' && lastMsg) renderMsg();
-    if (MENU) { $('d-title').textContent = loc(MENU.info, 'name') || ST.bizAr; renderInfo(); renderSections(); setDirty(dirty, false); }
-    if (EDIT) { grab(); renderModal(); }
-    if (window.helpLang) window.helpLang();
-  }
-
-  function msg(t, b, vars, act) { lastMsg = { t, b, vars, act }; renderMsg(); show('v-msg'); }
-  function renderMsg() {
-    const m = lastMsg;
-    $('msg-title').textContent = T(m.t, m.vars);
-    $('msg-body').textContent = m.e != null ? errText(m.e) : T(m.b, m.vars);
-    const acts = { retry: ['retry', 'start()'], newReq: ['newReq', 'openRegister()'], back: ['back', 'start()'] };
-    $('msg-actions').innerHTML = m.act ? '<button class="btn" onclick="' + acts[m.act][1] + '">' + esc(T(acts[m.act][0])) + '</button>' : '';
-  }
-  function msgErr(e) { lastMsg = { t: 'errTitle', e, act: 'retry' }; renderMsg(); show('v-msg'); }
-
-  async function start() {
-    applyStatic();
-    show('v-loading');
-    if (!tokOk()) {
-      show('v-signin');
-      try { await signIn($('gsi-btn')); } catch (e) { return msgErr(e); }
-      show('v-loading');
-    }
-    $('outBtn').classList.remove('hide');
-    try { ST = await run('init'); }
-    catch (e) { return msgErr(e); }
-    $('who').textContent = ST.email || '';
-    LISTS = ST.lists;
-    applyStatic();
-    route();
-  }
-
-  function route() {
-    const s = ST.status;
-    if (s === 'none') return openRegister();
-    if (s === 'pending') return msg('pendingT', 'pendingB', { id: ST.requestId });
-    if (s === 'rejected') return msg('rejectedT', 'rejectedB', { id: ST.requestId }, 'newReq');
-    if (s === 'suspended') return msg('suspT', 'suspB');
-    if (!ST.hasPin) return show('v-pinset');
-    if (!ST.pinOk) { show('v-pin'); $('p-1').value = ''; $('p-1').focus(); return; }
-    openDash();
-  }
-
-  function curOptions() {
-    return LISTS.currencies.map(c => '<option value="' + esc(c.code) + '">' + (L === 'en' ? esc(c.code) : esc(c.ar) + ' (' + esc(c.code) + ')') + '</option>').join('');
-  }
-
-  function fillRegister(keep) {
-    const old = keep ? { type: $('r-type').value, country: $('r-country').value, currency: $('r-currency').value } : null;
-    $('r-type').innerHTML = TYPES.map(t => '<option value="' + esc(t[0]) + '">' + esc(L === 'en' ? t[1] : t[0]) + '</option>').join('');
-    $('r-country').innerHTML = '<option value="">' + esc(T('chooseCountry')) + '</option>' +
-      LISTS.countries.map(c => '<option value="' + esc(c.ar) + '" data-cur="' + esc(c.currency) + '" data-dial="' + esc(c.dial) + '">' + esc(L === 'en' ? (c.en || c.ar) : c.ar) + '</option>').join('');
-    $('r-currency').innerHTML = curOptions();
-    if (old) { $('r-type').value = old.type; $('r-country').value = old.country; $('r-currency').value = old.currency; }
-    $('r-country').onchange = e => {
-      const o = e.target.selectedOptions[0];
-      if (o && o.dataset.cur) $('r-currency').value = o.dataset.cur;
-      $('r-dial').textContent = '+' + ((o && o.dataset.dial) || '');
-      $('r-phone').placeholder = exFor(o && o.dataset.dial);
-    };
-    if (old) { $('r-country').onchange({ target: $('r-country') }); $('r-currency').value = old.currency; }
-  }
-  function openRegister() { fillRegister(false); show('v-register'); }
-
-  function busy(on, t) {
-    $('busy-t').textContent = on ? T(t || 'busySend') : '';
-    $('busy-s').textContent = on ? T('busyWait') : '';
-    $('busy').classList.toggle('hide', !on);
-  }
-
-  function markBad(el) {
-    el.classList.add('fbad');
-    let l = el.previousElementSibling;
-    if (!l || l.tagName !== 'LABEL') { const p = el.parentElement; l = p && p.previousElementSibling; }
-    if (!l || l.tagName !== 'LABEL') { const p = el.parentElement && el.parentElement.parentElement; l = p && p.querySelector(':scope > label'); }
-    if (l && l.tagName !== 'LABEL') l = null;
-    if (l) l.classList.add('bad-l');
-    const clear = () => { el.classList.remove('fbad'); if (l) l.classList.remove('bad-l'); };
-    el.addEventListener('input', clear, { once: true });
-    el.addEventListener('change', clear, { once: true });
-  }
-  function clearBad() {
-    document.querySelectorAll('#v-register .fbad').forEach(x => x.classList.remove('fbad'));
-    document.querySelectorAll('#v-register .bad-l, #v-register .chk-bad').forEach(x => x.classList.remove('bad-l', 'chk-bad'));
-  }
-  async function sendRequest() {
-    clearBad();
-    const d = {}, missing = [];
-    ['name', 'bizAr', 'bizEn', 'type', 'country', 'city', 'currency', 'phone'].forEach(k => {
-      d[k] = $('r-' + k).value.trim();
-      if (!d[k]) missing.push($('r-' + k));
-    });
-    const o = $('r-country').selectedOptions[0];
-    const full = '+' + intlPhone(d.phone, (o && o.dataset.dial) || '');
-    if (d.phone && full.replace(/\D/g, '').length < 9) missing.push($('r-phone'));
-    const okBox = $('r-ok');
-    if (!okBox.checked) { const lb = okBox.closest('label') || okBox.parentNode; lb.classList.add('chk-bad'); okBox.addEventListener('change', () => lb.classList.remove('chk-bad'), { once: true }); }
-    if (missing.length) {
-      missing.forEach(markBad);
-      missing[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(() => missing[0].focus({ preventScroll: true }), 300);
-      return toast(d.phone && missing.indexOf($('r-phone')) > -1 && missing.length === 1 ? T('badPhone') : T('fillAll'));
-    }
-    if (!okBox.checked) { okBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast(T('mustCheck')); }
-    d.agent = $('r-agent').value.trim();
-    const row = (k, v) => '<div class="dlg-row"><span>' + esc(T(k)) + '</span><b>' + esc(v) + '</b></div>';
-    const ok = await dlg({
-      icon: '📋', title: T('cfTitle'), ok: T('cfOk'), cancel: T('cfEdit'),
-      html: T('cfIntro') +
-        '<div class="dlg-rows">' + row('cfEmail', ST.email) + row('cfPhone', full) +
-        row('cfBiz', L === 'en' ? d.bizEn : d.bizAr) + row('cfCountry', o ? o.textContent : d.country) + (d.agent ? row('cfAgent', d.agent) : '') + '</div>' +
-        '<div class="dlg-note">' + esc(T('cfNote')) + '</div>'
-    });
-    if (!ok) return;
-    $('r-send').disabled = true;
-    busy(true, 'busySend');
-    try {
-      const r = await run('submitRequest', d);
-      ST.status = 'pending'; ST.requestId = r.id;
-      route();
-    } catch (e) { err(e); }
-    finally { busy(false); $('r-send').disabled = false; }
-  }
-
-  function intlPhone(p, dial) {
-    dial = String(dial || '');
+  function intl(p) {
+    const dial = String(D.dial || '').replace(/\D/g, '');
     const raw = String(p || '').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[۰-۹]/g, x => '۰۱۲۳۴۵۶۷۸۹'.indexOf(x));
     const plus = /^\s*\+/.test(raw);
     let d = raw.replace(/\D/g, '');
@@ -662,621 +115,575 @@
     return cc ? cc + d.slice(cc.length).replace(/^0/, '') : d;
   }
 
-  async function setPin() {
-    const a = num($('ps-1').value), b = num($('ps-2').value);
-    if (!/^\d{6}$/.test(a)) return toast(T('pin6'));
-    if (a !== b) return toast(T('pinMismatch'));
-    busy(true, 'busyWork');
-    try { await run('setPin', a); ST.hasPin = true; ST.pinOk = true; route(); } catch (e) { err(e); }
-    finally { busy(false); }
+  const SOCIAL = { Instagram: 'instagram.com/', Facebook: 'facebook.com/', TikTok: 'tiktok.com/@', Snapchat: 'snapchat.com/add/', 'X (Twitter)': 'x.com/' };
+  function link(u, label) {
+    u = String(u || '').trim();
+    if (SOCIAL[label] && /^@?[\w.\-]+$/.test(u) && !/\.(com|net|me|app|ly)$/i.test(u)) u = SOCIAL[label] + u.replace(/^@/, '');
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return '<a class="chip" href="' + esc(u) + '">' + esc(label) + '</a>';
+  }
+  function chips(i) {
+    const c = [];
+    if (i.phone && intl(i.phone)) c.push('<a class="chip" href="tel:+' + intl(i.phone) + '">' + T[L].call + '</a>');
+    if (i.whatsapp && intl(i.whatsapp)) c.push('<a class="chip" href="https://wa.me/' + intl(i.whatsapp) + '">' + T[L].wa + '</a>');
+    if (i.mapUrl) c.push(link(i.mapUrl, T[L].map));
+    if (i.instagram) c.push(link(i.instagram, 'Instagram'));
+    if (i.facebook) c.push(link(i.facebook, 'Facebook'));
+    if (i.tiktok) c.push(link(i.tiktok, 'TikTok'));
+    if (i.snapchat) c.push(link(i.snapchat, 'Snapchat'));
+    if (i.twitter) c.push(link(i.twitter, 'X (Twitter)'));
+    return c.join('');
   }
 
-  let checking = false;
-  async function verifyPin() {
-    const a = num($('p-1').value);
-    if (!/^\d{6}$/.test(a) || checking) return;
-    checking = true;
-    try { await run('verifyPin', a); ST.pinOk = true; route(); }
-    catch (e) { $('p-1').value = ''; err(e); }
-    finally { checking = false; }
-  }
-
-  async function forgotFromChange() {
-    if (dirty && !(await dlg({ icon: '⚠️', title: T('forgot'), html: esc(T('forgotDirty')), ok: T('forgotGo') }))) return;
-    dirty = false;
-    forgotPin();
-  }
-  async function forgotPin() {
-    busy(true, 'busyWork');
-    try { await run('forgotPin'); busy(false); msg('mailT', 'mailB', { email: ST.email }, 'back'); }
-    catch (e) { busy(false); err(e); }
-  }
-
-  async function changePin() {
-    const o = num($('pc-0').value), a = num($('pc-1').value), b = num($('pc-2').value);
-    if (!/^\d{6}$/.test(o) || !/^\d{6}$/.test(a)) return toast(T('pin6'));
-    if (a !== b) return toast(T('pinNewMismatch'));
-    try {
-      await run('changePin', o, a);
-      ['pc-0', 'pc-1', 'pc-2'].forEach(id => $(id).value = '');
-      toast(T('pinChanged'));
-      show('v-dash');
-    } catch (e) { err(e); }
-  }
-
-  async function openDash() {
-    show('v-loading');
-    try { MENU = (await run('loadMenu')).menu; }
-    catch (e) { return msgErr(e); }
-    $('d-title').textContent = loc(MENU.info, 'name') || ST.bizAr;
-    $('d-link').textContent = ST.menuUrl;
-    $('d-open').href = ST.menuUrl;
-    if (ST.pdfUrl) $('d-pdf').href = ST.pdfUrl; else $('d-pdf').classList.add('hide');
-    renderInfo(); renderSections(); setDirty(false); tab('menu');
-    show('v-dash');
-  }
-
-  function tab(t) {
-    $('p-menu').classList.toggle('hide', t !== 'menu');
-    $('p-info').classList.toggle('hide', t !== 'info');
-    $('tab-menu').className = 'btn' + (t === 'menu' ? '' : ' sec');
-    $('tab-info').className = 'btn' + (t === 'info' ? '' : ' sec');
-  }
-
-  let saving = false, editGen = 0;
-  function setDirty(d, edit) {
-    if (d && edit !== false) editGen++;
-    dirty = d;
-    $('save-state').textContent = saving ? T('saving') : d ? T('unsaved') : T('allSaved');
-    $('save-btn').disabled = saving || !d;
-  }
-  window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-
-  function copyLink() {
-    const t = document.createElement('textarea');
-    t.value = ST.menuUrl; document.body.appendChild(t); t.select();
-    try { document.execCommand('copy'); toast(T('copied')); } catch (e) { toast(T('copyManual')); }
-    t.remove();
-  }
-
-  function imgField(k) {
-    const id = MENU.info[k];
-    return '<label>' + esc(T(k)) + '</label><div class="imgbox">' +
-      (id ? '<img src="' + imgUrl(id, 200) + '"' + (k === 'logo' ? ' style="object-fit:contain;background:#fff;border:1px solid #e4e4e7"' : '') + '>' : '<div class="thumb"></div>') +
-      '<label class="btn sec sm pickbtn">' + esc(T('pickImg')) + '<input type="file" accept="image/*" class="hide" onchange="pickInfoImg(\'' + k + '\', this)"></label>' +
-      (id ? '<button class="btn bad sm" onclick="MENU.info[\'' + k + '\']=\'\';setDirty(true);renderInfo()">' + esc(T('del')) + '</button>' : '') +
-      '</div>';
-  }
-
-  function renderInfo() {
-    const i = MENU.info;
-    let h = '<h2>' + esc(T('infoT')) + '</h2>' + imgField('logo') + imgField('cover');
-    h += themeEditor();
-    h += '<label>' + esc(T('fCurrency')) + '</label><select id="i-currency" onchange="MENU.info.currency=this.value;setDirty(true);renderSections()">' + curOptions() + '</select>';
-    INFO_FIELDS.forEach(([k, ltr]) => {
-      const ph = (k === 'phone' || k === 'whatsapp') ? ' inputmode="tel" placeholder="' + esc(exFor(myDial())) + '"' : '';
-      h += '<label>' + esc(T('i_' + k)) + '</label><input ' + (ltr ? 'dir="ltr" ' : 'dir="rtl" ') + ph + ' value="' + esc(i[k] || '') + '" oninput="MENU.info[\'' + k + '\']=this.value;setDirty(true)">';
+  function applyTheme(t) {
+    const map = { bg:'--bg', card:'--card', text:'--ink', accent:'--acc', header:'--head' };
+    Object.keys(map).forEach(k => {
+      if (t && /^#[0-9a-f]{6}$/i.test(t[k] || '')) document.documentElement.style.setProperty(map[k], t[k]);
     });
-    $('p-info').innerHTML = h;
-    $('i-currency').value = i.currency || '';
-    paintPreview();
+
+    const cs = getComputedStyle(document.documentElement);
+    const onColor = v => {
+      const m = String(v).trim().match(/^#([0-9a-f]{6})$/i); if (!m) return '#fff';
+      const n = parseInt(m[1], 16), ch = [n >> 16 & 255, n >> 8 & 255, n & 255].map(c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+      const lum = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+      return lum > 0.4 ? '#111' : '#fff';
+    };
+    document.documentElement.style.setProperty('--on-acc', onColor(cs.getPropertyValue('--acc')));
+    document.documentElement.style.setProperty('--on-head', onColor(cs.getPropertyValue('--head')));
   }
 
-  function theme() {
-    const t = Object.assign({}, PRESETS[0]), m = MENU.info.theme || {};
-    Object.keys(t).forEach(k => { if (/^#[0-9a-f]{6}$/i.test(m[k] || '')) t[k] = m[k].toLowerCase(); });
-    return t;
-  }
-
-  function themeEditor() {
-    const t = theme();
-    return '<h3 style="margin:18px 0 6px;font-size:16px">' + esc(T('themeT')) + '</h3>' +
-      '<div class="muted">' + esc(T('themeIntro')) + '</div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">' +
-        PRESETS.map((p, i) => '<button class="btn sec sm" onclick="applyPreset(' + i + ')">' +
-          '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:' + p.accent + ';vertical-align:middle;margin-inline-end:4px"></span>' + esc(T('p' + i)) + '</button>').join('') +
-      '</div>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
-        THEME_KEYS.map(k => '<label style="margin:0;text-align:center;font-size:12px">' +
-          '<input type="color" value="' + t[k] + '" oninput="setColor(\'' + k + '\', this.value)" style="width:64px;height:40px;padding:2px;cursor:pointer"><br>' + esc(T('th_' + k)) + '</label>').join('') +
-      '</div>' +
-      '<div class="muted" style="margin-top:10px">' + esc(T('preview')) + '</div><div id="theme-prev"></div>';
-  }
-
-  function paintPreview() {
-    const t = theme(), el = $('theme-prev');
-    if (!el) return;
-    el.innerHTML = '<div style="border-radius:10px;overflow:hidden;border:1px solid #e4e4e7;margin-top:6px">' +
-      '<div style="height:44px;background:' + t.header + '"></div>' +
-      '<div style="background:' + t.bg + ';padding:10px">' +
-        '<span style="display:inline-block;background:' + t.accent + ';color:#fff;border-radius:999px;padding:4px 12px;font-size:13px">' + esc(T('pvSection')) + '</span>' +
-        '<div style="background:' + t.card + ';color:' + t.text + ';border-radius:10px;padding:10px;margin-top:8px;display:flex;justify-content:space-between">' +
-          '<b>' + esc(T('pvItem')) + '</b><b style="color:' + t.accent + '">50</b></div>' +
-      '</div></div>';
-  }
-
-  function setColor(k, v) { if (!/^#[0-9a-f]{6}$/i.test(v)) return; MENU.info.theme = theme(); MENU.info.theme[k] = v; setDirty(true); paintPreview(); }
-  function applyPreset(i) { MENU.info.theme = Object.assign({}, PRESETS[i]); setDirty(true); renderInfo(); }
-
-  async function pickInfoImg(k, input) {
-    const id = await uploadFile(input.files[0], k === 'cover' ? 1200 : 480);
-    if (id) { MENU.info[k] = id; setDirty(true); renderInfo(); }
-  }
-
-  function resize(file, max) {
-    return new Promise((res, rej) => {
-      const fr = new FileReader();
-      fr.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const s = Math.min(1, max / Math.max(img.width, img.height));
-          const w = Math.round(img.width * s), h = Math.round(img.height * s);
-
-          let src = img, sw = img.width, sh = img.height;
-          while (sw / 2 > w) {
-            const t = document.createElement('canvas'); t.width = Math.round(sw / 2); t.height = Math.round(sh / 2);
-            const tx = t.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(src, 0, 0, t.width, t.height);
-            src = t; sw = t.width; sh = t.height;
-          }
-          const c = document.createElement('canvas');
-          c.width = w; c.height = h;
-          const x = c.getContext('2d');
-          x.imageSmoothingQuality = 'high';
-          x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
-          x.drawImage(src, 0, 0, w, h);
-
-          let u = c.toDataURL('image/webp', 0.8), mime = 'image/webp';
-          if (u.indexOf('data:image/webp') !== 0) { u = c.toDataURL('image/jpeg', 0.8); mime = 'image/jpeg'; }
-          res({ b64: u.split(',')[1], mime });
-        };
-        img.onerror = () => rej(new Error(T('imgBad')));
-        img.src = fr.result;
-      };
-      fr.onerror = () => rej(new Error(T('imgRead')));
-      fr.readAsDataURL(file);
-    });
-  }
-
-  async function uploadFile(file, max) {
-    if (!file) return null;
-    toast(T('uploading'));
-    try {
-      const data = await resize(file, max || 700);
-      const r = await run('uploadImage', data.b64, data.mime, file.name.replace(/\.[^.]+$/, '') + (data.mime === 'image/webp' ? '.webp' : '.jpg'));
-      toast(T('uploaded'));
-      return r.id;
-    } catch (e) { err(e); return null; }
-  }
-
-  function renderFeatured() {
-    const list = [];
-    MENU.sections.forEach((s, si) => s.items.forEach((it, ii) => { if (it.featured) list.push({ it, si, ii }); }));
-    $('featured').innerHTML = '<h2 style="margin-bottom:6px">' + esc(T('featT')) + '</h2>' +
-      (list.length
-        ? '<div class="muted" style="margin-bottom:8px">' + esc(T('featHas')) + '</div>' +
-          list.map(x => '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--line)">' +
-            '<span>' + esc(loc(x.it, 'name')) + (x.it.available === false ? ' <span class="muted">' + esc(T('featGone')) + '</span>' : '') + '</span>' +
-            '<button class="btn sec sm" onclick="unfeature(' + x.si + ',' + x.ii + ')">' + esc(T('featRemove')) + '</button></div>').join('') +
-          '<p style="margin:10px 0 0"><button class="btn bad sm" onclick="clearFeatured()">' + esc(T('featClear')) + '</button></p>'
-        : '<div class="muted">' + T('featNone') + '</div>');
-  }
-  function unfeature(si, ii) { MENU.sections[si].items[ii].featured = false; setDirty(true); renderSections(); }
-  async function clearFeatured() {
-    if (!await dlg({ icon: '⭐', title: T('featClear'), html: esc(T('featClearQ')), ok: T('delYes'), danger: true })) return;
-    MENU.sections.forEach(s => s.items.forEach(it => { it.featured = false; }));
-    setDirty(true); renderSections();
-  }
-
-  function renderSections() {
-    renderFeatured();
-    const S = MENU.sections, cur = MENU.info.currency || '';
-    if (!S.length) { $('sections').innerHTML = '<div class="card center muted">' + esc(T('noSections')) + '</div>'; return; }
-    $('sections').innerHTML = S.map((s, si) =>
-      '<div class="sec-card"><div class="sec-head">' +
-        '<input dir="rtl" placeholder="' + esc(T('secPhAr')) + '" value="' + esc(s.nameAr) + '" oninput="MENU.sections[' + si + '].nameAr=this.value;setDirty(true)">' +
-        '<input dir="ltr" placeholder="' + esc(T('secPhEn')) + '" value="' + esc(s.nameEn) + '" oninput="MENU.sections[' + si + '].nameEn=this.value;setDirty(true)">' +
-        '<button class="btn sec sm" onclick="move(MENU.sections,' + si + ',-1)"' + (si === 0 ? ' disabled' : '') + '>⬆</button>' +
-        '<button class="btn sec sm" onclick="move(MENU.sections,' + si + ',1)"' + (si === S.length - 1 ? ' disabled' : '') + '>⬇</button>' +
-        '<button class="btn bad sm" onclick="delSection(' + si + ')">🗑</button>' +
-      '</div>' +
-      s.items.map((it, ii) =>
-        '<div class="item' + (it.available === false ? ' off' : '') + '">' +
-          (it.image ? '<img src="' + imgUrl(it.image, 120) + '">' : '<div class="thumb"></div>') +
-          '<div class="t"><b>' + (it.featured ? '⭐ ' : '') + esc(loc(it, 'name') || T('noName')) + '</b>' +
-          '<span class="muted">' + esc(it.price) + ' ' + esc(cur) + (it.available === false ? ' · ' + esc(T('soldOut')) : '') + '</span></div>' +
-          '<button class="btn sec sm" onclick="move(MENU.sections[' + si + '].items,' + ii + ',-1)"' + (ii === 0 ? ' disabled' : '') + '>⬆</button>' +
-          '<button class="btn sec sm" onclick="move(MENU.sections[' + si + '].items,' + ii + ',1)"' + (ii === s.items.length - 1 ? ' disabled' : '') + '>⬇</button>' +
-          '<button class="btn sm" onclick="editItem(' + si + ',' + ii + ')">✏️</button>' +
-        '</div>').join('') +
-      '<div style="padding:10px;border-top:1px solid var(--line)"><button class="btn sec sm" onclick="editItem(' + si + ',-1)">' + esc(T('newItem')) + '</button></div>' +
-      '</div>').join('');
-  }
-
-  function move(arr, i, d) {
-    const j = i + d;
-    if (j < 0 || j >= arr.length) return;
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-    setDirty(true); renderSections();
-  }
-
-  function addSection() {
-    MENU.sections.push({ id: uid(), nameAr: '', nameEn: '', items: [] });
-    setDirty(true); renderSections();
-    const cards = $('sections').querySelectorAll('.sec-card');
-    const inp = cards[cards.length - 1].querySelector(L === 'en' ? 'input[dir=ltr]' : 'input');
-    inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus();
-  }
-
-  async function delSection(si) {
-    const s = MENU.sections[si];
-    const ok = await dlg({ icon: '🗑', title: T('delSecT'), danger: true, ok: T('delYes'),
-      html: esc(T('delSecQ', { name: loc(s, 'name') || T('noName'), n: s.items.length })) });
-    if (!ok) return;
-    MENU.sections.splice(si, 1);
-    setDirty(true); renderSections();
-  }
-
-  function editItem(si, ii) {
-    const it = ii < 0
-      ? { id: uid(), nameAr: '', nameEn: '', descAr: '', descEn: '', price: '', calories: '', image: '', available: true }
-      : JSON.parse(JSON.stringify(MENU.sections[si].items[ii]));
-    EDIT = { si, ii, it };
-    renderModal();
-  }
-
-  function grab() {
-    if (!EDIT) return;
-    ['nameAr', 'nameEn', 'descAr', 'descEn', 'price', 'calories'].forEach(k => { const el = $('m-' + k); if (el) EDIT.it[k] = el.value; });
-    const a = $('m-available'); if (a) EDIT.it.available = a.checked;
-    const f = $('m-featured'); if (f) EDIT.it.featured = f.checked;
-  }
-
-  function renderModal() {
-    const it = EDIT.it;
-    $('modal').innerHTML = '<div class="card">' +
-      '<h2>' + esc(T(EDIT.ii < 0 ? 'itemNew' : 'itemEdit')) + '</h2>' +
-      '<div class="imgbox">' + (it.image ? '<img src="' + imgUrl(it.image, 200) + '">' : '<div class="thumb"></div>') +
-        '<label class="btn sec sm pickbtn">' + esc(T(it.image ? 'imgChange' : 'imgChoose')) + '<input type="file" accept="image/*" class="hide" onchange="pickItemImg(this)"></label>' +
-        (it.image ? '<button class="btn bad sm" onclick="grab();EDIT.it.image=\'\';renderModal()">' + esc(T('imgDel')) + '</button>' : '') +
-      '</div>' +
-      '<p class="muted" style="margin:10px 0 0">' + esc(T('trHint')) + '</p>' +
-      '<div class="row"><div><label>' + esc(T('m_nameAr')) + '</label><input id="m-nameAr" dir="rtl" value="' + esc(it.nameAr) + '" onchange="autoTr(\'name\',\'ar\')"></div>' +
-      '<div><label>' + esc(T('m_nameEn')) + '</label><input id="m-nameEn" dir="ltr" value="' + esc(it.nameEn) + '" onchange="autoTr(\'name\',\'en\')"></div></div>' +
-      '<label>' + esc(T('m_descAr')) + '</label><textarea id="m-descAr" dir="rtl" onchange="autoTr(\'desc\',\'ar\')">' + esc(it.descAr) + '</textarea>' +
-      '<label>' + esc(T('m_descEn')) + '</label><textarea id="m-descEn" dir="ltr" onchange="autoTr(\'desc\',\'en\')">' + esc(it.descEn) + '</textarea>' +
-      '<div class="row"><div><label>' + esc(T('m_price')) + '</label><input id="m-price" inputmode="decimal" dir="ltr" value="' + esc(it.price) + '"></div>' +
-      '<div><label>' + esc(T('m_cal')) + '</label><input id="m-calories" inputmode="numeric" dir="ltr" value="' + esc(it.calories) + '"></div></div>' +
-      '<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px">' +
-        '<input type="checkbox" id="m-available" style="width:auto"' + (it.available !== false ? ' checked' : '') + '> ' + esc(T('m_avail')) + '</label>' +
-      '<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px">' +
-        '<input type="checkbox" id="m-featured" style="width:auto"' + (it.featured ? ' checked' : '') + '> ' + esc(T('m_feat')) + '</label>' +
-      '<p style="display:flex;gap:6px;flex-wrap:wrap">' +
-        '<button class="btn ok" onclick="saveItem()">' + esc(T('done')) + '</button>' +
-        '<button class="btn sec" onclick="closeModal()">' + esc(T('cancel')) + '</button>' +
-        (EDIT.ii >= 0 ? '<button class="btn bad" style="margin-inline-start:auto" onclick="delItem()">' + esc(T('delItem')) + '</button>' : '') +
-      '</p></div>';
-    $('modal').classList.remove('hide');
-  }
-
-  async function autoTr(k, from) {
-    if (!EDIT) return;
-    grab();
-    const to = from === 'ar' ? 'en' : 'ar';
-    const srcKey = k + (from === 'ar' ? 'Ar' : 'En'), dstKey = k + (to === 'ar' ? 'Ar' : 'En');
-    const src = String(EDIT.it[srcKey] || '').trim();
-    if (!src || String(EDIT.it[dstKey] || '').trim()) return;
-    const el = $('m-' + dstKey), ed = EDIT;
-    if (el) el.placeholder = T('translating');
-    try {
-      const t = await run('translate', src, from, to);
-      const cur = $('m-' + dstKey);
-      if (EDIT === ed && cur && !cur.value.trim() && t) { cur.value = t; EDIT.it[dstKey] = t; }
-    } catch (e) {  }
-    if (el) el.placeholder = '';
-  }
-
-  let uploadingImg = false;
-  async function pickItemImg(input) {
-    grab();
-    const ed = EDIT, file = input.files[0];
-    input.value = '';
-    uploadingImg = true;
-    const btn = document.querySelector('#modal .btn.ok'); if (btn) { btn.disabled = true; btn.textContent = T('uploading'); }
-    const id = await uploadFile(file, 700);
-    uploadingImg = false;
-    const b2 = document.querySelector('#modal .btn.ok'); if (b2) { b2.disabled = false; b2.textContent = T('done'); }
-    if (id && EDIT && EDIT === ed) { grab(); EDIT.it.image = id; renderModal(); }
-  }
-
-  function saveItem() {
-    if (uploadingImg) return toast(T('uploading'));
-    grab();
-    const it = EDIT.it;
-    it.nameAr = it.nameAr.trim(); it.nameEn = it.nameEn.trim();
-    it.descAr = it.descAr.trim(); it.descEn = it.descEn.trim();
-    it.price = num(it.price); it.calories = num(it.calories).replace(/\./g, '');
-    if (!it.nameAr && !it.nameEn) return toast(T('needName'));
-    if (!it.price) return toast(T('needPrice'));
-    const items = MENU.sections[EDIT.si].items;
-    if (EDIT.ii < 0) items.push(it); else items[EDIT.ii] = it;
-    closeModal(); setDirty(true); renderSections();
-  }
-
-  async function delItem() {
-    grab();
-    const ok = await dlg({ icon: '🗑', title: T('delItemT'), danger: true, ok: T('delYes'),
-      html: esc(T('delItemQ', { name: loc(EDIT.it, 'name') || T('noName') })) });
-    if (!ok || !EDIT) return;
-    MENU.sections[EDIT.si].items.splice(EDIT.ii, 1);
-    closeModal(); setDirty(true); renderSections();
-  }
-
-  function closeModal() { $('modal').classList.add('hide'); $('modal').innerHTML = ''; EDIT = null; }
-
-  async function save(force) {
-    if (saving) return;
-    if (MENU.sections.some(s => !String(s.nameAr || '').trim() && !String(s.nameEn || '').trim())) return toast(T('secNoName'));
-    saving = true; $('save-btn').disabled = true;
-    $('save-state').textContent = T('saving');
-    const gen = editGen;
-    try {
-      const r = await run('saveMenu', JSON.stringify(MENU), force === true);
-      saving = false;
-      if (gen === editGen) {
-        if (r && r.menu) { MENU = r.menu; renderInfo(); renderSections(); }
-        setDirty(false);
-      } else {
-
-        if (r && r.menu) MENU.rev = r.menu.rev;
-        setDirty(true);
-      }
-      toast(T('savedToast'));
-    } catch (e) {
-      saving = false; setDirty(true, false);
-      if (/اتعدّل من مكان تاني/.test(String(e && e.message || e))) {
-        const ok = await dlg({ icon: '⚠️', title: T('conflictT'), html: esc(T('conflictQ')), ok: T('conflictKeep') });
-        if (ok) return save(true);
-        return;
-      }
-      err(e);
+  function render() {
+    document.documentElement.lang = L;
+    document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
+    applyTheme((D.info || {}).theme);
+    if (!D.ok) {
+      app.innerHTML = '<div class="empty">🍽️<br><br>' + esc(D.msg || 'حصلت مشكلة. / Something went wrong.') +
+        '<br><br><button class="chip" style="cursor:pointer;font:inherit" onclick="load()">جرّب تاني / Try again</button></div>';
+      return;
     }
+
+    const i = D.info || {};
+    const secs = (D.sections || []).filter(s => (s.items || []).length);
+    let h = '<button class="lang" onclick="L = L === \'ar\' ? \'en\' : \'ar\'; render()">' + T[L].lang + '</button>';
+    h += '<div class="cover"' + (i.cover ? ' style="background-image:url(\'' + img(i.cover, 1200) + '\')"' : '') + '></div>';
+    h += '<div class="head">' +
+         (i.logo ? '<div class="logo" style="background-image:url(\'' + img(i.logo, 300) + '\')"></div>' : '<div class="logo">🍽️</div>') +
+         '<h1>' + esc(pick(i, 'name')) + '</h1>' +
+         (pick(i, 'address') ? '<div class="addr">' + esc(pick(i, 'address')) + '</div>' : '') +
+         '<div class="chips">' + chips(i) + '</div></div>';
+
+    if (!secs.length) { app.innerHTML = h + '<div class="empty">' + T[L].empty + '</div>'; return; }
+
+    h += '<nav class="tabs" id="tabs">' + secs.map((s, k) =>
+      '<a href="#s' + k + '" target="_self" onclick="go(event,' + k + ')">' + esc(pick(s, 'name')) + '</a>').join('') + '</nav><main>';
+
+    window.AI_ITEMS = [];
+    secs.forEach((s, k) => {
+      h += '<h2 id="s' + k + '">' + esc(pick(s, 'name')) + '</h2>';
+      s.items.forEach((it, j) => {
+        const d = pick(it, 'desc');
+        const off = it.available === false;
+        window.AI_ITEMS.push({ id: 'it' + k + '_' + j, it, sec: s });
+        h += '<div class="item' + (off ? ' off' : '') + '" id="it' + k + '_' + j + '">' +
+             (it.image ? '<img loading="lazy" src="' + img(it.image, 300) + '" alt="' + esc(pick(it, 'name')) + '" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'' + img2(it.image, 300) + '\'}">' : '') +
+             '<div class="t"><b>' + esc(pick(it, 'name')) + '</b>' + (off ? '<span class="badge">' + T[L].off + '</span>' : '') +
+             (d ? '<p>' + esc(d) + '</p>' : '') +
+             '<div class="meta"><span class="price">' + esc(price(it.price)) + '</span>' +
+             (it.calories ? '<span class="cal">🔥 ' + esc(it.calories) + ' ' + T[L].cal + '</span>' : '') +
+             '</div></div></div>';
+      });
+    });
+    app.innerHTML = h + '</main>';
+    spy();
+    if (window.aiReady) window.aiReady();
   }
 
-  start();
+  function go(e, k) {
+    e.preventDefault();
+    document.getElementById('s' + k).scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function spy() {
+    const tabs = document.querySelectorAll('#tabs a');
+    const heads = document.querySelectorAll('main h2');
+    let last = -1;
+    const mark = () => {
+      let cur = 0;
+      heads.forEach((h, k) => { if (h.getBoundingClientRect().top < 90) cur = k; });
+      if (cur === last) return;
+      last = cur;
+      tabs.forEach((t, k) => t.classList.toggle('on', k === cur));
+      const on = tabs[cur], bar = on && on.parentNode;
+      if (on) bar.scrollTo({ left: on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
+    };
+    window.onscroll = mark;
+    mark();
+  }
+
+  function loading(msg, retry) {
+    app.innerHTML = '<div class="empty">🍽️<br><br>' + esc(msg) +
+      (retry ? '<br><br><button class="chip" style="cursor:pointer;font:inherit" onclick="load()">جرّب تاني / Try again</button>' : '<br><br><span class="spin"></span>') + '</div>';
+  }
+
+  function load() {
+    const u = (new URLSearchParams(location.search).get('u') || '').trim().toLowerCase();
+    if (!u) { D = { ok: false, msg: 'اللينك ده ناقص. امسح الباركود اللي على الترابيزة تاني. / This link is incomplete. Please scan the QR code on the table again.' }; return render(); }
+
+    const LK = 'menuCache_' + u;
+    let shown = false;
+    try { const c = JSON.parse(localStorage.getItem(LK) || 'null'); if (c && c.ok) { D = c; render(); shown = true; } } catch (e) {}
+    if (!shown) loading('جاري تحميل المنيو… / Loading menu…');
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctl && setTimeout(() => ctl.abort(), 25000);
+    fetch(API + '?api=menu&u=' + encodeURIComponent(u) + '&_=' + Date.now(), { redirect: 'follow', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+      .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(d => {
+        clearTimeout(t);
+        d = d || { ok: false, msg: 'حصلت مشكلة. / Something went wrong.' };
+        if (shown && !d.ok && !/مش موجود|متوقف/.test(d.msg || '')) return;
+        try { if (d.ok) localStorage.setItem(LK, JSON.stringify(d)); else localStorage.removeItem(LK); } catch (e) {}
+        const same = shown && JSON.stringify(d) === JSON.stringify(D);
+        D = d;
+        if (D.ok) document.title = (D.info.nameAr || D.info.nameEn || 'المنيو') + ' | المنيو';
+        if (!same) { const y = window.scrollY; render(); window.scrollTo(0, y); }
+      })
+      .catch(() => { clearTimeout(t); if (shown) return; loading('مقدرناش نحمّل المنيو. اتأكد من النت وجرّب تاني. / Couldn\'t load the menu. Check your connection and try again.', true); });
+  }
+
+  load();
 </script>
-<div id="hFab"><small id="hNote"></small><button type="button" id="hBtn" aria-label="help">❓</button></div>
-<div id="hPanel" role="dialog">
-  <div id="hHead"><span id="hTitle"></span><button type="button" id="hClose" aria-label="close">×</button></div>
-  <div id="hLog"></div>
-  <div id="hChips"></div>
-  <form id="hForm" autocomplete="off"><input type="text" id="hInput" maxlength="150"><button type="submit" id="hSend"></button></form>
+<div id="aiFab"><small id="aiNote"></small><button type="button" id="aiBtn" aria-label="assistant">💬</button></div>
+<div id="aiPanel" role="dialog">
+  <div id="aiHead"><span id="aiTitle"></span><button type="button" id="aiClose" aria-label="close">×</button></div>
+  <div id="aiLog"></div>
+  <div id="aiChips"></div>
+  <form id="aiForm" autocomplete="off"><input type="text" id="aiInput" maxlength="120"><button type="submit" id="aiSend"></button></form>
 </div>
 <script>
 (function () {
-  const H = id => document.getElementById(id);
+
+  const TX = {
+    ar: {
+      note: 'اسأل المنيو', title: 'مساعد المنيو 🤖', ph: 'اسأل عن أي صنف أو سعره…', send: 'إرسال',
+      hi: 'أهلاً بيك في {name} 👋\nأنا مساعد المنيو. اسألني عن أي صنف أو سعره، أو قولّي ميزانيتك، أو خليني أرشّحلك حاجة، أو نلعب فزورة 🧩',
+      today: 'ممكن أقترح عليك تجرب دول النهارده 😋', todayChip: '⭐ اقتراح النهارده',
+      review: '⭐ **ورأيك يهمنا!** لو حابب، شاركنا تجربتك وقيّمنا على جوجل، تقييمك بيساعدنا نبقى أحسن، وبيساعد ناس تانية تعرفنا 💛',
+      reviewBtn: '⭐ قيّمنا على جوجل', reviewChip: '⭐ قيّمنا',
+      chips: [['🔎 عندكم إيه؟', 'sections'], ['🎲 رشّحلي', 'recommend'], ['💰 أرخص حاجة', 'cheap'], ['🔥 سعرات قليلة', 'light'], ['🧩 فزورة', 'riddle'], ['📞 التواصل', 'contact']],
+      sections: 'المنيو فيه الأقسام دي، اختار قسم:', items: 'لقيت دول 👇 دوس على أي صنف وأوديك عنده:',
+      none: 'ملقتش "{q}" في المنيو 🤔\nجرّب كلمة تانية، أو شوف الأقسام.', cheap: 'أرخص حاجات في المنيو 💰', exp: 'أغلى حاجات في المنيو ✨',
+      light: 'أقل حاجات في السعرات 🔥', noCal: 'صاحب المطعم لسه مكتبش السعرات الحرارية للأصناف.',
+      rec: 'جرّب دول 😋', budget: 'بـ {n} تقدر تطلب حاجة من دول 👇', noBudget: 'مفيش حاجة بـ {n} أو أقل، بس دي أرخص حاجات عندنا:',
+      contact: 'تقدر تتواصل معانا من هنا 👇', noContact: 'صاحب المطعم لسه محطّش بيانات التواصل.',
+      greet: 'أهلاً بيك 👋 اسألني عن أي صنف، أو اطلب ترشيح، أو نلعب فزورة 🧩', thanks: 'العفو! بالهنا والشفا 😊',
+      off: 'غير متاح', cal: 'سعرة',
+      riddle: '🧩 فزورة:\n{q}', riddleHint: 'اكتب الإجابة تحت 👇 (أو اكتب "مش عارف")',
+      right: ['برافو عليك! انت شاطر 👏', 'صح! انت شاطر جداً 🌟', 'عاش! إجابة صح 💯 انت شاطر', 'الله عليك! انت شاطر 🏆'],
+      wrong: 'إجابة غلط 😅\nالإجابة الصح: «{a}»\nولا يهمك، هديك فرصة تانية 💪',
+      giveup: 'الإجابة: «{a}» 😉\nولا يهمك، هديك فرصة تانية 💪',
+      joke: 'بص… هضحك عليك وأقولك إنها صح 😅 عشان نفسك تتفتح ونكمل لعب!\nبس بيني وبينك، الإجابة كانت «{a}» 😉',
+      another: '🧩 فزورة تانية', stopped: 'تمام، وقفنا الفوازير 👍 اسألني عن أي حاجة في المنيو.'
+    },
+    en: {
+      note: 'Ask the menu', title: 'Menu assistant 🤖', ph: 'Ask about any item or price…', send: 'Send',
+      hi: 'Welcome to {name} 👋\nI\'m the menu assistant. Ask me about any item or its price, tell me your budget, let me recommend something, or let\'s play a riddle 🧩',
+      today: 'May I suggest you try these today 😋', todayChip: '⭐ Today\'s picks',
+      review: '⭐ **Your opinion matters!** If you\'d like, share your experience and rate us on Google, it helps us improve and helps others find us 💛',
+      reviewBtn: '⭐ Rate us on Google', reviewChip: '⭐ Rate us',
+      chips: [['🔎 What do you have?', 'sections'], ['🎲 Recommend', 'recommend'], ['💰 Cheapest', 'cheap'], ['🔥 Low calories', 'light'], ['🧩 Riddle', 'riddle'], ['📞 Contact', 'contact']],
+      sections: 'The menu has these sections, pick one:', items: 'Here you go 👇 Tap any item to jump to it:',
+      none: 'I couldn\'t find "{q}" on the menu 🤔\nTry another word, or browse the sections.', cheap: 'Cheapest items 💰', exp: 'Most expensive items ✨',
+      light: 'Lowest-calorie items 🔥', noCal: 'Calories haven\'t been added for the items yet.',
+      rec: 'Try these 😋', budget: 'With {n} you can order 👇', noBudget: 'Nothing at {n} or less, but here are our cheapest items:',
+      contact: 'You can reach us here 👇', noContact: 'Contact details haven\'t been added yet.',
+      greet: 'Hello 👋 Ask me about any item, ask for a recommendation, or let\'s play a riddle 🧩', thanks: 'You\'re welcome! Enjoy 😊',
+      off: 'Unavailable', cal: 'kcal',
+      riddle: '🧩 Riddle:\n{q}', riddleHint: 'Type your answer below 👇 (or type "I don\'t know")',
+      right: ['Correct! You\'re smart 👏', 'Right! You\'re really smart 🌟', 'Well done, that\'s right 💯'],
+      wrong: 'Not quite 😅\nThe answer is: «{a}»\nNo worries, here\'s another chance 💪',
+      giveup: 'The answer is: «{a}» 😉\nNo worries, here\'s another chance 💪',
+      joke: 'Okay… I\'ll pretend that\'s right 😅 so you don\'t lose heart and we keep playing!\nBetween us, the answer was «{a}» 😉',
+      another: '🧩 Another riddle', stopped: 'OK, riddles stopped 👍 Ask me anything about the menu.'
+    }
+  };
+  const lg = () => TX[L] || TX.ar;
+  const $a = id => document.getElementById(id);
+
   const NR = s => String(s == null ? '' : s).toLowerCase()
     .replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
     .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
     .replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim()
     .split(' ').map(w => w.replace(/^(بال|وال|فال|كال|لل)(?=.{3,}$)/, '').replace(/^ال(?=.{3,}$)/, '')).join(' ');
+  const lev = (a, b) => { if (Math.abs(a.length - b.length) > 1) return 2; let p = []; for (let j = 0; j <= b.length; j++) p[j] = j;
+    for (let i = 1; i <= a.length; i++) { let prev = p[0]; p[0] = i; for (let j = 1; j <= b.length; j++) { const t = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } } return p[b.length]; };
+  const has = (q, list) => { const pq = ' ' + q + ' ', toks = q.split(' ');
+    return list.some(k => { k = NR(k); if (!k) return false; return k.indexOf(' ') > -1 ? pq.includes(' ' + k + ' ') : toks.some(t => t === k || (k.length >= 4 && t.startsWith(k))); }); };
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
 
-  const UI = {
-    ar: { note: 'مساعدة', title: 'مساعد المنصة 🤖', ph: 'اكتب سؤالك…', send: 'إرسال',
-      hi: 'أهلاً بيك 👋 أنا مساعد المنصة.\nاسألني عن أي حاجة في **التسجيل** أو **لوحة التحكم**: إزاي تضيف أصناف وصور، والترجمة، والألوان، والباركود، والرقم السري… أو اختار من تحت 👇',
-      unsure: 'مش متأكد إني فهمت سؤالك 🤔\nجرّب تكتبه بكلمات تانية، أو اختار من الاختيارات اللي تحت. ولو محتاج حد يساعدك، رد على أي إيميل جالك من المنصة.' },
-    en: { note: 'Help', title: 'Platform assistant 🤖', ph: 'Type your question…', send: 'Send',
-      hi: 'Hi 👋 I\'m the platform assistant.\nAsk me anything about **signing up** or the **dashboard**: adding items and photos, translation, colors, the QR code, your PIN… or pick from below 👇',
-      unsure: 'I\'m not sure I understood 🤔\nTry rephrasing, or pick one of the options below. If you need a person, reply to any email you got from the platform.' }
+  const K = {
+    review: ['تقييم', 'تقييمات', 'قيم', 'اقيم', 'ريفيو', 'نجوم', 'review', 'reviews', 'rate', 'rating'],
+    today: ['النهارده', 'انهارده', 'النهاردة', 'اليوم', 'today', 'specials'],
+    riddle: ['فزوره', 'فوازير', 'لغز', 'الغاز', 'العب', 'لعبه', 'نلعب', 'riddle', 'riddles', 'puzzle', 'game', 'play'],
+    cheap: ['ارخص', 'رخيص', 'اقل سعر', 'cheapest', 'cheap', 'lowest price'],
+    exp: ['اغلي', 'غالي', 'اعلي سعر', 'most expensive', 'expensive'],
+    rec: ['رشح', 'رشحلي', 'ترشح', 'اقتراح', 'اقترح', 'تنصح', 'انصحني', 'احسن حاجه', 'افضل حاجه', 'اطلب ايه', 'اكل ايه', 'اشرب ايه', 'مش عارف اطلب', 'recommend', 'suggest', 'what should i'],
+    light: ['سعرات', 'كالوري', 'دايت', 'رجيم', 'خفيف', 'صحي', 'calorie', 'calories', 'kcal', 'diet', 'healthy'],
+    secs: ['اقسام', 'المنيو', 'منيو', 'عندكم ايه', 'فيه ايه', 'ايه الموجود', 'menu', 'sections', 'categories', 'what do you have'],
+    contact: ['رقم', 'تليفون', 'تلفون', 'موبايل', 'واتساب', 'واتس', 'اتصل', 'اكلم', 'نكلم', 'كلموني', 'اكلمكم', 'عنوان', 'مكانكم', 'لوكيشن', 'انستجرام', 'فيسبوك', 'phone', 'call', 'whatsapp', 'address', 'location', 'instagram', 'facebook', 'contact'],
+    greet: ['اهلا', 'ازيك', 'مرحبا', 'السلام', 'هاي', 'صباح الخير', 'مساء الخير', 'hello', 'hi', 'hey'],
+    thanks: ['شكرا', 'تسلم', 'متشكر', 'ميرسي', 'مع السلامه', 'باي', 'thanks', 'thank you', 'bye'],
+    stop: ['خلاص', 'كفايه', 'مش عايز', 'مش عاوز', 'بطل', 'stop', 'enough', 'no more', 'cancel'],
+    giveup: ['مش عارف', 'معرفش', 'مش عارفه', 'مش عارفين', 'قولي الاجابه', 'قولي الحل', 'استسلم', 'give up', 'i dont know', 'dont know', 'don t know', 'no idea', 'idk', 'tell me the answer'],
+    budget: ['معايا', 'معي', 'ميزانيه', 'ميزانيتي', 'اقل من', 'تحت', 'budget', 'under', 'less than', 'i have']
   };
-  const u = k => (UI[L] || UI.ar)[k];
+  const STOP = new Set(['عندكم', 'عندك', 'فيه', 'في', 'عايز', 'عاوز', 'عايزه', 'اريد', 'ممكن', 'لو', 'سمحت', 'من', 'على', 'علي', 'عن', 'ايه', 'اي', 'هل', 'بكام', 'سعر', 'كام', 'تمن',
+    'هو', 'هي', 'ده', 'دي', 'واحد', 'حاجه', 'لي', 'ليا', 'انا', 'do', 'you', 'have', 'is', 'there', 'a', 'an', 'the', 'i', 'want', 'please', 'price', 'how', 'much', 'of', 'any', 'some', 'what', 'for', 'me']);
 
-  const ACT = {
-    openMenu: [{ ar: '🍽️ افتح المنيو', en: '🍽️ Open menu' }, () => ST && ST.menuUrl && window.open(ST.menuUrl, '_blank')],
-    sticker: [{ ar: '📄 حمّل الستيكر', en: '📄 Download sticker' }, () => ST && ST.pdfUrl && window.open(ST.pdfUrl, '_blank')],
-    copy: [{ ar: '📋 انسخ لينك المنيو', en: '📋 Copy menu link' }, () => ST && ST.menuUrl && copyLink()],
-    info: [{ ar: '🏪 روح لبيانات المحل', en: '🏪 Go to business info' }, () => goDash('info')],
-    menu: [{ ar: '📋 روح للأقسام والأصناف', en: '📋 Go to sections & items' }, () => goDash('menu')],
-    addSec: [{ ar: '➕ اعمل قسم جديد', en: '➕ Add a new section' }, () => { goDash('menu'); addSection(); }],
-    save: [{ ar: '💾 احفظ دلوقتي', en: '💾 Save now' }, () => dirty && save()],
-    pin: [{ ar: '🔒 غيّر الرقم السري', en: '🔒 Change PIN' }, () => MENU && show('v-pinchange')],
-    forgot: [{ ar: '📧 ابعتلي لينك إعادة التعيين', en: '📧 Send me a reset link' }, () => forgotPin()]
-  };
-  function goDash(t) { if (!MENU) return; show('v-dash'); tab(t); if (innerWidth < 700) toggle(false); }
-
-  const KB = [
-    { id: 'what', q: { ar: 'المنصة دي إيه؟', en: 'What is this platform?' }, kw: ['منصه', 'ايه ده', 'بتعملوا ايه', 'فكره', 'منيو الكتروني', 'what is', 'platform', 'about'],
-      a: { ar: 'المنصة بتعملك **منيو إلكتروني** لمطعمك أو الكافيه بتاعك:\n• لينك ثابت وباركود ثابت يتحط على الترابيزات.\n• تعدّل الأصناف والأسعار والصور في أي وقت، والتعديل يظهر على نفس الباركود.\n• المنيو بالعربي والإنجليزي، وفيه مساعد للزبون بيرد على أسئلته وبيلعّبه فوازير 🧩',
-           en: 'The platform gives your restaurant or cafe a **digital menu**:\n• A permanent link and QR code to put on your tables.\n• Edit items, prices and photos any time, changes show on the same QR code.\n• The menu is in Arabic and English, with an assistant that answers customers\' questions and plays riddles with them 🧩' }, rel: ['reg', 'fees'] },
-    { id: 'reg', q: { ar: 'إزاي أسجل؟', en: 'How do I sign up?' }, kw: ['اسجل', 'تسجيل', 'اشترك', 'اشتراك', 'ابدا', 'انضم', 'register', 'sign up', 'signup', 'join', 'subscribe'],
-      a: { ar: 'التسجيل سهل:\n1) املا الفورم: اسمك، واسم المحل بالعربي والإنجليزي، ونوع النشاط، والدولة، والمدينة، والعملة، ورقمك.\n2) اتأكد من الرقم والإيميل كويس، لأننا هنتواصل معاك عليهم.\n3) علّم على مربع التأكيد ودوس "ابعت الطلب".\nوبعدها هنكلمك على الواتساب بالرسوم وطريقة الدفع.',
-           en: 'Signing up is easy:\n1) Fill in the form: your name, business name in Arabic and English, business type, country, city, currency and phone.\n2) Double-check your phone and email, we\'ll contact you on them.\n3) Tick the confirmation box and tap "Send request".\nThen we\'ll message you on WhatsApp with the fees and payment method.' }, rel: ['after', 'fees'] },
-    { id: 'fields', q: { ar: 'أكتب إيه في الخانات؟', en: 'What goes in each field?' }, kw: ['اكتب ايه', 'خانات', 'البيانات المطلوبه', 'اسم المحل', 'نوع النشاط', 'المدينه', 'fields', 'form', 'business name'],
-      a: { ar: '• **اسم المحل بالعربي والإنجليزي**: زي ما عايزه يظهر للزبون. والإنجليزي بيتعمل منه اليوزرنيم بتاع لينك المنيو.\n• **نوع النشاط**: مطعم، كافيه، حلويات…\n• **الدولة**: دي اللي على أساسها بتتحدد الرسوم.\n• **العملة**: اللي هتظهر بيها الأسعار في المنيو، وتقدر تغيّرها بعدين.\n• **التليفون**: اكتبه عادي، وكود الدولة بيتحط لوحده.',
-           en: '• **Business name in Arabic and English**: as you want customers to see it. The English name is used to create your menu link.\n• **Business type**: restaurant, cafe, desserts…\n• **Country**: used to set your fees.\n• **Currency**: shown with the prices on your menu, you can change it later.\n• **Phone**: type it normally, the country code is added automatically.' }, rel: ['phone', 'currency'] },
-    { id: 'phone', q: { ar: 'أكتب الرقم إزاي؟', en: 'How do I enter my number?' }, kw: ['الرقم', 'رقم', 'تليفون', 'موبايل', 'واتساب', 'كود الدوله', 'phone', 'whatsapp', 'number', 'country code'],
-      a: { ar: 'اكتب الرقم **عادي** زي ما بتكتبه، مثلاً 01012345678، وكود الدولة بيتحط لوحده على حسب الدولة اللي اخترتها.\nوده في التسجيل، وكمان في بيانات المحل (رقم التليفون والواتساب اللي بيظهروا للزبون في المنيو).',
-           en: 'Type your number **normally**, e.g. 01012345678, and the country code is added automatically based on your country.\nThat applies to sign-up and to the phone/WhatsApp numbers in your business info that customers see on the menu.' }, rel: ['fields', 'info'] },
-    { id: 'gmail', q: { ar: 'ليه لازم جيميل؟', en: 'Why do I need Gmail?' }, kw: ['جيميل', 'جوجل', 'gmail', 'google', 'حساب جوجل', 'باسورد', 'كلمه السر', 'password', 'google account'],
-      a: { ar: 'الدخول بحساب جوجل هو **إثبات إنك صاحب المنيو**، فمحدش غيرك يقدر يعدّل فيه.\nالمنصة بتاخد **اسمك وإيميلك بس**، وعمرها ما بتشوف باسورد الجيميل بتاعك.',
-           en: 'Signing in with Google **proves you own the menu**, so nobody else can edit it.\nThe platform only gets **your name and email**, and never sees your Gmail password.' }, rel: ['unverified', 'drive'] },
-    { id: 'unverified', q: { ar: 'الدخول بجوجل آمن؟', en: 'Is signing in with Google safe?' }, kw: ['unverified', 'مش موثق', 'غير امن', 'امان', 'آمن', 'unsafe', 'safe', 'صلاحيات', 'اذونات', 'تحذير', 'permissions', 'warning'],
-      a: { ar: 'أيوه، **آمن تماماً**.\nلما تدوس **تسجيل الدخول بجوجل**، جوجل بيدّي المنصة **اسمك وإيميلك بس**.\nالمنصة **مش بتوصل** للجيميل ولا الدرايف ولا الصور ولا أي ملفات عندك.',
-           en: 'Yes, **completely safe**.\nWhen you tap **Sign in with Google**, Google only gives the platform **your name and email**.\nThe platform **can\'t access** your Gmail, Drive, photos or any of your files.' }, rel: ['gmail', 'drive'] },
-    { id: 'browser', q: { ar: 'الصفحة مش بتفتح', en: 'The page won\'t open' }, kw: ['مش بتفتح', 'مش بيفتح', 'انستجرام', 'متصفح', 'كروم', 'سفاري', 'مش شغال', 'عطل', 'error', 'خطا', 'مشكله', 'معلق', 'not working', 'problem', 'chrome', 'safari', 'instagram', 'stuck'],
-      a: { ar: 'جرّب الحاجات دي بالترتيب:\n1) افتح اللينك من **كروم أو سفاري**، مش من جوه الواتساب أو الانستجرام أو الفيسبوك، لأن جوجل ساعات بيمنع تسجيل الدخول من جواهم.\n2) اعمل **Refresh** للصفحة.\n3) اتأكد إن النت شغال.\nولو المشكلة فضلت، رد على أي إيميل جالك من المنصة واشرحلنا حصل إيه.',
-           en: 'Try these in order:\n1) Open the link in **Chrome or Safari**, not inside WhatsApp, Instagram or Facebook, Google sometimes blocks sign-in there.\n2) **Refresh** the page.\n3) Check your internet connection.\nIf it continues, reply to any email from the platform and tell us what happened.' }, rel: ['session'] },
-    { id: 'after', q: { ar: 'بعد التسجيل إيه؟', en: 'What happens after I sign up?' }, kw: ['بعد التسجيل', 'بعد الطلب', 'قيد المراجعه', 'منتظر', 'امتي', 'اتقبل', 'قبول', 'مستني', 'pending', 'after', 'review', 'approved', 'when'],
-      a: { ar: 'بعد ما تبعت الطلب:\n1) هيوصلك إيميل "طلبك وصل" (لو مش لاقيه، بص في **الرسائل غير المرغوب فيها**).\n2) هنكلمك على الواتساب بالرسوم وطريقة الدفع.\n3) بعد الدفع هيتفعّل المنيو، ويوصلك إيميل فيه **لينك المنيو** و**ستيكر الباركود PDF**.\n4) ادخل اللينك ده تاني، واعمل رقم سري، وابدأ ضيف المنيو.',
-           en: 'After you send the request:\n1) You\'ll get a "request received" email (check **Spam** if you can\'t find it).\n2) We\'ll message you on WhatsApp with the fees and payment method.\n3) After payment your menu is activated and you get an email with your **menu link** and **QR sticker PDF**.\n4) Open this link again, create a PIN, and start building your menu.' }, rel: ['fees', 'spam'] },
-    { id: 'fees', q: { ar: 'الرسوم كام؟', en: 'How much does it cost?' }, kw: ['رسوم', 'سعر الاشتراك', 'بكام', 'فلوس', 'تكلفه', 'ادفع', 'دفع', 'تحويل', 'price', 'cost', 'fees', 'pay', 'payment', 'how much'],
-      a: { ar: 'الرسوم **مرة واحدة بس**، من غير أي اشتراك شهري أو سنوي، وبتختلف حسب الدولة.\nهنكلمك على الواتساب بعد ما تبعت الطلب ونقولك الرسوم وطريقة الدفع بالظبط.',
-           en: 'It\'s a **one-time fee**, no monthly or yearly subscription, and it depends on your country.\nWe\'ll message you on WhatsApp after you send your request with the exact fee and payment method.' }, rel: ['after'] },
-    { id: 'spam', q: { ar: 'الإيميل موصلنيش', en: 'I didn\'t get the email' }, kw: ['ايميل', 'موصلش', 'موصلنيش', 'مجاليش', 'سبام', 'spam', 'غير المرغوب', 'email', 'didnt get', 'no email'],
-      a: { ar: 'بص في فولدر **الرسائل غير المرغوب فيها (Spam)**، وغالباً هتلاقيه هناك.\nلو لقيته، دوس **"ليست رسالة غير مرغوب فيها"**، عشان الإيميلات الجاية توصل الوارد عادي.',
-           en: 'Check your **Spam** folder, it\'s probably there.\nIf you find it, tap **"Not spam"** so future emails reach your inbox.' }, rel: ['after'] },
-    { id: 'rejected', q: { ar: 'طلبي اترفض', en: 'My request was declined' }, kw: ['اترفض', 'رفض', 'مرفوض', 'rejected', 'declined'],
-      a: { ar: 'لو طلبك اترفض، تقدر تقدّم طلب جديد من زرار **قدّم طلب جديد**. ولو عايز تعرف السبب، رد على إيميل الرفض.',
-           en: 'If your request was declined, you can submit a new one with **Submit a new request**. To know why, reply to the decline email.' }, rel: ['reg'] },
-    { id: 'suspended', q: { ar: 'المنيو متوقف', en: 'My menu is suspended' }, kw: ['متوقف', 'موقوف', 'اتقفل', 'اتوقف', 'suspended'],
-      a: { ar: 'المنيو بتاعك متوقف من إدارة المنصة. رد على أي إيميل جالك من المنصة عشان نحل الموضوع.',
-           en: 'Your menu was suspended by the platform. Reply to any email from the platform so we can sort it out.' }, rel: [] },
-    { id: 'pinwhat', q: { ar: 'الرقم السري ليه؟', en: 'Why a PIN?' }, kw: ['رقم سري', 'الرقم السري', 'pin', 'بين', '6 ارقام', 'ستة ارقام', 'passcode'],
-      a: { ar: 'الرقم السري (٦ أرقام) **حماية زيادة**: حتى لو حد مسك موبايلك والجيميل مفتوح عليه، مش هيقدر يعدّل المنيو من غيره.\n• بيتطلب منك كل ما تدخل (والجلسة بتفضل مفتوحة ٣ ساعات).\n• بيتحفظ متشفّر، ومحدش يقدر يعرفه، ولا حتى إدارة المنصة.\n• بعد ٥ محاولات غلط بيتقفل ١٥ دقيقة.',
-           en: 'The 6-digit PIN is **extra protection**: even if someone has your phone with Gmail open, they can\'t edit the menu without it.\n• You enter it each time you log in (sessions last 3 hours).\n• It\'s stored encrypted, nobody can see it, not even the platform.\n• After 5 wrong tries it locks for 15 minutes.' }, rel: ['forgot', 'pinchange'], act: ['pin'] },
-    { id: 'forgot', q: { ar: 'نسيت الرقم السري', en: 'I forgot my PIN' }, kw: ['نسيت', 'مش فاكر', 'forgot', 'reset', 'اعاده تعيين', 'اتقفل', 'locked'],
-      a: { ar: 'سهلة:\n1) في شاشة الرقم السري، دوس **نسيت الرقم السري؟**.\n2) هيوصلك إيميل فيه لينك، وصلاحيته **ساعة واحدة**.\n3) دوس على اللينك، والرقم القديم هيتمسح.\n4) ارجع للوحة التحكم واعمل Refresh، واعمل رقم جديد.',
-           en: 'Easy:\n1) On the PIN screen, tap **Forgot your PIN?**.\n2) You\'ll get an email with a link valid for **one hour**.\n3) Tap the link and your old PIN is cleared.\n4) Come back to the dashboard, refresh, and create a new PIN.' }, rel: ['spam'], act: ['forgot'] },
-    { id: 'pinchange', q: { ar: 'أغيّر الرقم السري', en: 'Change my PIN' }, kw: ['اغير الرقم', 'تغيير الرقم', 'غير الرقم السري', 'change pin', 'new pin'],
-      a: { ar: 'من لوحة التحكم دوس **🔒 تغيير الرقم السري**، واكتب الرقم الحالي، وبعدين الجديد مرتين.',
-           en: 'In the dashboard tap **🔒 Change PIN**, enter your current PIN, then the new one twice.' }, rel: ['forgot'], act: ['pin'] },
-    { id: 'session', q: { ar: 'بيقولي الجلسة انتهت', en: 'It says my session expired' }, kw: ['الجلسه', 'جلسه', 'انتهت', 'session', 'expired', 'refresh'],
-      a: { ar: 'الجلسة بتفضل مفتوحة **٣ ساعات** بعد ما تكتب الرقم السري. لو انتهت:\n1) **احفظ** لو فيه تعديلات.\n2) اعمل **Refresh** للصفحة.\n3) اكتب الرقم السري تاني.',
-           en: 'Sessions last **3 hours** after you enter your PIN. If it expired:\n1) **Save** if you have changes.\n2) **Refresh** the page.\n3) Enter your PIN again.' }, rel: ['save'] },
-    { id: 'section', q: { ar: 'أعمل قسم', en: 'Add a section' }, kw: ['قسم', 'اقسام', 'تصنيف', 'section', 'sections', 'category', 'مشروبات', 'حلويات'],
-      a: { ar: 'من تاب **الأقسام والأصناف**:\n• **➕ قسم جديد**: اكتب اسمه بالعربي أو الإنجليزي، والتاني بيتترجم لوحده.\n• **⬆ ⬇**: ترتيب الأقسام.\n• **🗑**: مسح القسم بكل اللي فيه.\nومتنساش **💾 حفظ التعديلات**.',
-           en: 'In the **Sections & items** tab:\n• **➕ New section**: type its name in Arabic or English, the other is translated automatically.\n• **⬆ ⬇**: reorder sections.\n• **🗑**: delete a section with all its items.\nDon\'t forget **💾 Save changes**.' }, rel: ['item', 'save'], act: ['addSec'] },
-    { id: 'item', q: { ar: 'أضيف صنف', en: 'Add an item' }, kw: ['صنف', 'اصناف', 'اضيف', 'اضافه', 'منتج', 'اكله', 'مشروب', 'item', 'items', 'add item', 'product', 'dish'],
-      a: { ar: 'جوه أي قسم دوس **➕ صنف جديد**، واملا:\n• **الاسم** بالعربي أو الإنجليزي (والتاني بيتترجم لوحده).\n• **السعر** (مطلوب).\n• **الوصف** و**السعرات** و**الصورة**: كلهم اختياري، وأي خانة فاضية مش بتظهر في المنيو.\n• **متاح**: شيل العلامة لو الصنف خلصان.\n• **⭐ اقتراحات النهارده**: لو عاوز المساعد يقترحه على الزبون.\nدوس **تمام** وبعدها **💾 حفظ التعديلات**.',
-           en: 'Inside any section tap **➕ New item** and fill in:\n• **Name** in Arabic or English (the other is translated automatically).\n• **Price** (required).\n• **Description**, **calories** and **image**: all optional, empty fields don\'t show on the menu.\n• **Available**: untick if the item is sold out.\n• **⭐ Today\'s picks**: if you want the assistant to suggest it.\nTap **Done** then **💾 Save changes**.' }, rel: ['edit', 'photo', 'today'], act: ['menu'] },
-    { id: 'edit', q: { ar: 'أعدّل أو أمسح صنف', en: 'Edit or delete an item' }, kw: ['اعدل', 'تعديل', 'امسح', 'مسح', 'احذف', 'حذف', 'اغير السعر', 'edit', 'delete', 'remove', 'change price'],
-      a: { ar: '• **تعديل**: دوس ✏️ جنب الصنف، وغيّر اللي عايزه، ودوس **تمام**.\n• **مسح**: افتح الصنف بـ ✏️ ودوس **🗑 مسح الصنف**. وصورته بتتمسح كمان.\n• **ترتيب**: ⬆ ⬇ جنب الصنف.\nوفي الآخر **💾 حفظ التعديلات**.',
-           en: '• **Edit**: tap ✏️ next to the item, change what you want, tap **Done**.\n• **Delete**: open the item with ✏️ and tap **🗑 Delete item**. Its photo is removed too.\n• **Reorder**: ⬆ ⬇ next to the item.\nThen **💾 Save changes**.' }, rel: ['save', 'available'] },
-    { id: 'available', q: { ar: 'صنف خلصان', en: 'An item is sold out' }, kw: ['خلصان', 'خلص', 'مش متاح', 'غير متاح', 'متاح', 'نفذ', 'available', 'sold out', 'unavailable'],
-      a: { ar: 'افتح الصنف بـ ✏️، وشيل العلامة من **متاح**، واحفظ. الصنف هيفضل ظاهر في المنيو بس باهت ومكتوب جنبه "غير متاح"، والمساعد مش هيرشّحه. ولما يرجع، علّم عليه تاني.',
-           en: 'Open the item with ✏️, untick **Available** and save. It stays on the menu but faded with "Unavailable", and the assistant won\'t suggest it. When it\'s back, tick it again.' }, rel: ['item'] },
-    { id: 'save', q: { ar: 'التعديلات مش ظاهرة', en: 'My changes don\'t show' }, kw: ['حفظ', 'احفظ', 'مش ظاهر', 'مش بيظهر', 'مظهرش', 'save', 'saved', 'not showing', 'changes'],
-      a: { ar: 'أي تعديل **مش بيظهر في المنيو غير بعد ما تدوس 💾 حفظ التعديلات** (الزرار الأخضر تحت).\nلو تحت مكتوب "⚠️ فيه تعديلات مش محفوظة"، يبقى لسه محفظتش.\nبعد الحفظ افتح المنيو واعمل Refresh.',
-           en: 'Changes **only appear on the menu after you tap 💾 Save changes** (the green button at the bottom).\nIf it says "⚠️ You have unsaved changes", you haven\'t saved yet.\nAfter saving, open the menu and refresh.' }, rel: ['session'], act: ['save', 'openMenu'] },
-    { id: 'translate', q: { ar: 'الترجمة إزاي؟', en: 'How does translation work?' }, kw: ['ترجمه', 'ترجم', 'انجليزي', 'english', 'translate', 'translation', 'لغه', 'language', 'arabic'],
-      a: { ar: 'اكتب **بالعربي أو بالإنجليزي** بس، واللغة التانية بتتترجم لوحدها:\n• في شاشة الصنف: أول ما تخرج من الخانة.\n• وفي الأقسام واسم المحل والعنوان: وقت الحفظ.\nوالترجمة بتظهرلك، وتقدر **تعدّلها** براحتك. والزبون بيقلب المنيو إنجليزي من زرار English.',
-           en: 'Write in **Arabic or English** only, the other language is translated automatically:\n• On the item screen: as soon as you leave the field.\n• For sections, business name and address: when you save.\nYou\'ll see the translation and can **edit** it. Customers switch the menu to English with the English button.' }, rel: ['item'] },
-    { id: 'photo', q: { ar: 'الصور', en: 'Photos' }, kw: ['صوره', 'صور', 'image', 'images', 'photo', 'photos', 'picture', 'ارفع', 'رفع', 'upload'],
-      a: { ar: '• دوس **📷 اختار صورة** في شاشة الصنف، أو في بيانات المحل للوجو والغلاف.\n• المنصة بتصغّر الصورة لوحدها عشان المنيو يفتح بسرعة.\n• الصور بتتحفظ عند المنصة، ومش بتاخد أي مساحة من موبايلك أو الجيميل بتاعك.\n• لو مسحت صورة أو صنف، الصورة بتتمسح كمان.',
-           en: '• Tap **📷 Choose image** on the item screen, or in business info for the logo and cover.\n• The platform shrinks images automatically so the menu loads fast.\n• Photos are stored by the platform and take no space on your phone or Gmail.\n• Deleting a photo or item deletes the photo too.' }, rel: ['logo', 'drive'] },
-    { id: 'logo', q: { ar: 'اللوجو وصورة الغلاف', en: 'Logo and cover photo' }, kw: ['لوجو', 'شعار', 'غلاف', 'كفر', 'cover', 'logo', 'banner'],
-      a: { ar: 'من تاب **بيانات المحل**:\n• **اللوجو**: بيظهر في دايرة في نص المنيو، والأفضل يبقى صورة مربعة.\n• **صورة الغلاف**: الصورة العريضة اللي فوق، والأفضل تبقى صورة عرضية.\nوبعدها **💾 حفظ التعديلات**.',
-           en: 'In the **Business info** tab:\n• **Logo**: shown in a circle in the middle of the menu, a square image works best.\n• **Cover photo**: the wide image at the top, a landscape image works best.\nThen **💾 Save changes**.' }, rel: ['photo', 'colors'], act: ['info'] },
-    { id: 'colors', q: { ar: 'ألوان المنيو', en: 'Menu colors' }, kw: ['الوان', 'لون', 'ثيم', 'شكل', 'تصميم', 'color', 'colors', 'colour', 'theme', 'داكن', 'dark', 'design'],
-      a: { ar: 'من تاب **بيانات المحل ← 🎨 ألوان المنيو**:\n• اختار **شكل جاهز** (كلاسيك، داكن، أخضر، أحمر، أزرق، بني).\n• أو حدد **٥ ألوان** براحتك: الغلاف، والخلفية، والكروت، والكلام، والأسعار والأزرار.\nوفيه معاينة بتتغيّر قدامك. وبعدها **💾 حفظ التعديلات**.',
-           en: 'In **Business info → 🎨 Menu colors**:\n• Pick a **ready-made style** (Classic, Dark, Green, Red, Blue, Brown).\n• Or set **5 colors** yourself: cover, background, cards, text, and prices & buttons.\nThere\'s a live preview. Then **💾 Save changes**.' }, rel: ['logo'], act: ['info'] },
-    { id: 'currency', q: { ar: 'أغيّر العملة', en: 'Change the currency' }, kw: ['عمله', 'جنيه', 'ريال', 'دولار', 'درهم', 'currency', 'dollar'],
-      a: { ar: 'من تاب **بيانات المحل ← عملة المنيو**، اختار العملة اللي عايز الأسعار تظهر بيها، واحفظ. ده بيغيّر **رمز العملة** بس، والأرقام زي ما هي.',
-           en: 'In **Business info → Menu currency**, choose the currency for your prices and save. It only changes the **currency symbol**, the numbers stay the same.' }, rel: ['info'], act: ['info'] },
-    { id: 'info', q: { ar: 'بيانات المحل', en: 'Business info' }, kw: ['بيانات المحل', 'عنوان', 'لوكيشن', 'خريطه', 'انستجرام', 'فيسبوك', 'تيك توك', 'سناب', 'تويتر', 'سوشيال', 'لينكات', 'map', 'address', 'location', 'instagram', 'facebook', 'tiktok', 'snapchat', 'twitter', 'social'],
-      a: { ar: 'من تاب **بيانات المحل** تقدر تحط:\n• اسم المحل والعنوان (بالعربي أو الإنجليزي).\n• رقم التليفون والواتساب (اكتبهم عادي، وكود الدولة بيتحط لوحده).\n• لينك اللوكيشن على جوجل ماب، ولينك تقييمات جوجل.\n• انستجرام وفيسبوك وتيك توك وسناب شات وتويتر.\nوأي خانة فاضية مش بتظهر في المنيو.',
-           en: 'In the **Business info** tab you can add:\n• Business name and address (Arabic or English).\n• Phone and WhatsApp (type them normally, the country code is added automatically).\n• Google Maps location link and Google reviews link.\n• Instagram, Facebook, TikTok, Snapchat and X (Twitter).\nEmpty fields don\'t show on the menu.' }, rel: ['phone', 'colors'], act: ['info'] },
-    { id: 'review', q: { ar: 'لينك تقييمات جوجل', en: 'Google reviews link' }, kw: ['تقييم', 'تقييمات', 'ريفيو', 'نجوم', 'جوجل ماب', 'google review', 'review', 'reviews', 'rating', 'stars'],
-      a: { ar: 'لو حطيت **لينك تقييمات جوجل**، مساعد المنيو هيقترح على الزبون **أول ما يفتحه** إنه يقيّمكم على جوجل، وكمان هيبقى فيه زرار ⭐ قيّمنا.\n\n**تجيب اللينك منين:**\n1) افتح **Google Business Profile** بتاع المطعم.\n2) دوس **اطلب تقييمات (Ask for reviews)**.\n3) انسخ اللينك، وحطه في **بيانات المحل ← لينك تقييمات جوجل**، واحفظ.\n\nملحوظة: المساعد بيطلب التقييم من غير ما يحدد عدد نجوم، لأن جوجل بتمنع طلب التقييمات الإيجابية بس، وده بيحمي صفحة مطعمك.',
-           en: 'If you add a **Google reviews link**, the menu assistant will invite customers to rate you on Google **as soon as they open it**, and there\'s also a ⭐ Rate us button.\n\n**Where to get the link:**\n1) Open your restaurant\'s **Google Business Profile**.\n2) Tap **Ask for reviews**.\n3) Copy the link, paste it in **Business info → Google reviews link**, and save.\n\nNote: the assistant asks for a review without asking for a specific number of stars, since Google prohibits asking only for positive reviews. This protects your page.' }, rel: ['info'], act: ['info'] },
-    { id: 'link', q: { ar: 'لينك المنيو والباركود', en: 'Menu link and QR code' }, kw: ['باركود', 'qr', 'كيو ار', 'ستيكر', 'لينك المنيو', 'رابط', 'لينك', 'اطبع', 'طباعه', 'pdf', 'link', 'sticker', 'print', 'qr code'],
-      a: { ar: '• **لينك المنيو** موجود فوق في لوحة التحكم، وتقدر تنسخه.\n• **ستيكر الباركود** ملف PDF مقاس ١٠×١٠ سم، جاهز للطباعة على الترابيزات.\n• اللينك والباركود **ثابتين مدى الحياة**: أي تعديل بيظهر على نفس الباركود، ومش محتاج تطبع حاجة تاني.',
-           en: '• Your **menu link** is at the top of the dashboard, you can copy it.\n• The **QR sticker** is a 10×10 cm PDF, ready to print for your tables.\n• The link and QR code are **permanent**: every change shows on the same QR code, no need to reprint.' }, rel: ['username'], act: ['openMenu', 'sticker', 'copy'] },
-    { id: 'username', q: { ar: 'أغيّر اسم اللينك', en: 'Change my link name' }, kw: ['يوزر', 'يوزرنيم', 'username', 'اسم اللينك', 'اغير اللينك', 'change link'],
-      a: { ar: 'اليوزرنيم اللي في لينك المنيو **ثابت ومبيتغيرش**، لأن الباركود المطبوع مبني عليه. ولو اتغيّر، كل الستيكرات هتبوظ.',
-           en: 'The username in your menu link is **permanent**, because the printed QR code is built on it. Changing it would break all your stickers.' }, rel: ['link'] },
-    { id: 'today', q: { ar: 'اقتراحات النهارده', en: 'Today\'s picks' }, kw: ['اقتراح', 'اقتراحات', 'النهارده', 'نجمه', 'مميز', 'عرض اليوم', 'today', 'featured', 'special', 'picks'],
-      a: { ar: '• افتح أي صنف بـ ✏️ وعلّم على **⭐ ضمن «اقتراحات النهارده»**، واحفظ.\n• المساعد في المنيو هيقول للزبون: "ممكن أقترح عليك تجرب دول النهارده 😋".\n• الاقتراحات بتظهر في كارت فوق في تاب الأقسام، وتقدر تشيلها أو تمسحها كلها.\n• لو مفيش اقتراحات، الاختيار ده مش بيظهر للزبون خالص.',
-           en: '• Open any item with ✏️, tick **⭐ Include in "Today\'s picks"**, and save.\n• The menu assistant will tell customers: "May I suggest you try these today 😋".\n• Picks show in a card at the top of the sections tab, where you can remove them or clear all.\n• With no picks, this option doesn\'t show to customers at all.' }, rel: ['assistant'], act: ['menu'] },
-    { id: 'assistant', q: { ar: 'مساعد المنيو للزبون', en: 'The customer menu assistant' }, kw: ['مساعد المنيو', 'المساعد', 'بوت', 'شات', 'فوازير', 'فزوره', 'assistant', 'bot', 'chat', 'riddle', 'riddles'],
-      a: { ar: 'في المنيو فيه زرار 💬 للزبون. بيرد على أسئلة زي:\n• "عندكم قهوة؟" و"بكام الكنافة؟" و"معايا 50 جنيه".\n• أرخص حاجة، والسعرات القليلة، والترشيحات، واقتراحات النهارده.\n• أرقام التواصل والعنوان.\nوكمان بيلعّبه **فوازير** 🧩. وبيعرف الأصناف لوحده من الأسامي والوصف اللي إنت كاتبها، فكل ما الوصف يبقى أوضح، المساعد يبقى أشطر.',
-           en: 'The menu has a 💬 button for customers. It answers questions like:\n• "Do you have coffee?", "How much is the kunafa?", "I have 50 EGP".\n• Cheapest items, low calories, recommendations and today\'s picks.\n• Contact numbers and address.\nIt also plays **riddles** 🧩. It learns your items from the names and descriptions you write, so clearer descriptions make it smarter.' }, rel: ['today', 'item'] },
-    { id: 'drive', q: { ar: 'بياناتي فين؟', en: 'Where is my data?' }, kw: ['درايف', 'drive', 'بياناتي', 'خصوصيه', 'مساحه', 'privacy', 'storage', 'my data'],
-      a: { ar: 'المنيو والصور محفوظين **عند المنصة**، ومحدش غيرك يقدر يعدّل فيهم.\nومش بياخدوا **أي مساحة** من موبايلك أو الجيميل بتاعك.',
-           en: 'Your menu and photos are **stored by the platform**, and nobody else can edit them.\nThey take **no space** on your phone or Gmail.' }, rel: ['photo'] },
-    { id: 'app', q: { ar: 'فيه تطبيق؟', en: 'Is there an app?' }, kw: ['تطبيق', 'ابلكيشن', 'app', 'الشاشه الرئيسيه', 'ايقونه', 'اندرويد', 'ايفون', 'android', 'iphone', 'home screen'],
-      a: { ar: 'تقدر تخلي لوحة التحكم زي التطبيق على موبايلك:\n1) افتح لينك لوحة التحكم من **كروم**.\n2) دوس **⋮** فوق.\n3) اختار **إضافة إلى الشاشة الرئيسية**.\nوهيظهرلك أيقونة تفتح منها على طول.',
-           en: 'You can use the dashboard like an app on your phone:\n1) Open the dashboard link in **Chrome**.\n2) Tap **⋮** at the top.\n3) Choose **Add to Home screen**.\nYou\'ll get an icon to open it directly.' }, rel: ['browser'] },
-    { id: 'account', q: { ar: 'أغيّر الإيميل أو ألغي', en: 'Change email or cancel' }, kw: ['اغير الايميل', 'ايميل تاني', 'الغي', 'الغاء', 'اقفل الحساب', 'امسح الحساب', 'فرع', 'فروع', 'منيو تاني', 'cancel', 'delete account', 'branch', 'change email'],
-      a: { ar: 'كل إيميل ليه **منيو واحد بس**.\n• عشان تغيّر الإيميل، أو تلغي الحساب، أو تعمل منيو لفرع تاني، رد على أي إيميل جالك من المنصة وهنساعدك.',
-           en: 'Each email has **one menu only**.\n• To change your email, cancel your account, or create a menu for another branch, reply to any email from the platform and we\'ll help.' }, rel: [] },
-    { id: 'thanks', q: null, kw: ['شكرا', 'تسلم', 'متشكر', 'ميرسي', 'thanks', 'thank you'], a: { ar: 'العفو! لو احتجت أي حاجة أنا هنا 😊', en: 'You\'re welcome! I\'m here if you need anything 😊' }, rel: [] },
-    { id: 'hi', q: null, kw: ['اهلا', 'ازيك', 'السلام', 'مرحبا', 'هاي', 'hello', 'hi', 'hey'], a: { ar: 'أهلاً بيك 👋 اسألني عن أي حاجة في التسجيل أو لوحة التحكم.', en: 'Hi 👋 Ask me anything about signing up or the dashboard.' }, rel: [] }
-  ];
-  KB.forEach(it => { it.k = Array.from(new Set(it.kw.map(NR).filter(Boolean))); });
-  const BYID = {}; KB.forEach(it => BYID[it.id] = it);
-  const tr = o => (o && (o[L] || o.ar)) || '';
-
-  function score(it, toks, qs) {
-    let s = 0;
-    it.k.forEach(k => {
-      if (k.indexOf(' ') > -1) { if (qs.includes(' ' + k + ' ')) s += k.length + 2; }
-      else if (k.length < 3) { if (toks.includes(k)) s += k.length; }
-      else if (toks.some(t => t === k || (t.length > k.length && t.includes(k) && t.length - k.length <= 3))) s += k.length;
-    });
-    return s;
+  let IDX = [];
+  function buildIndex() {
+    IDX = (window.AI_ITEMS || []).map(x => ({
+      id: x.id, it: x.it,
+      name: NR([x.it.nameAr, x.it.nameEn].join(' ')),
+      desc: NR([x.it.descAr, x.it.descEn].join(' ')),
+      sec: NR([x.sec.nameAr, x.sec.nameEn].join(' ')),
+      price: (x.it.price === '' || x.it.price == null || isNaN(Number(x.it.price))) ? null : Number(x.it.price),
+      cal: x.it.calories ? Number(x.it.calories) : null,
+      fav: !!x.it.featured,
+      on: x.it.available !== false
+    }));
+  }
+  function search(q) {
+    const toks = NR(q).split(' ').filter(t => t && t.length >= 2 && !STOP.has(t));
+    if (!toks.length) return [];
+    const stems = toks.map(t => { const m = t.match(/^(.{3,})(ات|ين|ون|s)$/); return m ? [t, m[1]] : [t]; });
+    return IDX.map(x => {
+      let sc = 0;
+      stems.forEach(v => {
+        const hit = str => v.some(t => str.split(' ').some(w => t.length < 3 ? w === t : w.indexOf(t) === 0));
+        if (hit(x.name)) sc += 3 + v[0].length;
+        else if (v.some(t => x.name.split(' ').some(w => w.length >= 4 && lev(w, t) <= 1))) sc += 2 + v[0].length;
+        else if (hit(x.desc)) sc += v[0].length;
+        else if (v.some(t => x.sec.includes(t))) sc += 2;
+      });
+      return { x, sc };
+    }).filter(r => r.sc >= 3).sort((a, b) => b.sc - a.sc).map(r => r.x);
   }
 
   function add(text, who) {
-    const d = document.createElement('div'); d.className = 'hMsg ' + who;
-    if (who === 'bot') d.innerHTML = esc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); else d.textContent = text;
-    H('hLog').appendChild(d); H('hLog').scrollTop = 1e9;
+    const d = document.createElement('div'); d.className = 'aiMsg ' + who; d.textContent = text;
+    $a('aiLog').appendChild(d); $a('aiLog').scrollTop = 1e9; return d;
   }
-  function addActs(ids, rel) {
-    const w = document.createElement('div'); w.className = 'hAct';
-    (ids || []).forEach(id => {
-      const a = ACT[id]; if (!a) return;
-      if ((id === 'openMenu' || id === 'sticker' || id === 'copy') && !(ST && ST.menuUrl)) return;
-      if ((id === 'info' || id === 'menu' || id === 'addSec' || id === 'save' || id === 'pin') && !MENU) return;
-      if (id === 'forgot' && !(ST && ST.status === 'accepted' && ST.hasPin && !MENU)) return;
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = tr(a[0]); b.onclick = a[1]; w.appendChild(b);
+  function addItems(list) {
+    const w = document.createElement('div'); w.className = 'aiList';
+    list.forEach(x => {
+      const b = document.createElement('button'); b.type = 'button';
+      const name = pick(x.it, 'name');
+      b.innerHTML = esc(name) + (x.price != null ? ' — <b>' + esc(price(x.it.price)) + '</b>' : '') +
+        (!x.on ? ' <small>(' + lg().off + ')</small>' : '') +
+        (x.cal ? '<small>🔥 ' + esc(x.cal) + ' ' + lg().cal + '</small>' : '') +
+        (pick(x.it, 'desc') ? '<small>' + esc(pick(x.it, 'desc').slice(0, 70)) + '</small>' : '');
+      b.onclick = () => goItem(x.id);
+      w.appendChild(b);
     });
-    (rel || []).forEach(r => {
-      const it = BYID[r]; if (!it || !it.q) return;
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = '❔ ' + tr(it.q); b.onclick = () => askId(r); w.appendChild(b);
-    });
-    if (w.children.length) { H('hLog').appendChild(w); H('hLog').scrollTop = 1e9; }
+    $a('aiLog').appendChild(w); $a('aiLog').scrollTop = 1e9;
   }
-  function reply(it) { add(tr(it.a), 'bot'); addActs(it.act, it.rel); }
-  function askId(id) { const it = BYID[id]; add(tr(it.q), 'me'); setTimeout(() => reply(it), 200); }
+  function addButtons(list) {
+    const w = document.createElement('div'); w.className = 'aiList';
+    list.forEach(([label, fn, href]) => {
+      const b = document.createElement(href ? 'a' : 'button');
+      if (href) { b.href = href; b.target = '_blank'; b.rel = 'noopener'; } else { b.type = 'button'; b.onclick = fn; }
+      b.textContent = label; w.appendChild(b);
+    });
+    $a('aiLog').appendChild(w); $a('aiLog').scrollTop = 1e9;
+  }
+  function goItem(id) {
+    const el = document.getElementById(id); if (!el) return;
+    if (window.innerWidth < 700) toggle(false);
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800);
+  }
+
+  const avail = () => IDX.filter(x => x.on);
+  function doSections() {
+    const secs = (D.sections || []).filter(s => (s.items || []).length);
+    add(lg().sections, 'bot');
+    addButtons(secs.map((s, k) => ['📂 ' + pick(s, 'name') + ' (' + s.items.length + ')', () => {
+      if (window.innerWidth < 700) toggle(false);
+      document.getElementById('s' + k).scrollIntoView({ behavior: 'smooth' });
+    }]));
+  }
+  const reviewUrl = () => { const u = String((D.info || {}).googleReview || '').trim(); return u ? (/^https?:\/\//i.test(u) ? u : 'https://' + u) : ''; };
+  function doReview() {
+    if (!reviewUrl()) return;
+    const d = add('', 'bot'); d.innerHTML = esc(lg().review).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    addButtons([[lg().reviewBtn, null, reviewUrl()]]);
+  }
+  const todays = () => IDX.filter(x => x.on && x.fav);
+  function doToday() { add(lg().today, 'bot'); addItems(todays()); }
+  function doCheap() { const l = avail().filter(x => x.price != null).sort((a, b) => a.price - b.price).slice(0, 5); add(lg().cheap, 'bot'); addItems(l); }
+  function doExp() { const l = avail().filter(x => x.price != null).sort((a, b) => b.price - a.price).slice(0, 3); add(lg().exp, 'bot'); addItems(l); }
+  function doLight() {
+    const l = avail().filter(x => x.cal).sort((a, b) => a.cal - b.cal).slice(0, 5);
+    if (!l.length) return add(lg().noCal, 'bot');
+    add(lg().light, 'bot'); addItems(l);
+  }
+  function doRec() {
+    const pool = avail(), fav = pool.filter(x => x.it.image || x.desc);
+    const src = (fav.length >= 3 ? fav : pool).slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    add(lg().rec, 'bot'); addItems(src);
+  }
+  function doBudget(n) {
+    const l = avail().filter(x => x.price != null && x.price <= n).sort((a, b) => b.price - a.price).slice(0, 6);
+    const nTxt = price(n);
+    if (l.length) { add(fill(lg().budget, { n: nTxt }), 'bot'); addItems(l); }
+    else { add(fill(lg().noBudget, { n: nTxt }), 'bot'); addItems(avail().filter(x => x.price != null).sort((a, b) => a.price - b.price).slice(0, 3)); }
+  }
+  function doContact() {
+    const i = D.info || {}, b = [];
+    if (i.phone && intl(i.phone)) b.push(['📞 ' + i.phone, null, 'tel:+' + intl(i.phone)]);
+    if (i.whatsapp && intl(i.whatsapp)) b.push(['💬 WhatsApp', null, 'https://wa.me/' + intl(i.whatsapp)]);
+    if (pick(i, 'address')) b.push(['📍 ' + pick(i, 'address'), null, i.mapUrl ? (/^https?:\/\//i.test(i.mapUrl) ? i.mapUrl : 'https://' + i.mapUrl) : 'https://www.google.com/maps/search/' + encodeURIComponent(pick(i, 'address'))]);
+    else if (i.mapUrl) b.push(['📍 Location', null, /^https?:\/\//i.test(i.mapUrl) ? i.mapUrl : 'https://' + i.mapUrl]);
+    [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['tiktok', 'TikTok'], ['snapchat', 'Snapchat'], ['twitter', 'X (Twitter)']].forEach(([k, l]) => {
+      if (i[k]) b.push([l, null, /^https?:\/\//i.test(i[k]) ? i[k] : 'https://' + i[k]]);
+    });
+    if (!b.length) return add(lg().noContact, 'bot');
+    add(lg().contact, 'bot'); addButtons(b);
+  }
+
+  let pending = null, bankLoading = false, wrongStreak = 0, rTok = 0, rTimer = 0;
+
+  function cancelRiddle() { pending = null; rTok++; clearTimeout(rTimer); }
+  function laterRiddle(ms) { clearTimeout(rTimer); rTimer = setTimeout(nextRiddle, ms); }
+  function loadBank(cb) {
+    if (window.RIDDLES || bankLoading) return cb();
+    bankLoading = true;
+    const s = document.createElement('script');
+    s.src = 'riddles.js?v=3';
+    s.onload = s.onerror = () => { bankLoading = false; cb(); };
+    document.head.appendChild(s);
+  }
+  function usedKey() { return 'menuRiddles_' + L; }
+  function getUsed() { try { return JSON.parse(localStorage.getItem(usedKey()) || '[]'); } catch (e) { return []; } }
+  function setUsed(a) { try { localStorage.setItem(usedKey(), JSON.stringify(a)); } catch (e) {} }
+
+  function genRiddle() {
+    const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const ar = L !== 'en', type = r(1, 5);
+    if (type === 1) {
+      const things = ar ? ['تفاحات', 'كيكات', 'بيضات', 'برتقانات', 'بسكويتات'] : ['apples', 'cupcakes', 'eggs', 'oranges', 'cookies'];
+      const a = r(5, 20), b = r(1, a - 1), t = rnd(things);
+      return { q: ar ? 'لو معاك ' + a + ' ' + t + ' وأديت صاحبك ' + b + '، يفضل معاك كام؟' : 'You have ' + a + ' ' + t + ' and give your friend ' + b + '. How many are left?', a: [String(a - b)], num: true };
+    }
+    if (type === 2) {
+      const a = r(2, 9), b = r(2, 6);
+      return { q: ar ? 'في المطعم ' + a + ' ترابيزات، وعلى كل ترابيزة ' + b + ' كراسي. كام كرسي في المطعم؟' : 'There are ' + a + ' tables with ' + b + ' chairs each. How many chairs?', a: [String(a * b)], num: true };
+    }
+    if (type === 3) {
+      const s0 = r(1, 10), d = r(2, 9);
+      const seq = [s0, s0 + d, s0 + 2 * d, s0 + 3 * d];
+      return { q: ar ? 'كمّل الأرقام: ' + seq.join('، ') + '، ؟' : 'Complete the sequence: ' + seq.join(', ') + ', ?', a: [String(s0 + 4 * d)], num: true };
+    }
+    if (type === 4) {
+      const a = r(3, 15), b = r(1, 10);
+      return { q: ar ? 'ضعف رقم ' + a + ' زائد ' + b + ' يساوي كام؟' : 'Double ' + a + ' plus ' + b + ' equals?', a: [String(a * 2 + b)], num: true };
+    }
+    const a = r(10, 40), b = r(5, 30);
+    return { q: ar ? 'طلبت عصير بـ ' + a + ' وساندوتش بـ ' + b + '. الحساب كام؟' : 'A juice costs ' + a + ' and a sandwich costs ' + b + '. What\'s the total?', a: [String(a + b)], num: true };
+  }
+
+  function nextRiddle() {
+    const tk = ++rTok;
+    loadBank(() => {
+      if (tk !== rTok) return;
+      const bank = window.RIDDLES && window.RIDDLES[L === 'en' ? 'en' : 'ar'];
+      let rd;
+      if (bank && bank.length && Math.random() < 0.7) {
+        let used = getUsed();
+        if (used.length >= bank.length) used = [];
+        const free = bank.map((x, i) => i).filter(i => used.indexOf(i) === -1);
+        const i = rnd(free); used.push(i); setUsed(used);
+        rd = { q: bank[i][0], a: bank[i][1], num: false };
+      } else rd = genRiddle();
+      pending = rd;
+      add(fill(lg().riddle, { q: rd.q }), 'bot');
+      add(lg().riddleHint, 'bot');
+    });
+  }
+
+  const levN = (a, b) => {
+    const p = []; for (let j = 0; j <= b.length; j++) p[j] = j;
+    for (let i = 1; i <= a.length; i++) { let prev = p[0]; p[0] = i;
+      for (let j = 1; j <= b.length; j++) { const t = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+    return p[b.length];
+  };
+
+  const FILL = new Set(['هي', 'هو', 'هيا', 'ده', 'دي', 'دا', 'اكيد', 'يمكن', 'ممكن', 'اعتقد', 'اظن', 'اجابه', 'بقي', 'بقا', 'يا', 'طب', 'طيب', 'اه', 'ايوه',
+    'كده', 'بتاع', 'بتاعه', 'the', 'a', 'an', 'its', 'it', 'is', 'answer', 'maybe', 'think', 'my', 'your']);
+  const GENERIC = new Set(['حرف', 'رقم', 'كلمه', 'كلم', 'word', 'letter', 'number']);
+
+  const loose = s => s.replace(/ث/g, 'ت').replace(/ذ/g, 'د').replace(/ظ/g, 'ض');
+
+  const KIN = ['ام', 'اب', 'اخ', 'جد'];
+  const stemW = w => {
+    if (/^[a-z]{3,}s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
+    if (w.length < 3) return w;
+    const r = w.replace(/(كي|كم|نا|ها|ك|ي|ه)$/, '');
+    return r.length >= 3 || KIN.indexOf(r) > -1 ? r : w;
+  };
+  const toks = str => loose(NR(str)).split(' ').filter(w => w && !FILL.has(w)).map(stemW);
+
+  const near = (x, y) => {
+    if (x === y) return true;
+    const a = x.replace(/^ال(?=..)/, ''), b = y.replace(/^ال(?=..)/, '');
+    if (a === b) return true;
+    const n = Math.min(a.length, b.length);
+    if (n < 5 || a[0] !== b[0]) return false;
+    if (n >= 6 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) return true;
+    return levN(a, b) <= (n >= 8 ? 2 : 1);
+  };
+
+  const NUMW = { صفر: 0, واحد: 1, واحده: 1, اتنين: 2, اتنان: 2, تلاته: 3, تلات: 3, اربعه: 4, اربع: 4, خمسه: 5, خمس: 5, سته: 6, ست: 6, سبعه: 7, سبع: 7,
+    تمانيه: 8, تمنيه: 8, تمان: 8, تسعه: 9, تسع: 9, عشره: 10, عشر: 10, حداشر: 11, اتناشر: 12, تلتاشر: 13, اربعتاشر: 14, خمستاشر: 15, ستاشر: 16,
+    سبعتاشر: 17, تمنتاشر: 18, تسعتاشر: 19, عشرين: 20, تلاتين: 30, اربعين: 40, خمسين: 50, ستين: 60, سبعين: 70, تمانين: 80, تسعين: 90, ميه: 100, ميتين: 200, احداشر: 11, اتنعشر: 12, تلطاشر: 13, تلاتاشر: 13, اربعطاشر: 14, خمسطاشر: 15, ستطاشر: 16, سبعطاشر: 17, تمانتاشر: 18, تمنطاشر: 18, تسعطاشر: 19,
+    zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14,
+    fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };
+  function numsOf(text) { return String(text).replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).match(/\d+/g) || []; }
+  function numOf(text) {
+    const d = numsOf(text);
+    if (d.length) return d[d.length - 1];
+    let sum = 0, found = false;
+    loose(NR(text)).replace(/-/g, ' ').split(' ').forEach(w => {
+      if (w in NUMW) { sum += NUMW[w]; found = true; }
+      else if (w.charAt(0) === 'و' && w.slice(1) in NUMW) { sum += NUMW[w.slice(1)]; found = true; }
+    });
+    return found ? String(sum) : null;
+  }
+
+  function isRight(ans, rd) {
+    const n = numOf(ans);
+    if (rd.num) return n != null && rd.a.indexOf(n) > -1;
+    if (n != null && rd.a.some(x => numOf(x) === n)) return true;
+    let ua = toks(ans).filter(w => !GENERIC.has(w));
+    if (!ua.length) ua = toks(ans);
+    if (!ua.length) return false;
+    return rd.a.some(x => {
+      let need = toks(x).filter(w => !GENERIC.has(w));
+      if (!need.length) need = toks(x);
+      if (!need.length) return false;
+      if (ua.length > need.length + 2) return false;
+      if (need.some(t => t.length <= 2) && ua.length !== need.length) return false;
+      return need.every(t => ua.some(w => near(w, t)));
+    });
+  }
+
+  function answerRiddle(text) {
+    const rd = pending, q = NR(text);
+    if (has(q, K.stop)) { cancelRiddle(); return add(lg().stopped, 'bot'); }
+    const ok = isRight(text, rd);
+    if (!ok && has(q, K.giveup)) { pending = null; add(fill(lg().giveup, { a: rd.a[0] }), 'bot'); return laterRiddle(500); }
+
+    const asks = /[؟?]|بكام|بكم|عندكم|عايز|عاوز|price|how much|do you have/i.test(text);
+    if (!ok && (!rd.num || numOf(text) == null) && (has(q, K.contact) || has(q, K.cheap) || has(q, K.rec) || has(q, K.secs) || has(q, K.thanks) || (asks && search(text).length))) {
+      cancelRiddle(); return answer(text);
+    }
+    if (ok) {
+      pending = null; wrongStreak = 0;
+      add(rnd(lg().right), 'bot');
+      addButtons([[lg().another, () => { cancelRiddle(); nextRiddle(); }]]);
+    } else {
+      pending = null;
+      wrongStreak++;
+
+      if (wrongStreak >= 3) {
+        wrongStreak = 0;
+        add(fill(lg().joke, { a: rd.a[0] }), 'bot');
+        addButtons([[lg().another, () => { cancelRiddle(); nextRiddle(); }]]);
+      } else {
+        add(fill(lg().wrong, { a: rd.a[0] }), 'bot');
+        laterRiddle(600);
+      }
+    }
+  }
 
   function answer(text) {
-    const toks = NR(text).split(' ').filter(Boolean), qs = ' ' + toks.join(' ') + ' ';
-    let best = null, bs = 0;
-    KB.forEach(it => { const s = score(it, toks, qs); if (s > bs) { bs = s; best = it; } });
-    if (best && bs >= 3) return reply(best);
-    add(u('unsure'), 'bot');
+    if (pending) return answerRiddle(text);
+    const q = NR(text);
+    const num = (q.match(/\d+(\.\d+)?/) || [])[0];
+    if (reviewUrl() && has(q, K.review)) return doReview();
+    if (has(q, K.riddle)) return nextRiddle();
+    const tx = String(text).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const money = /\d\s*(جنيه|جنية|ج\.?\s?م|ج(?![\u0621-\u064A])|ريال|درهم|دينار|ليره|ليرة|egp|sar|aed|kwd|usd|eur|\$|€)/i.test(tx) || /[$€]\s*\d/.test(tx);
+    if (num && (has(q, K.budget) || money)) return doBudget(Number(num));
+    if (num && /(^|\s)بـ?\s*\d/.test(tx) && !search(text).length) return doBudget(Number(num));
+    if (has(q, K.cheap)) return doCheap();
+    if (has(q, K.exp)) return doExp();
+    if (has(q, K.light)) return doLight();
+    const found = search(text);
+    if (todays().length && (has(q, K.rec) || (has(q, K.today) && !found.length))) return doToday();
+    if (has(q, K.rec)) return doRec();
+    if (found.length) { add(lg().items, 'bot'); return addItems(found.slice(0, 6)); }
+    if (has(q, K.contact)) return doContact();
+    if (has(q, K.secs)) return doSections();
+    if (has(q, K.thanks)) return add(lg().thanks, 'bot');
+    if (has(q, K.greet)) return add(lg().greet, 'bot');
+    add(fill(lg().none, { q: String(text).trim().slice(0, 40) }), 'bot');
+    doSections();
   }
 
-  const CHIPS = {
-    reg: ['reg', 'fields', 'fees', 'after', 'gmail', 'unverified'],
-    wait: ['after', 'spam', 'fees', 'rejected'],
-    pin: ['pinwhat', 'forgot', 'session'],
-    dash: ['item', 'section', 'photo', 'translate', 'today', 'review', 'colors', 'link', 'save', 'assistant'],
-    other: ['browser', 'what', 'reg']
-  };
-  let mode = 'other';
-  function chips() {
-    H('hChips').innerHTML = '';
-    (CHIPS[mode] || CHIPS.other).forEach(id => {
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = tr(BYID[id].q); b.onclick = () => askId(id); H('hChips').appendChild(b);
+  function runChip(id) {
+    cancelRiddle();
+    ({ review: doReview, today: doToday, sections: doSections, recommend: doRec, cheap: doCheap, light: doLight, riddle: nextRiddle, contact: doContact })[id]();
+  }
+
+  let shownLang = '';
+  function labels() {
+    $a('aiNote').textContent = lg().note; $a('aiTitle').textContent = lg().title;
+    $a('aiInput').placeholder = lg().ph; $a('aiSend').textContent = lg().send;
+    $a('aiChips').innerHTML = '';
+    const chips = (todays().length ? [[lg().todayChip, 'today']] : []).concat(lg().chips).concat(reviewUrl() ? [[lg().reviewChip, 'review']] : []);
+    chips.forEach(([label, id]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.onclick = () => { add(label, 'me'); setTimeout(() => runChip(id), 200); };
+      $a('aiChips').appendChild(b);
     });
   }
-  function labels() {
-    H('hNote').textContent = u('note'); H('hTitle').textContent = u('title');
-    H('hInput').placeholder = u('ph'); H('hSend').textContent = u('send');
-    chips();
+  let reviewShown = false;
+
+  function fitPanel() {
+    const vv = window.visualViewport;
+    if (vv) { document.documentElement.style.setProperty('--vvh', vv.height + 'px'); $a('aiPanel').style.top = innerWidth <= 600 ? vv.offsetTop + 'px' : ''; }
   }
-  window.helpView = function (v) {
-    mode = v === 'v-register' ? 'reg' : v === 'v-msg' ? 'wait' : (v === 'v-pin' || v === 'v-pinset' || v === 'v-pinchange') ? 'pin' : v === 'v-dash' ? 'dash' : 'other';
-    chips();
-  };
-  window.helpLang = function () {
-    labels();
-    if (greetedLang && greetedLang !== L) { H('hLog').innerHTML = ''; greetedLang = ''; if (H('hPanel').classList.contains('open')) greet(); }
+  if (window.visualViewport) { visualViewport.addEventListener('resize', fitPanel); visualViewport.addEventListener('scroll', fitPanel); }
+  function toggle(open) {
+    const p = $a('aiPanel'), o = open == null ? !p.classList.contains('open') : open;
+    p.classList.toggle('open', o);
+    if (o) {
+      labels();
+      if (shownLang !== L) {
+        $a('aiLog').innerHTML = ''; cancelRiddle(); add(fill(lg().hi, { name: pick(D.info || {}, 'name') }), 'bot');
+        if (!reviewShown) { reviewShown = true; doReview(); }
+        shownLang = L;
+      }
+      fitPanel();
+    }
+  }
+  $a('aiBtn').onclick = () => toggle();
+  $a('aiClose').onclick = () => toggle(false);
+  $a('aiForm').onsubmit = e => {
+    e.preventDefault();
+    const v = $a('aiInput').value.trim(); if (!v) return;
+    $a('aiInput').value = ''; add(v, 'me'); setTimeout(() => answer(v), 250);
   };
 
-  let greetedLang = '';
-  function greet() { add(u('hi'), 'bot'); greetedLang = L; }
-  function toggle(open) {
-    const p = H('hPanel'), o = open == null ? !p.classList.contains('open') : open;
-    p.classList.toggle('open', o);
-    if (o && !greetedLang) greet();
-    if (o) { labels(); setTimeout(() => H('hInput').focus(), 50); }
-  }
-  H('hBtn').onclick = () => toggle();
-  H('hClose').onclick = () => toggle(false);
-  H('hForm').onsubmit = e => { e.preventDefault(); const v = H('hInput').value.trim(); if (!v) return; H('hInput').value = ''; add(v, 'me'); setTimeout(() => answer(v), 200); };
-  labels();
+  window.aiReady = function () {
+    buildIndex();
+    $a('aiFab').classList.toggle('on', IDX.length > 0);
+    labels();
+    if ($a('aiPanel').classList.contains('open') && shownLang !== L) { shownLang = ''; toggle(true); }
+  };
+  if (window.AI_ITEMS) window.aiReady();
 })();
 </script>
 </body>
