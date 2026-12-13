@@ -874,8 +874,8 @@
     if (!S.length) { $('sections').innerHTML = '<div class="card center muted">' + esc(T('noSections')) + '</div>'; return; }
     $('sections').innerHTML = S.map((s, si) =>
       '<div class="sec-card"><div class="sec-head">' +
-        '<input dir="rtl" placeholder="' + esc(T('secPhAr')) + '" value="' + esc(s.nameAr) + '" oninput="MENU.sections[' + si + '].nameAr=this.value;setDirty(true)">' +
-        '<input dir="ltr" placeholder="' + esc(T('secPhEn')) + '" value="' + esc(s.nameEn) + '" oninput="MENU.sections[' + si + '].nameEn=this.value;setDirty(true)">' +
+        '<input dir="rtl" placeholder="' + esc(T('secPhAr')) + '" value="' + esc(s.nameAr) + '" oninput="MENU.sections[' + si + '].nameAr=this.value;setDirty(true)" onchange="secTr(' + si + ',\'ar\',this)">' +
+        '<input dir="ltr" placeholder="' + esc(T('secPhEn')) + '" value="' + esc(s.nameEn) + '" oninput="MENU.sections[' + si + '].nameEn=this.value;setDirty(true)" onchange="secTr(' + si + ',\'en\',this)">' +
         '<button class="btn sec sm" onclick="move(MENU.sections,' + si + ',-1)"' + (si === 0 ? ' disabled' : '') + '>⬆</button>' +
         '<button class="btn sec sm" onclick="move(MENU.sections,' + si + ',1)"' + (si === S.length - 1 ? ' disabled' : '') + '>⬇</button>' +
         '<button class="btn bad sm" onclick="delSection(' + si + ')">🗑</button>' +
@@ -957,6 +957,25 @@
         (EDIT.ii >= 0 ? '<button class="btn bad" style="margin-inline-start:auto" onclick="delItem()">' + esc(T('delItem')) + '</button>' : '') +
       '</p></div>';
     $('modal').classList.remove('hide');
+  }
+
+  async function secTr(si, from, el) {
+    const sec = MENU && MENU.sections[si];
+    if (!sec) return;
+    const to = from === 'ar' ? 'en' : 'ar';
+    const srcKey = 'name' + (from === 'ar' ? 'Ar' : 'En'), dstKey = 'name' + (to === 'ar' ? 'Ar' : 'En');
+    const src = String(sec[srcKey] || '').trim();
+    if (!src || String(sec[dstKey] || '').trim()) return;
+    const ins = el.parentNode.querySelectorAll('input');
+    const dst = ins[from === 'ar' ? 1 : 0];
+    if (!dst) return;
+    const ph = dst.placeholder;
+    dst.placeholder = T('translating');
+    try {
+      const t = await run('translate', src, from, to);
+      if (t && MENU && MENU.sections[si] === sec && !String(sec[dstKey] || '').trim() && !dst.value.trim()) { sec[dstKey] = t; dst.value = t; setDirty(true); }
+    } catch (e) {}
+    dst.placeholder = ph;
   }
 
   async function autoTr(k, from) {
@@ -1149,8 +1168,8 @@
       a: { ar: 'أي تعديل **مش بيظهر في المنيو غير بعد ما تدوس 💾 حفظ التعديلات** (الزرار الأخضر تحت).\nلو تحت مكتوب "⚠️ فيه تعديلات مش محفوظة"، يبقى لسه محفظتش.\nبعد الحفظ افتح المنيو واعمل Refresh.',
            en: 'Changes **only appear on the menu after you tap 💾 Save changes** (the green button at the bottom).\nIf it says "⚠️ You have unsaved changes", you haven\'t saved yet.\nAfter saving, open the menu and refresh.' }, rel: ['session'], act: ['save', 'openMenu'] },
     { id: 'translate', q: { ar: 'الترجمة إزاي؟', en: 'How does translation work?' }, kw: ['ترجمه', 'ترجم', 'انجليزي', 'english', 'translate', 'translation', 'لغه', 'language', 'arabic'],
-      a: { ar: 'اكتب **بالعربي أو بالإنجليزي** بس، واللغة التانية بتتترجم لوحدها:\n• في شاشة الصنف: أول ما تخرج من الخانة.\n• وفي الأقسام واسم المحل والعنوان: وقت الحفظ.\nوالترجمة بتظهرلك، وتقدر **تعدّلها** براحتك. والزبون بيقلب المنيو إنجليزي من زرار English.',
-           en: 'Write in **Arabic or English** only, the other language is translated automatically:\n• On the item screen: as soon as you leave the field.\n• For sections, business name and address: when you save.\nYou\'ll see the translation and can **edit** it. Customers switch the menu to English with the English button.' }, rel: ['item'] },
+      a: { ar: 'اكتب **بالعربي أو بالإنجليزي** بس، واللغة التانية بتتترجم لوحدها:\n• في الأصناف والأقسام: أول ما تخرج من الخانة.\n• وفي اسم المحل والعنوان: وقت الحفظ.\nوالترجمة بتظهرلك، وتقدر **تعدّلها** براحتك. والزبون بيقلب المنيو إنجليزي من زرار English.',
+           en: 'Write in **Arabic or English** only, the other language is translated automatically:\n• For items and sections: as soon as you leave the field.\n• For business name and address: when you save.\nYou\'ll see the translation and can **edit** it. Customers switch the menu to English with the English button.' }, rel: ['item'] },
     { id: 'photo', q: { ar: 'الصور', en: 'Photos' }, kw: ['صوره', 'صور', 'image', 'images', 'photo', 'photos', 'picture', 'ارفع', 'رفع', 'upload'],
       a: { ar: '• دوس **📷 اختار صورة** في شاشة الصنف، أو في بيانات المحل للوجو والغلاف.\n• المنصة بتصغّر الصورة لوحدها عشان المنيو يفتح بسرعة.\n• الصور بتتحفظ عند المنصة، ومش بتاخد أي مساحة من موبايلك أو الجيميل بتاعك.\n• لو مسحت صورة أو صنف، الصورة بتتمسح كمان.',
            en: '• Tap **📷 Choose image** on the item screen, or in business info for the logo and cover.\n• The platform shrinks images automatically so the menu loads fast.\n• Photos are stored by the platform and take no space on your phone or Gmail.\n• Deleting a photo or item deletes the photo too.' }, rel: ['logo', 'drive'] },
