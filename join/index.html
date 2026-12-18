@@ -201,6 +201,14 @@
     <p class="muted" data-t="mgB"></p>
     <p class="role-note" style="background:#fff7ed;border-color:#fdba74;color:#9a3412" data-t="mgWarn"></p>
     <div id="mg-list"></div>
+    <div id="mg-send" class="role-note hide" style="margin:10px 0 14px">
+      <b data-t="mgSendT"></b>
+      <div class="linkbox" id="mg-url"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sec sm" type="button" onclick="copyJoinMgr()" data-t="copy"></button>
+        <a class="btn ok sm" id="mg-wa" target="_blank" rel="noopener" data-t="mgWa"></a>
+      </div>
+    </div>
     <label data-t="mgEmail"></label>
     <input id="mg-in" type="email" dir="ltr" autocomplete="off" placeholder="manager@gmail.com">
     <p><button class="btn" id="mg-add" onclick="addMgr()" data-t="mgAdd"></button> <button class="btn sec" onclick="show('v-dash')" data-t="back"></button></p>
@@ -263,7 +271,7 @@
       pinT: 'اكتب الرقم السري 🔒', enter: 'دخول', forgot: 'نسيت الرقم السري؟',
       pcT: 'تغيير الرقم السري', pcCur: 'الرقم الحالي', pcNew: 'الرقم الجديد', pcNew2: 'اكتب الجديد تاني',
       pin6: '⚠️ الرقم السري لازم يكون ٦ أرقام', pinMismatch: '⚠️ الرقمين مش زي بعض', pinNewMismatch: '⚠️ الرقمين الجداد مش زي بعض', pinChanged: '✅ الرقم السري اتغيّر',
-      linkLbl: 'لينك المنيو بتاعك (ثابت):', openMenu: '🍽️ افتح المنيو', sticker: '📄 ستيكر الباركود PDF', copy: '📋 انسخ اللينك', changePin: '🔒 تغيير الرقم السري', mgBtn: '👥 المديرين', mgT: '👥 المديرين', mgB: 'ليه تضيف مدير؟ لو عندك مدير أو موظف بيظبط المنيو بدالك، يقدر يدخل لوحة التحكم بإيميله هو، من غير ما تديله إيميلك أو رقمك السري. وكل مدير بيعمل رقم سري خاص بيه. أقصى عدد ٣.', mgWarn: '⚠️ ضيف حد انت واثق فيه بس، لأن المدير يقدر يضيف ويعدّل ويمسح الأقسام والأصناف والأسعار والصور وبيانات المحل.', mgEmail: 'إيميل المدير (جيميل):', mgAdd: '➕ إضافة', mgNone: 'مفيش مديرين لسه.', mgBad: 'اكتب إيميل صحيح.', mgAdded: '✅ اتضاف. ابعتله لينك التسجيل ويدخل بإيميله.', mgDelQ: 'تشيل المدير ده؟', mgDelB: 'مش هيقدر يدخل لوحة التحكم تاني.', mgRole: 'انت داخل كمدير لمنيو «{name}». صاحب المنيو هو اللي بيضيف ويشيل المديرين.',
+      linkLbl: 'لينك المنيو بتاعك (ثابت):', openMenu: '🍽️ افتح المنيو', sticker: '📄 ستيكر الباركود PDF', copy: '📋 انسخ اللينك', changePin: '🔒 تغيير الرقم السري', mgBtn: '👥 المديرين', mgT: '👥 المديرين', mgB: 'ليه تضيف مدير؟ لو عندك مدير أو موظف بيظبط المنيو بدالك، يقدر يدخل لوحة التحكم بإيميله هو، من غير ما تديله إيميلك أو رقمك السري. وكل مدير بيعمل رقم سري خاص بيه. أقصى عدد ٣.', mgWarn: '⚠️ ضيف حد انت واثق فيه بس، لأن المدير يقدر يضيف ويعدّل ويمسح الأقسام والأصناف والأسعار والصور وبيانات المحل.', mgEmail: 'إيميل المدير (جيميل):', mgAdd: '➕ إضافة', mgNone: 'مفيش مديرين لسه.', mgBad: 'اكتب إيميل صحيح.', mgAdded: '✅ اتضاف. ابعتله لينك لوحة التحكم اللي تحت.', mgSendT: '📩 بعد ما تضيف المدير، ابعتله اللينك ده، ويدخل منه بالإيميل اللي انت ضفته:', mgWa: '💬 ابعته واتساب', mgWaMsg: 'اتضفت كمدير لمنيو «{name}». افتح اللينك ده وادخل بإيميلك ({emails})، واعمل رقم سري، وتقدر تعدّل المنيو:\n{url}', mgDelQ: 'تشيل المدير ده؟', mgDelB: 'مش هيقدر يدخل لوحة التحكم تاني.', mgRole: 'انت داخل كمدير لمنيو «{name}». صاحب المنيو هو اللي بيضيف ويشيل المديرين.',
       tabMenu: 'الأقسام والأصناف', tabInfo: 'بيانات المحل', addSection: '➕ قسم جديد', saveAll: '💾 حفظ التعديلات',
       unsaved: '⚠️ فيه تعديلات مش محفوظة', allSaved: 'كل التعديلات محفوظة ✓', saving: 'جاري الترجمة والحفظ…', savedToast: '✅ اتحفظ، والتعديلات ظهرت في المنيو',
       copied: '✅ اتنسخ', copyManual: 'انسخه من الخانة',
@@ -316,7 +324,7 @@
       pinT: 'Enter your PIN 🔒', enter: 'Log in', forgot: 'Forgot your PIN?',
       pcT: 'Change PIN', pcCur: 'Current PIN', pcNew: 'New PIN', pcNew2: 'Enter the new PIN again',
       pin6: '⚠️ PIN must be 6 digits', pinMismatch: '⚠️ The two PINs don\'t match', pinNewMismatch: '⚠️ The new PINs don\'t match', pinChanged: '✅ PIN changed',
-      linkLbl: 'Your menu link (permanent):', openMenu: '🍽️ Open menu', sticker: '📄 QR sticker PDF', copy: '📋 Copy link', changePin: '🔒 Change PIN', mgBtn: '👥 Managers', mgT: '👥 Managers', mgB: 'Why add a manager? If a manager or staff member updates the menu for you, they can sign in to the dashboard with their own email, without your email or PIN. Each manager creates their own PIN. Up to 3.', mgWarn: '⚠️ Only add someone you trust: a manager can add, edit and delete sections, items, prices, photos and business info.', mgEmail: 'Manager\'s email (Gmail):', mgAdd: '➕ Add', mgNone: 'No managers yet.', mgBad: 'Enter a valid email.', mgAdded: '✅ Added. Send them the sign-up link to sign in with their email.', mgDelQ: 'Remove this manager?', mgDelB: 'They won\'t be able to open the dashboard anymore.', mgRole: 'You\'re signed in as a manager of «{name}». Only the owner can add or remove managers.',
+      linkLbl: 'Your menu link (permanent):', openMenu: '🍽️ Open menu', sticker: '📄 QR sticker PDF', copy: '📋 Copy link', changePin: '🔒 Change PIN', mgBtn: '👥 Managers', mgT: '👥 Managers', mgB: 'Why add a manager? If a manager or staff member updates the menu for you, they can sign in to the dashboard with their own email, without your email or PIN. Each manager creates their own PIN. Up to 3.', mgWarn: '⚠️ Only add someone you trust: a manager can add, edit and delete sections, items, prices, photos and business info.', mgEmail: 'Manager\'s email (Gmail):', mgAdd: '➕ Add', mgNone: 'No managers yet.', mgBad: 'Enter a valid email.', mgAdded: '✅ Added. Send them the dashboard link below.', mgSendT: '📩 After adding a manager, send them this link. They sign in with the email you added:', mgWa: '💬 Send on WhatsApp', mgWaMsg: 'You\'ve been added as a manager of «{name}». Open this link, sign in with your email ({emails}), create a PIN, and you can edit the menu:\n{url}', mgDelQ: 'Remove this manager?', mgDelB: 'They won\'t be able to open the dashboard anymore.', mgRole: 'You\'re signed in as a manager of «{name}». Only the owner can add or remove managers.',
       tabMenu: 'Sections & items', tabInfo: 'Business info', addSection: '➕ New section', saveAll: '💾 Save changes',
       unsaved: '⚠️ You have unsaved changes', allSaved: 'All changes saved ✓', saving: 'Translating and saving…', savedToast: '✅ Saved. Your changes are live on the menu',
       copied: '✅ Copied', copyManual: 'Copy it from the box',
@@ -810,6 +818,9 @@
     $('mg-list').innerHTML = MGRS.length
       ? MGRS.map((m, i) => '<div class="mg-row"><span>' + esc(m) + '</span><button class="btn bad sm" onclick="delMgr(' + i + ')">' + esc(T('del')) + '</button></div>').join('')
       : '<p class="muted">' + esc(T('mgNone')) + '</p>';
+    $('mg-send').classList.toggle('hide', !MGRS.length);
+    $('mg-url').textContent = JOIN_URL;
+    $('mg-wa').href = 'https://wa.me/?text=' + encodeURIComponent(T('mgWaMsg', { name: (MENU && loc(MENU.info, 'name')) || ST.bizAr || '', emails: MGRS.join(' / '), url: JOIN_URL }));
     const full = MGRS.length >= 3;
     $('mg-in').disabled = full; $('mg-add').disabled = full;
   }
@@ -850,6 +861,11 @@
   }
   window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
+  function copyJoinMgr() {
+    const done = () => toast(T('copied'));
+    try { navigator.clipboard.writeText(JOIN_URL).then(done, () => { prompt('', JOIN_URL); }); }
+    catch (e) { prompt('', JOIN_URL); }
+  }
   function copyLink() {
     const t = document.createElement('textarea');
     t.value = ST.menuUrl; document.body.appendChild(t); t.select();
@@ -1261,8 +1277,8 @@
       a: { ar: 'المنيو بتاعك متوقف من إدارة المنصة. رد على أي إيميل جالك من المنصة عشان نحل الموضوع.',
            en: 'Your menu was suspended by the platform. Reply to any email from the platform so we can sort it out.' }, rel: [] },
     { id: 'managers', q: { ar: 'أضيف مدير يعدّل المنيو', en: 'Add a manager to edit the menu' }, kw: ['مدير', 'المدير', 'موظف', 'شريك', 'حد تاني', 'صلاحية', 'صلاحيات', 'اذن', 'إذن', 'ايميل تاني', 'manager', 'staff', 'partner', 'access', 'permission', 'another email'],
-      a: { ar: '**ليه تضيف مدير؟** لو عندك مدير أو موظف بيظبط المنيو بدالك، يقدر يدخل بإيميله هو **من غير ما تديله إيميلك أو رقمك السري**.\n⚠️ **ضيف حد انت واثق فيه بس**، لأن المدير يقدر يضيف ويعدّل ويمسح الأقسام والأصناف والأسعار والصور وبيانات المحل.\n\n**الخطوات:**\n1) دوس **👥 المديرين** فوق في لوحة التحكم.\n2) اكتب **إيميل الجيميل بتاعه** ودوس **إضافة**.\n3) ابعتله لينك التسجيل، ويدخل **بإيميله هو**، ويعمل رقم سري خاص بيه.\n• أقصى عدد **٣ مديرين**.\n• تقدر تشيله في أي وقت، فيتقفل عليه على طول.',
-           en: '**Why add a manager?** If a manager or staff member updates the menu for you, they can sign in with their own email **without your email or PIN**.\n⚠️ **Only add someone you trust**: a manager can add, edit and delete sections, items, prices, photos and business info.\n\n**Steps:**\n1) Tap **👥 Managers** at the top of the dashboard.\n2) Enter **their Gmail** and tap **Add**.\n3) Send them the sign-up link; they sign in **with their own email** and create their own PIN.\n• Up to **3 managers**.\n• You can remove them any time and they lose access immediately.' }, rel: ['pinwhat'], act: ['mgrs'] },
+      a: { ar: '**ليه تضيف مدير؟** لو عندك مدير أو موظف بيظبط المنيو بدالك، يقدر يدخل بإيميله هو **من غير ما تديله إيميلك أو رقمك السري**.\n⚠️ **ضيف حد انت واثق فيه بس**، لأن المدير يقدر يضيف ويعدّل ويمسح الأقسام والأصناف والأسعار والصور وبيانات المحل.\n\n**الخطوات:**\n1) دوس **👥 المديرين** فوق في لوحة التحكم.\n2) اكتب **إيميل الجيميل بتاعه** ودوس **إضافة**.\n3) هيظهرلك تحت لينك **لوحة التحكم**، ابعتهوله (فيه زرار **نسخ** وزرار **واتساب**). يفتحه ويدخل **بالإيميل اللي انت ضفته**، ويعمل رقم سري خاص بيه، ويعدّل المنيو.\n• أقصى عدد **٣ مديرين**.\n• تقدر تشيله في أي وقت، فيتقفل عليه على طول.',
+           en: '**Why add a manager?** If a manager or staff member updates the menu for you, they can sign in with their own email **without your email or PIN**.\n⚠️ **Only add someone you trust**: a manager can add, edit and delete sections, items, prices, photos and business info.\n\n**Steps:**\n1) Tap **👥 Managers** at the top of the dashboard.\n2) Enter **their Gmail** and tap **Add**.\n3) A **dashboard link** appears below; send it to them (there\'s **Copy** and **WhatsApp**). They open it, sign in **with the email you added**, create their own PIN, and can edit the menu.\n• Up to **3 managers**.\n• You can remove them any time and they lose access immediately.' }, rel: ['pinwhat'], act: ['mgrs'] },
     { id: 'pinwhat', q: { ar: 'الرقم السري ليه؟', en: 'Why a PIN?' }, kw: ['رقم سري', 'الرقم السري', 'pin', 'بين', '6 ارقام', 'ستة ارقام', 'passcode'],
       a: { ar: 'الرقم السري (٦ أرقام) **حماية زيادة**: حتى لو حد مسك موبايلك والجيميل مفتوح عليه، مش هيقدر يعدّل المنيو من غيره.\n• بيتطلب منك كل ما تدخل (والجلسة بتفضل مفتوحة ٣ ساعات).\n• بيتحفظ متشفّر، ومحدش يقدر يعرفه، ولا حتى إدارة المنصة.\n• بعد ٥ محاولات غلط بيتقفل ١٥ دقيقة.',
            en: 'The 6-digit PIN is **extra protection**: even if someone has your phone with Gmail open, they can\'t edit the menu without it.\n• You enter it each time you log in (sessions last 3 hours).\n• It\'s stored encrypted, nobody can see it, not even the platform.\n• After 5 wrong tries it locks for 15 minutes.' }, rel: ['forgot', 'pinchange'], act: ['pin'] },
