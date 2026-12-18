@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>نسخ اللينك | Copy link</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; font-family:Cairo, Tahoma, Arial, sans-serif; background:#f4f4f5; color:#18181b; }
+  .top { background:#1f2937; color:#fff; padding:14px 18px; font-weight:800; font-size:18px; }
+  .card { max-width:480px; margin:24px auto; background:#fff; border:1px solid #e4e4e7; border-radius:14px; padding:22px; text-align:center; }
+  h1 { font-size:20px; margin:0 0 14px; }
+  .link { direction:ltr; text-align:left; background:#f9fafb; border:1px dashed #d4d4d8; border-radius:10px; padding:12px; font-family:Consolas, monospace; font-size:14px; color:#2563eb; word-break:break-all; user-select:all; -webkit-user-select:all; }
+  .btn { display:block; width:100%; box-sizing:border-box; border:0; border-radius:10px; padding:14px; font:800 17px Cairo, Tahoma, sans-serif; cursor:pointer; margin-top:12px; text-decoration:none; }
+  .copy { background:#16a34a; color:#fff; }
+  .copy.done { background:#15803d; }
+  .open { background:#fff; color:#18181b; border:1px solid #d4d4d8; }
+  .muted { color:#71717a; font-size:13px; margin-top:12px; }
+  .hide { display:none; }
+  .foot { text-align:center; font-size:12px; color:#71717a; font-weight:700; padding-bottom:20px; direction:ltr; }
+</style>
+</head>
+<body>
+<div class="top">🍽️ منصة المنيو</div>
+<div class="card">
+  <div id="ok">
+    <h1>📋 نسخ اللينك</h1>
+    <div class="link" id="link"></div>
+    <button class="btn copy" id="copyBtn" type="button">📋 انسخ اللينك</button>
+    <a class="btn open" id="openBtn" href="#">🔗 افتح اللينك</a>
+    <div class="muted">بعد النسخ، الصقه في أي مكان: واتساب، أو انستجرام، أو فيسبوك.</div>
+  </div>
+  <div id="bad" class="hide">
+    <h1>اللينك ده مش صالح</h1>
+    <div class="muted">ارجع للإيميل وجرّب تاني.</div>
+  </div>
+</div>
+<div class="foot">By: SAMIR F</div>
+<script>
+  (function () {
+    var u = '';
+    try { u = new URLSearchParams(location.search).get('u') || ''; } catch (e) {}
+    if (!/^https:\/\/[^\s<>"']+$/i.test(u) || u.length > 500) {
+      document.getElementById('ok').className = 'hide';
+      document.getElementById('bad').className = '';
+      return;
+    }
+    var box = document.getElementById('link');
+    var btn = document.getElementById('copyBtn');
+    box.textContent = u;
+    document.getElementById('openBtn').href = u;
+    function done() {
+      btn.textContent = '✅ اتنسخ';
+      btn.className = 'btn copy done';
+      setTimeout(function () { btn.textContent = '📋 انسخ اللينك'; btn.className = 'btn copy'; }, 2500);
+    }
+    function fallback() {
+      var t = document.createElement('textarea');
+      t.value = u; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); t.setSelectionRange(0, u.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t);
+      if (ok) done(); else window.prompt('', u);
+    }
+    btn.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, fallback);
+      else fallback();
+    });
+  })();
+</script>
+</body>
+</html>
