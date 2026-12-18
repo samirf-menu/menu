@@ -270,6 +270,20 @@
   }
 
   let ITEMS = {}, CART = [], SH = null, MODE = 'in';
+  function track(e, k) {
+    try {
+      const n = new Date(), z = x => String(x).padStart(2, '0');
+      const d = n.getFullYear() + z(n.getMonth() + 1) + z(n.getDate());
+      if (e === 'v' || e === 's') {
+        const fk = 'trk_' + e + '_' + uname() + '_' + d + (e === 's' ? '_' + (k || '') : '');
+        if (sessionStorage.getItem(fk)) return;
+        sessionStorage.setItem(fk, '1');
+        k = '';
+      }
+      fetch(API + '?api=hit&u=' + encodeURIComponent(uname()) + '&e=' + e + '&d=' + d + '&h=' + n.getHours() + (k ? '&k=' + encodeURIComponent(k) : ''),
+        { mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(() => {});
+    } catch (x) {}
+  }
   function keyOf(it, k, j) { return String(it.id || ('k' + k + '_' + j)).replace(/[^\w-]/g, ''); }
   function uname() { return (new URLSearchParams(location.search).get('u') || '').trim().toLowerCase(); }
   function today() { return nowIn(D.info && D.info.hours && D.info.hours.tz).ymd; }
@@ -328,6 +342,7 @@
     const same = CART.find(x => x.k === l.k && x.s === l.s && String(x.a) === String(l.a) && (x.n || '') === (l.n || ''));
     if (same) same.q += l.q; else CART.push(l);
     saveCart(); paintBar(); toast(T[L].added);
+    track('a', l.k);
   }
   function addClick(k) {
     const it = ITEMS[k]; if (!it) return;
@@ -387,6 +402,7 @@
     if (wa) h += '<div class="mode">' + [['in', 'inStore'], ['dlv', 'delivery'], ['take', 'takeBtn']].map(([m, t]) =>
       '<button type="button"' + (MODE === m ? ' class="on"' : '') + ' onclick="setMode(\'' + m + '\')">' + T[L][t] + '</button>').join('') + '</div>';
     if (MODE === 'in') {
+      track('s', CART.map(l => l.k + 'x' + l.q).join('.').slice(0, 200));
       h += '<div class="waiter">' + T[L].waiter + '</div>';
       h += '<div class="show">' + CART.map(l => esc(l.q + ' × ' + lineName(l)) + (l.n ? '<small>📝 ' + esc(l.n) + '</small>' : '')).join('<br>') + '</div>';
       h += '<button type="button" class="bigbtn sec" onclick="clearCart()">' + T[L].clear + '</button>';
@@ -423,6 +439,7 @@
     CART.forEach(l => { lines.push(l.q + ' × ' + lineName(l, 'ar') + ' = ' + priceAr(unitOf(l) * l.q)); if (l.n) lines.push('   📝 ' + l.n); });
     lines.push(sep, '💰 *الإجمالي: ' + priceAr(cartTotal()) + '*');
     if (ty === 'dlv' && v('cNotes')) lines.push('📝 ملاحظات: ' + v('cNotes'));
+    track(ty === 'take' ? 'wt' : 'wd');
     location.href = 'https://wa.me/' + waNum() + '?text=' + encodeURIComponent(lines.join('\n'));
   }
 
@@ -528,6 +545,7 @@
     });
     app.innerHTML = h + '</main>';
     loadCart(); paintBar();
+    track('v');
     spy();
     if (window.aiReady) window.aiReady();
   }
