@@ -60,6 +60,16 @@
   .item { display:flex; gap:10px; align-items:center; padding:10px; border-top:1px solid var(--line); }
   .item img, .thumb { width:52px; height:52px; border-radius:8px; object-fit:cover; background:#e4e4e7; flex:none; }
   .item .t { flex:1; min-width:0; }
+  .xbox { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:12px; background:#fafafa; }
+  .xbox > b { display:block; font-size:15px; margin-bottom:6px; }
+  .xrow { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+  .xrow input { margin:0; }
+  .xrow input.p { flex:0 0 90px; }
+  .xhint { font-size:12px; color:var(--muted); margin-top:4px; line-height:1.6; }
+  .hrow { display:flex; gap:4px; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); }
+  .hrow label { margin:0; display:flex; gap:5px; align-items:center; flex:0 0 88px; color:var(--ink); font-weight:bold; font-size:13px; }
+  .hrow label input { width:auto; margin:0; }
+  .hrow input[type=time] { flex:1 1 0; min-width:0; width:0; margin:0; padding:8px 4px; font-size:13px; }
   .item .t b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .off { opacity:.5; }
   .savebar { position:sticky; bottom:0; background:#fff; border-top:1px solid var(--line); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
@@ -300,6 +310,13 @@
       trHint: '🌐 اكتب بالعربي أو بالإنجليزي، واللغة التانية هتتترجم لوحدها، وتقدر تعدّل الترجمة.',
       m_nameAr: 'الاسم بالعربي', m_nameEn: 'الاسم بالإنجليزي', m_descAr: 'الوصف بالعربي (اختياري)', m_descEn: 'الوصف بالإنجليزي (اختياري)',
       m_price: 'السعر *', m_cal: 'السعرات الحرارية (اختياري)', m_avail: 'متاح', m_feat: '⭐ ضمن «اقتراحات النهارده» في مساعد المنيو',
+      m_sizes: '📏 الأحجام (اختياري)', szName: 'اسم الحجم (مثلاً: صغير)', szPrice: 'السعر', szAdd: '+ ضيف حجم', szHint: 'لو الصنف ليه سعر واحد، سيب الأحجام فاضية واكتب السعر عادي.', szPriceFrom: 'السعر بيتحدد من الأحجام.',
+      m_addons: '➕ الإضافات (اختياري)', adName: 'اسم الإضافة (مثلاً: جبنة زيادة)', adAdd: '+ ضيف إضافة', adHint: 'حاجات الزبون يقدر يزوّدها على الصنف بسعر زيادة.',
+      m_disc: '🔥 عرض / خصم (اختياري)', discPct: 'نسبة الخصم ٪', discTo: 'لحد يوم (اختياري)', discHint: 'الخصم بيتحسب على كل الأحجام، والصنف بيظهر في قسم «العروض» فوق المنيو. ولما التاريخ يخلص، العرض بيختفي لوحده.',
+      szBad: '⚠️ كل حجم لازم يبقى ليه اسم وسعر', adBad: '⚠️ كل إضافة لازم يبقى ليها اسم', discBad: '⚠️ نسبة الخصم لازم تبقى من 1 لـ 90', discPast: '⚠️ تاريخ نهاية العرض فات',
+      hoursT: '🕒 مواعيد العمل', hoursOn: 'اعرض مواعيد العمل في المنيو', hoursCopy: 'نسخ مواعيد السبت لكل الأيام', hours24: '٢٤ ساعة كل يوم', dayOff: 'إجازة',
+      hoursHint: 'المنيو بيعرض للزبون «مفتوح دلوقتي» أو «مقفول». لو المحل بيقفل بعد نص الليل اكتب الوقت عادي (مثلاً من 9:00 لـ 2:00). ولو اليوم شغال ٢٤ ساعة، خلّي وقت الفتح زي وقت القفل.',
+      days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
       done: 'تمام', delItem: '🗑 مسح الصنف', translating: 'جاري الترجمة…', needName: '⚠️ اكتب اسم الصنف', needPrice: '⚠️ اكتب السعر', secNoName: '⚠️ فيه قسم من غير اسم',
       uploading: 'جاري رفع الصورة…', uploaded: '✅ الصورة اترفعت. متنساش تدوس حفظ', imgBad: 'نوع الصورة دي مش مدعوم', imgRead: 'مش قادر أقرا الصورة. جرّب صورة JPG أو PNG.',
       conflictT: 'المنيو اتعدّل من مكان تاني', conflictQ: 'المنيو اتحفظ من تاب أو جهاز تاني بعد ما فتحته. تحب تحفظ النسخة اللي قدامك دلوقتي فوقه؟ (أي تعديل اتعمل في المكان التاني هيتلغي)', conflictKeep: 'احفظ نسختي',
@@ -357,6 +374,13 @@
       trHint: '🌐 Write in Arabic or English, the other language is translated automatically, and you can edit the translation.',
       m_nameAr: 'Name (Arabic)', m_nameEn: 'Name (English)', m_descAr: 'Description in Arabic (optional)', m_descEn: 'Description in English (optional)',
       m_price: 'Price *', m_cal: 'Calories (optional)', m_avail: 'Available', m_feat: '⭐ Include in "Today\'s picks" in the menu assistant',
+      m_sizes: '📏 Sizes (optional)', szName: 'Size name (e.g. Small)', szPrice: 'Price', szAdd: '+ Add size', szHint: 'If the item has one price, leave sizes empty and enter the price normally.', szPriceFrom: 'The price comes from the sizes.',
+      m_addons: '➕ Add-ons (optional)', adName: 'Add-on name (e.g. Extra cheese)', adAdd: '+ Add add-on', adHint: 'Extras the customer can add to the item for an extra price.',
+      m_disc: '🔥 Offer / discount (optional)', discPct: 'Discount %', discTo: 'Until (optional)', discHint: 'The discount applies to all sizes, and the item shows in the "Offers" section at the top. When the date passes, the offer disappears by itself.',
+      szBad: '⚠️ Every size needs a name and a price', adBad: '⚠️ Every add-on needs a name', discBad: '⚠️ The discount must be between 1 and 90', discPast: '⚠️ The offer end date has passed',
+      hoursT: '🕒 Working hours', hoursOn: 'Show working hours on the menu', hoursCopy: 'Copy Saturday\'s hours to all days', hours24: '24 hours every day', dayOff: 'Closed',
+      hoursHint: 'The menu shows customers "Open now" or "Closed". If you close after midnight, enter the time normally (e.g. 9:00 to 2:00). For a 24-hour day, make the opening time the same as the closing time.',
+      days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
       done: 'Done', delItem: '🗑 Delete item', translating: 'Translating…', needName: '⚠️ Enter the item name', needPrice: '⚠️ Enter the price', secNoName: '⚠️ A section has no name',
       uploading: 'Uploading image…', uploaded: '✅ Image uploaded. Don\'t forget to save', imgBad: 'This image type is not supported', imgRead: 'Couldn\'t read the image. Try a JPG or PNG photo.',
       conflictT: 'The menu was changed elsewhere', conflictQ: 'The menu was saved from another tab or device after you opened it. Save the version in front of you over it? (Changes made elsewhere will be lost.)', conflictKeep: 'Save my version',
@@ -911,6 +935,7 @@
     let h = '<h2>' + esc(T('infoT')) + '</h2>' + imgField('logo') + imgField('cover');
     h += themeEditor();
     h += '<label>' + esc(T('fCurrency')) + '</label><select id="i-currency" onchange="MENU.info.currency=this.value;setDirty(true);renderSections()">' + curOptions() + '</select>';
+    h += hoursEditor();
     INFO_FIELDS.forEach(([k, ltr]) => {
       const ph = (k === 'phone' || k === 'whatsapp') ? ' inputmode="tel" placeholder="' + esc(exFor(myDial())) + '"' : '';
       h += '<label>' + esc(T('i_' + k)) + '</label><input ' + (ltr ? 'dir="ltr" ' : 'dir="rtl" ') + ph + ' value="' + esc(i[k] || '') + '" oninput="MENU.info[\'' + k + '\']=this.value;setDirty(true)">';
@@ -918,6 +943,46 @@
     $('p-info').innerHTML = h;
     $('i-currency').value = i.currency || '';
     paintPreview();
+  }
+
+  function hoursEditor() {
+    const H = MENU.info.hours;
+    let h = '<h3 style="margin:18px 0 6px;font-size:16px">' + esc(T('hoursT')) + '</h3>' +
+      '<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" style="width:auto" onchange="hToggle(this.checked)"' + (H ? ' checked' : '') + '> ' + esc(T('hoursOn')) + '</label>';
+    if (!H) return h;
+    h += '<div class="xbox">' + [6, 0, 1, 2, 3, 4, 5].map(k => {
+      const x = H.d[k];
+      return '<div class="hrow"><label><input type="checkbox" onchange="hSet(' + k + ',\'on\',this.checked)"' + (x.on ? ' checked' : '') + '>' + esc(T('days')[k]) + '</label>' +
+        (x.on ? '<input type="time" dir="ltr" value="' + esc(x.from) + '" onchange="hSet(' + k + ',\'from\',this.value)"><span>–</span><input type="time" dir="ltr" value="' + esc(x.to) + '" onchange="hSet(' + k + ',\'to\',this.value)">'
+              : '<span class="muted">' + esc(T('dayOff')) + '</span>') + '</div>';
+    }).join('') +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sec sm" onclick="hCopy()">' + esc(T('hoursCopy')) + '</button><button class="btn sec sm" onclick="h24()">' + esc(T('hours24')) + '</button></div>' +
+      '<div class="xhint">' + esc(T('hoursHint')) + '</div></div>';
+    return h;
+  }
+  function myTz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } }
+  function hToggle(on) {
+    if (on) MENU.info.hours = { tz: myTz(), d: [0, 1, 2, 3, 4, 5, 6].map(() => ({ on: true, from: '09:00', to: '00:00' })) };
+    else delete MENU.info.hours;
+    setDirty(true); renderInfo();
+  }
+  function hSet(k, f, v) {
+    const H = MENU.info.hours; if (!H) return;
+    if (f !== 'on' && !/^\d{2}:\d{2}$/.test(v)) return;
+    H.d[k][f] = v; H.tz = myTz() || H.tz;
+    setDirty(true);
+    if (f === 'on') renderInfo();
+  }
+  function hCopy() {
+    const H = MENU.info.hours; if (!H) return;
+    const s = H.d[6];
+    H.d = H.d.map(() => ({ on: true, from: s.from, to: s.to }));
+    setDirty(true); renderInfo();
+  }
+  function h24() {
+    const H = MENU.info.hours; if (!H) return;
+    H.d = H.d.map(() => ({ on: true, from: '00:00', to: '00:00' }));
+    setDirty(true); renderInfo();
   }
 
   function theme() {
@@ -1043,7 +1108,7 @@
         '<div class="item' + (it.available === false ? ' off' : '') + '">' +
           (it.image ? '<img src="' + imgUrl(it.image, 120) + '">' : '<div class="thumb"></div>') +
           '<div class="t"><b>' + (it.featured ? '⭐ ' : '') + esc(loc(it, 'name') || T('noName')) + '</b>' +
-          '<span class="muted">' + esc(it.price) + ' ' + esc(cur) + (it.available === false ? ' · ' + esc(T('soldOut')) : '') + '</span></div>' +
+          '<span class="muted">' + esc(priceTxt(it)) + ' ' + esc(cur) + (Number(it.disc) > 0 ? ' · 🔥 ' + esc(it.disc) + '%' : '') + (it.available === false ? ' · ' + esc(T('soldOut')) : '') + '</span></div>' +
           '<button class="btn sec sm" onclick="move(MENU.sections[' + si + '].items,' + ii + ',-1)"' + (ii === 0 ? ' disabled' : '') + '>⬆</button>' +
           '<button class="btn sec sm" onclick="move(MENU.sections[' + si + '].items,' + ii + ',1)"' + (ii === s.items.length - 1 ? ' disabled' : '') + '>⬇</button>' +
           '<button class="btn sm" onclick="editItem(' + si + ',' + ii + ')">✏️</button>' +
@@ -1086,13 +1151,65 @@
 
   function grab() {
     if (!EDIT) return;
-    ['nameAr', 'nameEn', 'descAr', 'descEn', 'price', 'calories'].forEach(k => { const el = $('m-' + k); if (el) EDIT.it[k] = el.value; });
+    ['nameAr', 'nameEn', 'descAr', 'descEn', 'price', 'calories', 'disc', 'discTo'].forEach(k => { const el = $('m-' + k); if (el) EDIT.it[k] = el.value; });
     const a = $('m-available'); if (a) EDIT.it.available = a.checked;
     const f = $('m-featured'); if (f) EDIT.it.featured = f.checked;
   }
 
+  function priceTxt(it) {
+    const ps = (Array.isArray(it.sizes) ? it.sizes : []).map(z => Number(z.price)).filter(n => !isNaN(n));
+    if (!ps.length) return it.price;
+    const a = Math.min.apply(null, ps), b = Math.max.apply(null, ps);
+    return a === b ? String(a) : a + ' – ' + b;
+  }
+
+  function xBox(list, title, ph, add, hint) {
+    const arr = EDIT.it[list] || [];
+    return '<div class="xbox"><b>' + esc(T(title)) + '</b>' +
+      arr.map((z, i) => '<div class="xrow">' +
+        '<input dir="auto" placeholder="' + esc(T(ph)) + '" value="' + esc(loc(z, 'name')) + '" oninput="xSet(\'' + list + '\',' + i + ',\'name\',this.value)">' +
+        '<input class="p" dir="ltr" inputmode="decimal" placeholder="' + esc(T('szPrice')) + '" value="' + esc(z.price) + '" oninput="xSet(\'' + list + '\',' + i + ',\'price\',this.value)">' +
+        '<button class="btn bad sm" onclick="xDel(\'' + list + '\',' + i + ')">✕</button></div>').join('') +
+      '<button class="btn sec sm" style="width:100%;border-style:dashed" onclick="xAdd(\'' + list + '\')">' + esc(T(add)) + '</button>' +
+      '<div class="xhint">' + esc(T(hint)) + '</div></div>';
+  }
+
+  function xSet(list, i, k, v) {
+    const z = EDIT && EDIT.it[list] && EDIT.it[list][i];
+    if (!z) return;
+    if (k === 'price') z.price = v;
+    else { z[L === 'en' ? 'nameEn' : 'nameAr'] = v; z[L === 'en' ? 'nameAr' : 'nameEn'] = ''; }
+  }
+
+  function xAdd(list) {
+    grab();
+    EDIT.it[list] = (EDIT.it[list] || []).concat([{ nameAr: '', nameEn: '', price: '' }]);
+    renderModal();
+    const rows = document.querySelectorAll('#modal .xbox')[list === 'sizes' ? 0 : 1].querySelectorAll('.xrow input:not(.p)');
+    if (rows.length) rows[rows.length - 1].focus();
+  }
+
+  function xDel(list, i) {
+    grab();
+    EDIT.it[list].splice(i, 1);
+    renderModal();
+  }
+
+  function cleanList(arr, needPrice) {
+    const out = [];
+    for (const z of (Array.isArray(arr) ? arr : [])) {
+      const a = String(z.nameAr || '').trim(), e = String(z.nameEn || '').trim(), p = num(z.price);
+      if (!a && !e && !p) continue;
+      if (!a && !e) return null;
+      if (needPrice && !p) return null;
+      out.push({ nameAr: a, nameEn: e, price: p || '0' });
+    }
+    return out;
+  }
+
   function renderModal() {
     const it = EDIT.it;
+    const sz = it.sizes || [];
     $('modal').innerHTML = '<div class="card">' +
       '<h2>' + esc(T(EDIT.ii < 0 ? 'itemNew' : 'itemEdit')) + '</h2>' +
       '<div class="imgbox">' + (it.image ? '<img src="' + imgUrl(it.image, 200) + '">' : '<div class="thumb"></div>') +
@@ -1104,8 +1221,14 @@
       '<div><label>' + esc(T('m_nameEn')) + '</label><input id="m-nameEn" dir="ltr" value="' + esc(it.nameEn) + '" onchange="autoTr(\'name\',\'en\')"></div></div>' +
       '<label>' + esc(T('m_descAr')) + '</label><textarea id="m-descAr" dir="rtl" onchange="autoTr(\'desc\',\'ar\')">' + esc(it.descAr) + '</textarea>' +
       '<label>' + esc(T('m_descEn')) + '</label><textarea id="m-descEn" dir="ltr" onchange="autoTr(\'desc\',\'en\')">' + esc(it.descEn) + '</textarea>' +
-      '<div class="row"><div><label>' + esc(T('m_price')) + '</label><input id="m-price" inputmode="decimal" dir="ltr" value="' + esc(it.price) + '"></div>' +
+      '<div class="row">' + (sz.length ? '<div><label>' + esc(T('m_price')) + '</label><div class="xhint">' + esc(T('szPriceFrom')) + '</div></div>' : '<div><label>' + esc(T('m_price')) + '</label><input id="m-price" inputmode="decimal" dir="ltr" value="' + esc(it.price) + '"></div>') +
       '<div><label>' + esc(T('m_cal')) + '</label><input id="m-calories" inputmode="numeric" dir="ltr" value="' + esc(it.calories) + '"></div></div>' +
+      xBox('sizes', 'm_sizes', 'szName', 'szAdd', 'szHint') +
+      xBox('addons', 'm_addons', 'adName', 'adAdd', 'adHint') +
+      '<div class="xbox"><b>' + esc(T('m_disc')) + '</b><div class="row">' +
+        '<div><label>' + esc(T('discPct')) + '</label><input id="m-disc" inputmode="numeric" dir="ltr" placeholder="20" value="' + esc(it.disc || '') + '"></div>' +
+        '<div><label>' + esc(T('discTo')) + '</label><input id="m-discTo" type="date" dir="ltr" value="' + esc(it.discTo || '') + '"></div></div>' +
+        '<div class="xhint">' + esc(T('discHint')) + '</div></div>' +
       '<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px">' +
         '<input type="checkbox" id="m-available" style="width:auto"' + (it.available !== false ? ' checked' : '') + '> ' + esc(T('m_avail')) + '</label>' +
       '<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px">' +
@@ -1175,7 +1298,21 @@
     it.descAr = it.descAr.trim(); it.descEn = it.descEn.trim();
     it.price = num(it.price); it.calories = num(it.calories).replace(/\./g, '');
     if (!it.nameAr && !it.nameEn) return toast(T('needName'));
+    const sizes = cleanList(it.sizes, true), addons = cleanList(it.addons, false);
+    if (!sizes) return toast(T('szBad'));
+    if (!addons) return toast(T('adBad'));
+    if (sizes.length) { it.sizes = sizes; it.price = String(Math.min.apply(null, sizes.map(z => Number(z.price)))); } else delete it.sizes;
+    if (addons.length) it.addons = addons; else delete it.addons;
     if (!it.price) return toast(T('needPrice'));
+    const dsc = num(it.disc).replace(/\..*$/, '');
+    if (dsc) {
+      if (Number(dsc) < 1 || Number(dsc) > 90) return toast(T('discBad'));
+      it.disc = dsc;
+      const td = new Date(), z2 = n => String(n).padStart(2, '0'), today = td.getFullYear() + '-' + z2(td.getMonth() + 1) + '-' + z2(td.getDate());
+      if (it.discTo && !/^\d{4}-\d{2}-\d{2}$/.test(it.discTo)) it.discTo = '';
+      if (it.discTo && it.discTo < today) return toast(T('discPast'));
+      if (!it.discTo) delete it.discTo;
+    } else { delete it.disc; delete it.discTo; }
     const items = MENU.sections[EDIT.si].items;
     if (EDIT.ii < 0) items.push(it); else items[EDIT.ii] = it;
     closeModal(); setDirty(true); renderSections();
