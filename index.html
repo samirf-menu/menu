@@ -41,6 +41,25 @@
   .off img, .off .price, .off .t > b, .off .t > p { opacity:.45; }
   .off .badge { background:var(--ink); color:var(--bg); }
   .badge { font-size:11px; background:var(--line); border-radius:6px; padding:2px 6px; margin-inline-start:6px; }
+  .badge.disc { background:#dc2626; color:#fff; font-weight:bold; }
+  .badge, .price, .old, .sizes b { unicode-bidi:isolate; display:inline-block; }
+  .addons i { unicode-bidi:isolate; direction:ltr; display:inline-block; }
+  .old { text-decoration:line-through; color:var(--muted); font-size:12px; margin-inline-start:6px; font-weight:normal; }
+  .sizes { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .sizes span { border:1px solid var(--line); border-radius:8px; padding:2px 8px; font-size:12px; background:var(--bg); }
+  .sizes span b { color:var(--acc); font-size:12px; }
+  .addons { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.7; }
+  .addons i { font-style:normal; color:var(--acc); font-weight:bold; }
+  .until { font-size:11px; color:#dc2626; margin-top:4px; }
+  .tabs a.hot { background:#fee2e2; border-color:#fca5a5; color:#b91c1c; font-weight:bold; }
+  .tabs a.hot.on { background:#dc2626; border-color:#dc2626; color:#fff; }
+  .hours { display:inline-block; margin:8px 0 2px; border-radius:999px; padding:4px 14px; font-size:13px; font-weight:bold; border:0; font-family:inherit; cursor:pointer; }
+  .hours.op { background:#dcfce7; color:#166534; }
+  .hours.cl { background:#fee2e2; color:#991b1b; }
+  .week { display:none; max-width:300px; margin:8px auto 0; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; font-size:13px; text-align:start; }
+  .week.open { display:block; }
+  .week div { display:flex; justify-content:space-between; gap:10px; padding:3px 0; }
+  .week div.today { font-weight:bold; color:var(--acc); }
   .empty { text-align:center; color:var(--muted); padding:60px 20px; white-space:pre-line; }
   .spin { display:inline-block; width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--acc); border-radius:50%; animation:sp .8s linear infinite; }
   @keyframes sp { to { transform:rotate(360deg); } }
@@ -87,8 +106,18 @@
   let D = null;
   let L = 'ar';
   const T = {
-    ar: { empty:'المنيو لسه بيتجهز.', off:'غير متاح', cal:'سعرة', call:'📞 اتصال', wa:'💬 واتساب', map:'📍 اللوكيشن', lang:'English' },
-    en: { empty:'Menu coming soon.', off:'Unavailable', cal:'kcal', call:'📞 Call', wa:'💬 WhatsApp', map:'📍 Location', lang:'عربي' }
+    ar: { empty:'المنيو لسه بيتجهز.', off:'غير متاح', cal:'سعرة', call:'📞 اتصال', wa:'💬 واتساب', map:'📍 اللوكيشن', lang:'English',
+          offers:'🔥 العروض', disc:'خصم {n}٪', until:'⏰ العرض لحد {d}', addons:'➕ إضافات:',
+          open:'🟢 مفتوح دلوقتي', open24:'🟢 مفتوح ٢٤ ساعة', closesAt:'بيقفل {t}', closed:'🔴 مقفول دلوقتي', opensAt:'بيفتح {t}', opensDay:'بيفتح {d} {t}',
+          tomorrow:'بكرة', dayOff:'إجازة', allDay:'٢٤ ساعة',
+          days:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],
+          months:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'] },
+    en: { empty:'Menu coming soon.', off:'Unavailable', cal:'kcal', call:'📞 Call', wa:'💬 WhatsApp', map:'📍 Location', lang:'عربي',
+          offers:'🔥 Offers', disc:'{n}% OFF', until:'⏰ Offer ends {d}', addons:'➕ Add-ons:',
+          open:'🟢 Open now', open24:'🟢 Open 24 hours', closesAt:'closes {t}', closed:'🔴 Closed now', opensAt:'opens {t}', opensDay:'opens {d} {t}',
+          tomorrow:'tomorrow', dayOff:'Closed', allDay:'24 hours',
+          days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+          months:['January','February','March','April','May','June','July','August','September','October','November','December'] }
   };
   const app = document.getElementById('app');
 
@@ -102,6 +131,87 @@
     const s = Number(p).toLocaleString('en-US', { maximumFractionDigits: 2 });
     const cu = D.cur || {};
     return L === 'ar' ? s + ' ' + (cu.ar || '') : (cu.en || '') + ' ' + s;
+  }
+  function fill(s, v) { return String(s).replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k] : m); }
+  function nowIn(tz) {
+    try {
+      const p = {};
+      new Intl.DateTimeFormat('en-US', { timeZone: tz || undefined, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' })
+        .formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+      return { ymd: p.year + '-' + p.month + '-' + p.day, wd: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday), min: (Number(p.hour) % 24) * 60 + Number(p.minute) };
+    } catch (e) {
+      const d = new Date(), z = n => String(n).padStart(2, '0');
+      return { ymd: d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()), wd: d.getDay(), min: d.getHours() * 60 + d.getMinutes() };
+    }
+  }
+  function num(v) { const n = Number(v); return v === '' || v == null || isNaN(n) ? null : n; }
+  function discOf(it, today) {
+    const n = num(it.disc);
+    if (!n || n <= 0 || n >= 100) return 0;
+    if (it.discTo && /^\d{4}-\d{2}-\d{2}$/.test(it.discTo) && it.discTo < today) return 0;
+    return n;
+  }
+  function after(p, d) { const n = num(p); if (n == null) return null; return d ? Math.round(n * (100 - d)) / 100 : n; }
+  function sizesOf(it) { return (Array.isArray(it.sizes) ? it.sizes : []).filter(z => z && num(z.price) != null && (z.nameAr || z.nameEn)); }
+  function addonsOf(it) { return (Array.isArray(it.addons) ? it.addons : []).filter(a => a && (a.nameAr || a.nameEn)); }
+  function minPrice(it, d) {
+    const zs = sizesOf(it);
+    if (zs.length) return Math.min.apply(null, zs.map(z => after(z.price, d)));
+    return after(it.price, d);
+  }
+  function fmtDate(ymd) {
+    const m = String(ymd).split('-').map(Number);
+    return L === 'ar' ? m[2] + ' ' + T.ar.months[m[1] - 1] : T.en.months[m[1] - 1] + ' ' + m[2];
+  }
+  function tm(hm) {
+    const p = String(hm || '0:0').split(':').map(Number), h = p[0] % 24, mm = p[1] || 0;
+    const h12 = h % 12 || 12, mStr = mm ? ':' + String(mm).padStart(2, '0') : '';
+    if (L === 'en') return h12 + mStr + (h < 12 ? ' AM' : ' PM');
+    const w = h < 5 ? 'بالليل' : h < 12 ? 'الصبح' : h < 15 ? 'الضهر' : h < 18 ? 'العصر' : 'بالليل';
+    return h12 + mStr + ' ' + w;
+  }
+  function mins(hm) { const p = String(hm || '').split(':').map(Number); return isNaN(p[0]) ? null : p[0] * 60 + (p[1] || 0); }
+  function hoursState(H) {
+    if (!H || !Array.isArray(H.d) || H.d.length !== 7 || !H.d.some(x => x && x.on)) return null;
+    const n = nowIn(H.tz), d = H.d;
+    const span = k => { const x = d[(k + 7) % 7]; if (!x || !x.on) return null; const f = mins(x.from), t = mins(x.to); if (f == null || t == null) return null; return { f, t, all: f === t, x }; };
+    const td = span(n.wd), yd = span(n.wd - 1);
+    if (td && td.all) return { open: true, label: T[L].open24 };
+    if (td && n.min >= td.f && (td.t > td.f ? n.min < td.t : true)) return { open: true, label: T[L].open + ' · ' + fill(T[L].closesAt, { t: tm(td.x.to) }) };
+    if (yd && !yd.all && yd.t < yd.f && n.min < yd.t) return { open: true, label: T[L].open + ' · ' + fill(T[L].closesAt, { t: tm(yd.x.to) }) };
+    if (td && n.min < td.f) return { open: false, label: T[L].closed + ' · ' + fill(T[L].opensAt, { t: tm(td.x.from) }) };
+    for (let k = 1; k <= 7; k++) {
+      const sp = span(n.wd + k);
+      if (sp) return { open: false, label: T[L].closed + ' · ' + fill(T[L].opensDay, { d: k === 1 ? T[L].tomorrow : T[L].days[(n.wd + k) % 7], t: tm(sp.x.from) }) };
+    }
+    return { open: false, label: T[L].closed };
+  }
+  function weekHtml(H) {
+    const n = nowIn(H.tz);
+    return [6, 0, 1, 2, 3, 4, 5].map(k => {
+      const x = H.d[k] || {};
+      const v = !x.on ? T[L].dayOff : x.from === x.to ? T[L].allDay : tm(x.from) + ' – ' + tm(x.to);
+      return '<div' + (k === n.wd ? ' class="today"' : '') + '><span>' + esc(T[L].days[k]) + '</span><span>' + esc(v) + '</span></div>';
+    }).join('');
+  }
+  function itemHtml(it, id, today) {
+    const d = pick(it, 'desc'), off = it.available === false, dc = discOf(it, today);
+    const zs = sizesOf(it), ads = addonsOf(it);
+    let pr;
+    if (zs.length) {
+      pr = '<div class="sizes">' + zs.map(z => '<span>' + esc(pick(z, 'name')) + ' <b>' + esc(price(after(z.price, dc))) + '</b></span>').join('') + '</div>';
+    } else {
+      pr = '<span class="price">' + esc(price(after(it.price, dc))) + (dc ? '<span class="old">' + esc(price(it.price)) + '</span>' : '') + '</span>';
+    }
+    const cal = it.calories ? '<span class="cal">🔥 ' + esc(it.calories) + ' ' + T[L].cal + '</span>' : '';
+    return '<div class="item' + (off ? ' off' : '') + '"' + (id ? ' id="' + id + '"' : '') + '>' +
+      (it.image ? '<img loading="lazy" src="' + img(it.image, 300) + '" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'' + img2(it.image, 300) + '\'}else{this.remove()}">' : '') +
+      '<div class="t"><b>' + esc(pick(it, 'name')) + '</b>' + (dc ? '<span class="badge disc">' + esc(fill(T[L].disc, { n: dc })) + '</span>' : '') + (off ? '<span class="badge">' + T[L].off + '</span>' : '') +
+      (d ? '<p>' + esc(d) + '</p>' : '') +
+      (zs.length ? pr + (cal ? '<div class="meta">' + cal + '</div>' : '') : '<div class="meta">' + pr + cal + '</div>') +
+      (ads.length ? '<div class="addons">' + T[L].addons + ' ' + ads.map(a => esc(pick(a, 'name')) + (num(a.price) ? ' <i>+' + esc(Number(a.price).toLocaleString('en-US')) + '</i>' : '')).join(' · ') + '</div>' : '') +
+      (dc && it.discTo ? '<div class="until">' + esc(fill(T[L].until, { d: fmtDate(it.discTo) })) + '</div>' : '') +
+      '</div></div>';
   }
 
   function intl(p) {
@@ -178,32 +288,40 @@
          (i.logo ? '<div class="logo" style="background-image:url(\'' + img(i.logo, 300) + '\')"></div>' : '<div class="logo">🍽️</div>') +
          '<h1>' + esc(pick(i, 'name')) + '</h1>' +
          (pick(i, 'address') ? '<div class="addr">' + esc(pick(i, 'address')) + '</div>' : '') +
+         hoursBlock(i.hours) +
          '<div class="chips">' + chips(i) + '</div></div>';
 
     if (!secs.length) { app.innerHTML = h + '<div class="empty">' + T[L].empty + '</div>'; return; }
 
-    h += '<nav class="tabs" id="tabs">' + secs.map((s, k) =>
+    const today = nowIn(i.hours && i.hours.tz).ymd;
+    const offers = [];
+    secs.forEach(s => s.items.forEach(it => { if (discOf(it, today) && it.available !== false) offers.push(it); }));
+    const hasOff = offers.length > 0;
+    h += '<nav class="tabs" id="tabs">' + (hasOff ? '<a class="hot" href="#sOff" target="_self" onclick="go(event,\'Off\')">' + T[L].offers + '</a>' : '') + secs.map((s, k) =>
       '<a href="#s' + k + '" target="_self" onclick="go(event,' + k + ')">' + esc(pick(s, 'name')) + '</a>').join('') + '</nav><main>';
 
+    if (hasOff) {
+      h += '<h2 id="sOff">' + T[L].offers + '</h2>';
+      offers.forEach(it => { h += itemHtml(it, '', today); });
+    }
     window.AI_ITEMS = [];
     secs.forEach((s, k) => {
       h += '<h2 id="s' + k + '">' + esc(pick(s, 'name')) + '</h2>';
       s.items.forEach((it, j) => {
-        const d = pick(it, 'desc');
-        const off = it.available === false;
-        window.AI_ITEMS.push({ id: 'it' + k + '_' + j, it, sec: s });
-        h += '<div class="item' + (off ? ' off' : '') + '" id="it' + k + '_' + j + '">' +
-             (it.image ? '<img loading="lazy" src="' + img(it.image, 300) + '" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'' + img2(it.image, 300) + '\'}else{this.remove()}">' : '') +
-             '<div class="t"><b>' + esc(pick(it, 'name')) + '</b>' + (off ? '<span class="badge">' + T[L].off + '</span>' : '') +
-             (d ? '<p>' + esc(d) + '</p>' : '') +
-             '<div class="meta"><span class="price">' + esc(price(it.price)) + '</span>' +
-             (it.calories ? '<span class="cal">🔥 ' + esc(it.calories) + ' ' + T[L].cal + '</span>' : '') +
-             '</div></div></div>';
+        window.AI_ITEMS.push({ id: 'it' + k + '_' + j, it: Object.assign({}, it, { price: minPrice(it, discOf(it, today)) }), sec: s });
+        h += itemHtml(it, 'it' + k + '_' + j, today);
       });
     });
     app.innerHTML = h + '</main>';
     spy();
     if (window.aiReady) window.aiReady();
+  }
+
+  function hoursBlock(H) {
+    const st = hoursState(H);
+    if (!st) return '';
+    return '<div><button type="button" class="hours ' + (st.open ? 'op' : 'cl') + '" onclick="document.getElementById(\'week\').classList.toggle(\'open\')">' + esc(st.label) + ' ▾</button></div>' +
+      '<div class="week" id="week">' + weekHtml(H) + '</div>';
   }
 
   function go(e, k) {
