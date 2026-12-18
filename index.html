@@ -159,6 +159,12 @@
     document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
     applyTheme((D.info || {}).theme);
     if (!D.ok) {
+      if (D.code === 'trial') {
+        const wa = 'https://wa.me/' + String(D.wa || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(D.waText || '');
+        app.innerHTML = '<div class="empty">⏰<br><br>' + esc(D.msg) +
+          '<br><br><a href="' + esc(wa) + '" target="_blank" rel="noopener" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;padding:10px 22px;border-radius:999px;font-weight:bold">💬 واتساب / WhatsApp</a></div>';
+        return;
+      }
       app.innerHTML = '<div class="empty">🍽️<br><br>' + esc(D.msg || 'حصلت مشكلة. / Something went wrong.') +
         '<br><br><button class="chip" style="cursor:pointer;font:inherit" onclick="load()">جرّب تاني / Try again</button></div>';
       return;
@@ -242,7 +248,7 @@
       .then(d => {
         clearTimeout(t);
         d = d || { ok: false, msg: 'حصلت مشكلة. / Something went wrong.' };
-        if (shown && !d.ok && !/مش موجود|متوقف/.test(d.msg || '')) return;
+        if (shown && !d.ok && !d.code && !/مش موجود|متوقف/.test(d.msg || '')) return;
         try { if (d.ok) localStorage.setItem(LK, JSON.stringify(d)); else localStorage.removeItem(LK); } catch (e) {}
         const same = shown && JSON.stringify(d) === JSON.stringify(D);
         D = d;
