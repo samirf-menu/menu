@@ -73,6 +73,9 @@
   .credit a { color:var(--muted); text-decoration:none; font-weight:bold; letter-spacing:.5px; }
   .dial { flex:none; display:flex; align-items:center; padding:0 12px; background:#f4f4f5; border:1px solid var(--line); border-radius:8px; font-weight:bold; direction:ltr; }
   .notice { background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:12px; margin-top:14px; line-height:1.8; font-size:14px; }
+  .mg-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; margin:6px 0; font-size:14px; }
+  .mg-row span { direction:ltr; word-break:break-all; }
+  .role-note { margin-top:10px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; border-radius:8px; padding:8px 10px; font-size:13px; }
   .linkbox { direction:ltr; word-break:break-all; background:#f9fafb; border:1px dashed var(--line); padding:8px; border-radius:8px; font-size:13px; margin:6px 0 10px; }
   .dlg { position:fixed; inset:0; z-index:30; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:16px; animation:fadeIn .15s ease; }
   .dlg-box { width:100%; max-width:400px; background:#fff; border-radius:18px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.3); animation:popIn .18s ease; }
@@ -193,6 +196,15 @@
     <p><button class="btn" onclick="changePin()" data-t="save"></button> <button class="btn sec" onclick="show('v-dash')" data-t="back"></button></p>
     <p><a href="#" target="_self" onclick="forgotFromChange();return false" class="muted" data-t="forgot"></a></p>
   </div>
+  <div id="v-mgrs" class="card hide">
+    <h2 data-t="mgT"></h2>
+    <p class="muted" data-t="mgB"></p>
+    <p class="role-note" style="background:#fff7ed;border-color:#fdba74;color:#9a3412" data-t="mgWarn"></p>
+    <div id="mg-list"></div>
+    <label data-t="mgEmail"></label>
+    <input id="mg-in" type="email" dir="ltr" autocomplete="off" placeholder="manager@gmail.com">
+    <p><button class="btn" id="mg-add" onclick="addMgr()" data-t="mgAdd"></button> <button class="btn sec" onclick="show('v-dash')" data-t="back"></button></p>
+  </div>
   <div id="v-dash" class="hide">
     <div class="card">
       <h2 id="d-title"></h2>
@@ -203,7 +215,9 @@
         <a class="btn sec sm" id="d-pdf" target="_blank" data-t="sticker"></a>
         <button class="btn sec sm" onclick="copyLink()" data-t="copy"></button>
         <button class="btn sec sm" onclick="show('v-pinchange')" data-t="changePin"></button>
+        <button class="btn sec sm hide" id="d-mgrs" onclick="openMgrs()" data-t="mgBtn"></button>
       </div>
+      <div class="role-note hide" id="d-role"></div>
     </div>
     <div class="tabs">
       <button class="btn" id="tab-menu" onclick="tab('menu')" data-t="tabMenu"></button>
@@ -249,7 +263,7 @@
       pinT: 'اكتب الرقم السري 🔒', enter: 'دخول', forgot: 'نسيت الرقم السري؟',
       pcT: 'تغيير الرقم السري', pcCur: 'الرقم الحالي', pcNew: 'الرقم الجديد', pcNew2: 'اكتب الجديد تاني',
       pin6: '⚠️ الرقم السري لازم يكون ٦ أرقام', pinMismatch: '⚠️ الرقمين مش زي بعض', pinNewMismatch: '⚠️ الرقمين الجداد مش زي بعض', pinChanged: '✅ الرقم السري اتغيّر',
-      linkLbl: 'لينك المنيو بتاعك (ثابت):', openMenu: '🍽️ افتح المنيو', sticker: '📄 ستيكر الباركود PDF', copy: '📋 انسخ اللينك', changePin: '🔒 تغيير الرقم السري',
+      linkLbl: 'لينك المنيو بتاعك (ثابت):', openMenu: '🍽️ افتح المنيو', sticker: '📄 ستيكر الباركود PDF', copy: '📋 انسخ اللينك', changePin: '🔒 تغيير الرقم السري', mgBtn: '👥 المديرين', mgT: '👥 المديرين', mgB: 'ليه تضيف مدير؟ لو عندك مدير أو موظف بيظبط المنيو بدالك، يقدر يدخل لوحة التحكم بإيميله هو، من غير ما تديله إيميلك أو رقمك السري. وكل مدير بيعمل رقم سري خاص بيه. أقصى عدد ٣.', mgWarn: '⚠️ ضيف حد انت واثق فيه بس، لأن المدير يقدر يضيف ويعدّل ويمسح الأقسام والأصناف والأسعار والصور وبيانات المحل.', mgEmail: 'إيميل المدير (جيميل):', mgAdd: '➕ إضافة', mgNone: 'مفيش مديرين لسه.', mgBad: 'اكتب إيميل صحيح.', mgAdded: '✅ اتضاف. ابعتله لينك التسجيل ويدخل بإيميله.', mgDelQ: 'تشيل المدير ده؟', mgDelB: 'مش هيقدر يدخل لوحة التحكم تاني.', mgRole: 'انت داخل كمدير لمنيو «{name}». صاحب المنيو هو اللي بيضيف ويشيل المديرين.',
       tabMenu: 'الأقسام والأصناف', tabInfo: 'بيانات المحل', addSection: '➕ قسم جديد', saveAll: '💾 حفظ التعديلات',
       unsaved: '⚠️ فيه تعديلات مش محفوظة', allSaved: 'كل التعديلات محفوظة ✓', saving: 'جاري الترجمة والحفظ…', savedToast: '✅ اتحفظ، والتعديلات ظهرت في المنيو',
       copied: '✅ اتنسخ', copyManual: 'انسخه من الخانة',
@@ -302,7 +316,7 @@
       pinT: 'Enter your PIN 🔒', enter: 'Log in', forgot: 'Forgot your PIN?',
       pcT: 'Change PIN', pcCur: 'Current PIN', pcNew: 'New PIN', pcNew2: 'Enter the new PIN again',
       pin6: '⚠️ PIN must be 6 digits', pinMismatch: '⚠️ The two PINs don\'t match', pinNewMismatch: '⚠️ The new PINs don\'t match', pinChanged: '✅ PIN changed',
-      linkLbl: 'Your menu link (permanent):', openMenu: '🍽️ Open menu', sticker: '📄 QR sticker PDF', copy: '📋 Copy link', changePin: '🔒 Change PIN',
+      linkLbl: 'Your menu link (permanent):', openMenu: '🍽️ Open menu', sticker: '📄 QR sticker PDF', copy: '📋 Copy link', changePin: '🔒 Change PIN', mgBtn: '👥 Managers', mgT: '👥 Managers', mgB: 'Why add a manager? If a manager or staff member updates the menu for you, they can sign in to the dashboard with their own email, without your email or PIN. Each manager creates their own PIN. Up to 3.', mgWarn: '⚠️ Only add someone you trust: a manager can add, edit and delete sections, items, prices, photos and business info.', mgEmail: 'Manager\'s email (Gmail):', mgAdd: '➕ Add', mgNone: 'No managers yet.', mgBad: 'Enter a valid email.', mgAdded: '✅ Added. Send them the sign-up link to sign in with their email.', mgDelQ: 'Remove this manager?', mgDelB: 'They won\'t be able to open the dashboard anymore.', mgRole: 'You\'re signed in as a manager of «{name}». Only the owner can add or remove managers.',
       tabMenu: 'Sections & items', tabInfo: 'Business info', addSection: '➕ New section', saveAll: '💾 Save changes',
       unsaved: '⚠️ You have unsaved changes', allSaved: 'All changes saved ✓', saving: 'Translating and saving…', savedToast: '✅ Saved. Your changes are live on the menu',
       copied: '✅ Copied', copyManual: 'Copy it from the box',
@@ -364,7 +378,7 @@
   const T = (k, v) => { let s = (STR[L][k] != null ? STR[L][k] : STR.ar[k]) || k; if (v) s = s.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)); return s; };
 
   const TYPES = [['مطعم', 'Restaurant'], ['كافيه', 'Cafe'], ['محل حلويات', 'Dessert shop'], ['عصائر', 'Juice bar'], ['مخبز', 'Bakery'], ['أخرى', 'Other']];
-  const VIEWS = ['v-signin', 'v-loading', 'v-register', 'v-msg', 'v-pinset', 'v-pin', 'v-pinchange', 'v-dash'];
+  const VIEWS = ['v-signin', 'v-loading', 'v-register', 'v-msg', 'v-pinset', 'v-pin', 'v-pinchange', 'v-mgrs', 'v-dash'];
   const INFO_FIELDS = [['nameAr', 0], ['nameEn', 1], ['phone', 1], ['whatsapp', 1], ['addressAr', 0], ['addressEn', 1], ['mapUrl', 1], ['googleReview', 1],
     ['instagram', 1], ['facebook', 1], ['tiktok', 1], ['snapchat', 1], ['twitter', 1]];
   const THEME_KEYS = ['header', 'bg', 'card', 'text', 'accent'];
@@ -495,7 +509,10 @@
     loadMenu: () => ['loadMenu', {}],
     saveMenu: (json, force) => ['saveMenu', { json, force: force === true }],
     uploadImage: (b64, mime, name) => ['uploadImage', { b64, mime, name }],
-    translate: (text, from, to) => ['translate', { text, from, to }]
+    translate: (text, from, to) => ['translate', { text, from, to }],
+    listManagers: () => ['listManagers', {}],
+    addManager: e => ['addManager', { email: String(e) }],
+    removeManager: e => ['removeManager', { email: String(e) }]
   };
   async function run(fn, ...args) {
     const [action, data] = ACTIONS[fn](...args);
@@ -560,7 +577,8 @@
     applyStatic();
     if (curView === 'v-register') fillRegister(true);
     if (curView === 'v-msg' && lastMsg) renderMsg();
-    if (MENU) { $('d-title').textContent = loc(MENU.info, 'name') || ST.bizAr; renderInfo(); renderSections(); setDirty(dirty, false); }
+    if (MENU) { $('d-title').textContent = loc(MENU.info, 'name') || ST.bizAr; renderInfo(); renderSections(); setDirty(dirty, false); roleUi(); }
+    if (curView === 'v-mgrs') renderMgrs(MGRS);
     if (EDIT) { grab(); renderModal(); }
     if (window.helpLang) window.helpLang();
   }
@@ -777,7 +795,43 @@
     $('d-open').href = ST.menuUrl;
     if (ST.pdfUrl) $('d-pdf').href = ST.pdfUrl; else $('d-pdf').classList.add('hide');
     renderInfo(); renderSections(); setDirty(false); tab('menu');
+    roleUi();
     show('v-dash');
+  }
+  function roleUi() {
+    const mgr = ST && ST.role === 'manager';
+    $('d-mgrs').classList.toggle('hide', mgr);
+    $('d-role').classList.toggle('hide', !mgr);
+    if (mgr) $('d-role').textContent = T('mgRole', { name: (MENU && loc(MENU.info, 'name')) || ST.bizAr || '' });
+  }
+  let MGRS = [];
+  function renderMgrs(list) {
+    MGRS = list || [];
+    $('mg-list').innerHTML = MGRS.length
+      ? MGRS.map((m, i) => '<div class="mg-row"><span>' + esc(m) + '</span><button class="btn bad sm" onclick="delMgr(' + i + ')">' + esc(T('del')) + '</button></div>').join('')
+      : '<p class="muted">' + esc(T('mgNone')) + '</p>';
+    const full = MGRS.length >= 3;
+    $('mg-in').disabled = full; $('mg-add').disabled = full;
+  }
+  async function openMgrs() {
+    busy(true, 'busyWork');
+    try { const r = await run('listManagers'); busy(false); renderMgrs(r.managers); $('mg-in').value = ''; show('v-mgrs'); }
+    catch (e) { busy(false); err(e); }
+  }
+  async function addMgr() {
+    const e = $('mg-in').value.replace(/[\u200e\u200f\s]/g, '').toLowerCase();
+    if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(e)) return toast(T('mgBad'));
+    busy(true, 'busyWork');
+    try { const r = await run('addManager', e); busy(false); $('mg-in').value = ''; renderMgrs(r.managers); toast(T('mgAdded')); }
+    catch (x) { busy(false); err(x); }
+  }
+  async function delMgr(i) {
+    const e = MGRS[i];
+    if (!e) return;
+    if (!(await dlg({ title: T('mgDelQ'), html: '<p style="direction:ltr">' + esc(e) + '</p><p class="muted">' + esc(T('mgDelB')) + '</p>', ok: T('del'), danger: true, icon: '🗑️' }))) return;
+    busy(true, 'busyWork');
+    try { const r = await run('removeManager', e); busy(false); renderMgrs(r.managers); }
+    catch (x) { busy(false); err(x); }
   }
 
   function tab(t) {
@@ -1164,6 +1218,7 @@
     addSec: [{ ar: '➕ اعمل قسم جديد', en: '➕ Add a new section' }, () => { goDash('menu'); addSection(); }],
     save: [{ ar: '💾 احفظ دلوقتي', en: '💾 Save now' }, () => dirty && save()],
     pin: [{ ar: '🔒 غيّر الرقم السري', en: '🔒 Change PIN' }, () => MENU && show('v-pinchange')],
+    mgrs: [{ ar: '👥 افتح المديرين', en: '👥 Open managers' }, () => MENU && ST && ST.role !== 'manager' && openMgrs()],
     forgot: [{ ar: '📧 ابعتلي لينك إعادة التعيين', en: '📧 Send me a reset link' }, () => forgotPin()]
   };
   function goDash(t) { if (!MENU) return; show('v-dash'); tab(t); if (innerWidth < 700) toggle(false); }
@@ -1205,6 +1260,9 @@
     { id: 'suspended', q: { ar: 'المنيو متوقف', en: 'My menu is suspended' }, kw: ['متوقف', 'موقوف', 'اتقفل', 'اتوقف', 'suspended'],
       a: { ar: 'المنيو بتاعك متوقف من إدارة المنصة. رد على أي إيميل جالك من المنصة عشان نحل الموضوع.',
            en: 'Your menu was suspended by the platform. Reply to any email from the platform so we can sort it out.' }, rel: [] },
+    { id: 'managers', q: { ar: 'أضيف مدير يعدّل المنيو', en: 'Add a manager to edit the menu' }, kw: ['مدير', 'المدير', 'موظف', 'شريك', 'حد تاني', 'صلاحية', 'صلاحيات', 'اذن', 'إذن', 'ايميل تاني', 'manager', 'staff', 'partner', 'access', 'permission', 'another email'],
+      a: { ar: '**ليه تضيف مدير؟** لو عندك مدير أو موظف بيظبط المنيو بدالك، يقدر يدخل بإيميله هو **من غير ما تديله إيميلك أو رقمك السري**.\n⚠️ **ضيف حد انت واثق فيه بس**، لأن المدير يقدر يضيف ويعدّل ويمسح الأقسام والأصناف والأسعار والصور وبيانات المحل.\n\n**الخطوات:**\n1) دوس **👥 المديرين** فوق في لوحة التحكم.\n2) اكتب **إيميل الجيميل بتاعه** ودوس **إضافة**.\n3) ابعتله لينك التسجيل، ويدخل **بإيميله هو**، ويعمل رقم سري خاص بيه.\n• أقصى عدد **٣ مديرين**.\n• تقدر تشيله في أي وقت، فيتقفل عليه على طول.',
+           en: '**Why add a manager?** If a manager or staff member updates the menu for you, they can sign in with their own email **without your email or PIN**.\n⚠️ **Only add someone you trust**: a manager can add, edit and delete sections, items, prices, photos and business info.\n\n**Steps:**\n1) Tap **👥 Managers** at the top of the dashboard.\n2) Enter **their Gmail** and tap **Add**.\n3) Send them the sign-up link; they sign in **with their own email** and create their own PIN.\n• Up to **3 managers**.\n• You can remove them any time and they lose access immediately.' }, rel: ['pinwhat'], act: ['mgrs'] },
     { id: 'pinwhat', q: { ar: 'الرقم السري ليه؟', en: 'Why a PIN?' }, kw: ['رقم سري', 'الرقم السري', 'pin', 'بين', '6 ارقام', 'ستة ارقام', 'passcode'],
       a: { ar: 'الرقم السري (٦ أرقام) **حماية زيادة**: حتى لو حد مسك موبايلك والجيميل مفتوح عليه، مش هيقدر يعدّل المنيو من غيره.\n• بيتطلب منك كل ما تدخل (والجلسة بتفضل مفتوحة ٣ ساعات).\n• بيتحفظ متشفّر، ومحدش يقدر يعرفه، ولا حتى إدارة المنصة.\n• بعد ٥ محاولات غلط بيتقفل ١٥ دقيقة.',
            en: 'The 6-digit PIN is **extra protection**: even if someone has your phone with Gmail open, they can\'t edit the menu without it.\n• You enter it each time you log in (sessions last 3 hours).\n• It\'s stored encrypted, nobody can see it, not even the platform.\n• After 5 wrong tries it locks for 15 minutes.' }, rel: ['forgot', 'pinchange'], act: ['pin'] },
