@@ -173,7 +173,7 @@
   <div id="v-msg" class="card center hide">
     <h2 id="msg-title"></h2>
     <p id="msg-body"></p>
-    <div id="msg-actions"></div>
+    <div id="msg-actions" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div>
   </div>
   <div id="v-pinset" class="card hide center">
     <h2 data-t="pinsetT"></h2>
@@ -226,6 +226,7 @@
         <button class="btn sec sm hide" id="d-mgrs" onclick="openMgrs()" data-t="mgBtn"></button>
       </div>
       <div class="role-note hide" id="d-role"></div>
+      <div class="role-note hide" id="d-trial" style="background:#f0fdf4;border-color:#86efac;color:#14532d"><div id="d-trial-t"></div><a class="btn ok sm" id="d-trial-wa" target="_blank" rel="noopener" style="margin-top:8px" data-t="waBtn"></a></div>
     </div>
     <div class="tabs">
       <button class="btn" id="tab-menu" onclick="tab('menu')" data-t="tabMenu"></button>
@@ -266,6 +267,10 @@
       pendingT: 'طلبك قيد المراجعة ⏳', pendingB: 'طلبك رقم #{id} وصل، وهنتواصل معاك بالرسوم وطريقة الدفع.',
       rejectedT: 'طلبك اترفض', rejectedB: 'طلبك رقم #{id} مكانش مقبول. تقدر تقدّم طلب جديد.', newReq: 'قدّم طلب جديد',
       suspT: 'المنيو متوقف', suspB: 'المنيو بتاعك متوقف حالياً، تواصل مع إدارة المنصة.',
+      trialEndT: '⏰ انتهت الفترة التجريبية', trialEndB: 'المنيو بتاعك متوقف دلوقتي، بس كل الأصناف والصور اللي ضفتها محفوظة لحد {keep}. لو عجبك المنيو، يشرفنا تكلمنا عشان الدفع والتفعيل الدائم، وهترجع تلاقي المنيو زي ما هو.',
+      trialGoneT: '⏰ الفترة التجريبية خلصت', trialGoneB: 'الفترة التجريبية لطلبك رقم #{id} خلصت، والمنيو اتمسح بعد مدة الحفظ. لو حابب تشترك، كلمنا أو قدّم طلب جديد.',
+      waBtn: '💬 كلمنا واتساب',
+      trialBan: '🎁 المنيو بتاعك شغال فترة تجريبية {days} أيام (لحد {end}). جرّب كل حاجة براحتك: ضيف أصنافك وصورك وأسعارك. بعد ما التجربة تخلص، المنيو هيقف، بس كل اللي ضفته هيفضل محفوظ {keepDays} أيام كمان (لحد {keep}). لو عجبك، كلمنا خلال الأيام دي، وهنفعّله تفعيل دائم، وهتلاقي المنيو زي ما سبته بالظبط.',
       mailT: 'بعتنالك إيميل 📧', mailB: 'افتح إيميلك ({email}) ودوس على لينك إعادة تعيين الرقم السري. اللينك صالح لمدة ساعة. بعدها ارجع هنا واعمل Refresh.', back: 'رجوع',
       pinsetT: 'اعمل رقم سري 🔒', pinsetB: 'رقم من ٦ أرقام هيتطلب منك كل مرة تدخل لوحة التحكم.', pinLbl: 'الرقم السري', pinAgain: 'اكتبه تاني', save: 'حفظ',
       pinT: 'اكتب الرقم السري 🔒', enter: 'دخول', forgot: 'نسيت الرقم السري؟',
@@ -319,6 +324,10 @@
       pendingT: 'Your request is under review ⏳', pendingB: 'Request #{id} received. We\'ll contact you with the fees and payment method.',
       rejectedT: 'Your request was declined', rejectedB: 'Request #{id} was not accepted. You can submit a new request.', newReq: 'Submit a new request',
       suspT: 'Menu suspended', suspB: 'Your menu is currently suspended. Please contact the platform.',
+      trialEndT: '⏰ Your free trial has ended', trialEndB: 'Your menu is paused now, but all the items and photos you added are saved until {keep}. If you like the menu, we\'d be happy to hear from you for payment and permanent activation, and you\'ll find your menu exactly as you left it.',
+      trialGoneT: '⏰ Your free trial has ended', trialGoneB: 'The free trial for request #{id} has ended and the menu was deleted after the saving period. If you\'d like to subscribe, contact us or submit a new request.',
+      waBtn: '💬 Contact us on WhatsApp',
+      trialBan: '🎁 Your menu is on a {days}-day free trial (until {end}). Try everything: add your items, photos and prices. When the trial ends the menu pauses, but everything you added stays saved for {keepDays} more days (until {keep}). If you like it, contact us during those days and we\'ll activate it permanently, exactly as you left it.',
       mailT: 'Check your email 📧', mailB: 'Open your email ({email}) and tap the PIN reset link. The link is valid for one hour. Then come back here and refresh.', back: 'Back',
       pinsetT: 'Create a PIN 🔒', pinsetB: 'A 6-digit PIN you\'ll enter every time you open the dashboard.', pinLbl: 'PIN', pinAgain: 'Enter it again', save: 'Save',
       pinT: 'Enter your PIN 🔒', enter: 'Log in', forgot: 'Forgot your PIN?',
@@ -361,7 +370,7 @@
     ['الإيميل ده عنده منيو متفعّل', 'This email already has an active menu.'], ['اتبعتلك لينك من شوية', 'A link was sent recently. Wait 5 minutes before requesting again.'],
     ['الجلسة انتهت', 'Your session ended. Enter your PIN again.'], ['دخلت بإيميل تاني', 'You signed in with a different email. Please use the same email.'], ['زرار جوجل مفتحش', 'The Google button didn\'t load. Check your connection or open the page in Chrome or Safari.'], ['رقم التليفون مش صحيح', 'Invalid phone number.'],
     ['فيه خانات ناقصة', 'Some fields are missing.'], ['اسم المحل بالإنجليزي لازم', 'The English business name must contain English letters.'],
-    ['تسجيل الدخول انتهى', 'Your sign-in expired. Please sign in again.'], ['المنيو بتاعك متوقف', 'Your menu is suspended. Please contact the platform.'],
+    ['تسجيل الدخول انتهى', 'Your sign-in expired. Please sign in again.'], ['المنيو بتاعك متوقف', 'Your menu is suspended. Please contact the platform.'], ['الفترة التجريبية خلصت', 'Your free trial has ended. Contact us for permanent activation, and you\'ll find your menu as it is.'],
     ['السيرفر مش بيرد', 'The server isn\'t responding. Try again.'], ['الصورة كبيرة', 'The image is too large.'],
     ['مفيش رقم سري متسجل', 'No PIN is set. Refresh the page.'], ['فيه رقم سري متسجل بالفعل', 'A PIN is already set.'],
     ['المنصة لسه مش جاهزة', 'The platform isn\'t ready yet.'], ['مساحة الصور', 'Image storage is full right now. Please try again later.'], ['مشكلة في الدرايف', 'Google Drive error.'], ['المنيو كبير جداً', 'The menu is too large.'],
@@ -434,7 +443,10 @@
     const hit = ERR_EN.find(x => m.indexOf(x[0]) > -1);
     return hit ? hit[1] : m;
   }
-  function err(e) { toast('⚠️ ' + errText(e)); }
+  function err(e) {
+    if (/الفترة التجريبية خلصت/.test(String((e && e.message) || e))) { dirty = false; return start(); }
+    toast('⚠️ ' + errText(e));
+  }
 
   const API = 'https://script.google.com/macros/s/AKfycbwHGxc1jhd85FVX73Fie7hGhHadM6OGVMsZ04pLUx4xaEJ8v4t4mKZzlngMTqZ-L2r6/exec';
   const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k) || ''; if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) { return ''; } };
@@ -591,13 +603,16 @@
     if (window.helpLang) window.helpLang();
   }
 
-  function msg(t, b, vars, act) { lastMsg = { t, b, vars, act }; renderMsg(); show('v-msg'); }
+  function msg(t, b, vars, act, act2) { lastMsg = { t, b, vars, act, act2 }; renderMsg(); show('v-msg'); }
+  function waUrl() { return 'https://wa.me/' + String((ST && ST.wa) || '').replace(/\D/g, '') + '?text=' + encodeURIComponent((ST && ST.waText) || ''); }
   function renderMsg() {
     const m = lastMsg;
+    if (m.vars && m.vars.keep && ST && ST.trial) m.vars.keep = L === 'en' ? ST.trial.keepEn : ST.trial.keepAr;
     $('msg-title').textContent = T(m.t, m.vars);
-    $('msg-body').textContent = m.e != null ? errText(m.e) : T(m.b, m.vars);
     const acts = { retry: ['retry', 'start()'], newReq: ['newReq', 'openRegister()'], back: ['back', 'start()'] };
-    $('msg-actions').innerHTML = m.act ? '<button class="btn" onclick="' + acts[m.act][1] + '">' + esc(T(acts[m.act][0])) + '</button>' : '';
+    const one = a => a === 'wa' ? '<a class="btn ok" target="_blank" rel="noopener" href="' + esc(waUrl()) + '">' + esc(T('waBtn')) + '</a>' : '<button class="btn' + (a === m.act ? '' : ' sec') + '" onclick="' + acts[a][1] + '">' + esc(T(acts[a][0])) + '</button>';
+    $('msg-actions').innerHTML = [m.act, m.act2].filter(Boolean).map(one).join('');
+    $('msg-body').textContent = m.e != null ? errText(m.e) : T(m.b, m.vars);
   }
   function msgErr(e) { lastMsg = { t: 'errTitle', e, act: 'retry' }; renderMsg(); show('v-msg'); }
 
@@ -652,6 +667,8 @@
     if (s === 'pending') return msg('pendingT', 'pendingB', { id: ST.requestId });
     if (s === 'rejected') return msg('rejectedT', 'rejectedB', { id: ST.requestId }, 'newReq');
     if (s === 'suspended') return msg('suspT', 'suspB');
+    if (s === 'trial_ended') return msg('trialEndT', 'trialEndB', { keep: L === 'en' ? ST.trial.keepEn : ST.trial.keepAr }, 'wa');
+    if (s === 'trial_gone') return msg('trialGoneT', 'trialGoneB', { id: ST.requestId }, 'wa', 'newReq');
     if (!ST.hasPin) return show('v-pinset');
     if (!ST.pinOk) { show('v-pin'); $('p-1').value = ''; $('p-1').focus(); return; }
     openDash();
@@ -811,6 +828,13 @@
     $('d-mgrs').classList.toggle('hide', mgr);
     $('d-role').classList.toggle('hide', !mgr);
     if (mgr) $('d-role').textContent = T('mgRole', { name: (MENU && loc(MENU.info, 'name')) || ST.bizAr || '' });
+    const tr = ST && ST.trial && !ST.trial.ended ? ST.trial : null;
+    $('d-trial').classList.toggle('hide', !tr);
+    if (tr) {
+      $('d-trial-t').textContent = T('trialBan', { days: tr.days, keepDays: tr.keepDays, end: L === 'en' ? tr.endEn : tr.endAr, keep: L === 'en' ? tr.keepEn : tr.keepAr });
+      $('d-trial-wa').href = 'https://wa.me/' + String(ST.wa || '').replace(/\D/g, '') + '?text=' + encodeURIComponent((L === 'en' ? 'Hi, I own the «' + (ST.bizAr || '') + '» menu and want to activate it permanently.' : 'أهلاً، أنا صاحب منيو «' + (ST.bizAr || '') + '» وعايز أفعّل المنيو تفعيل دائم.'));
+      $('d-trial-wa').textContent = T('waBtn');
+    }
   }
   let MGRS = [];
   function renderMgrs(list) {
@@ -1276,6 +1300,9 @@
     { id: 'suspended', q: { ar: 'المنيو متوقف', en: 'My menu is suspended' }, kw: ['متوقف', 'موقوف', 'اتقفل', 'اتوقف', 'suspended'],
       a: { ar: 'المنيو بتاعك متوقف من إدارة المنصة. رد على أي إيميل جالك من المنصة عشان نحل الموضوع.',
            en: 'Your menu was suspended by the platform. Reply to any email from the platform so we can sort it out.' }, rel: [] },
+    { id: 'trial', q: { ar: 'الفترة التجريبية', en: 'Free trial' }, kw: ['تجريبي', 'تجريبية', 'التجربة', 'تجربة', 'التفعيل', 'تفعيل دائم', 'اشتراك', 'الدفع', 'trial', 'activate', 'activation', 'payment'],
+      a: { ar: '🎁 **الفترة التجريبية ٧ أيام**: جرّب كل حاجة براحتك وضيف أصنافك وصورك.\nبعد ما التجربة تخلص، المنيو بيقف، بس **كل اللي ضفته بيفضل محفوظ ٧ أيام كمان**.\nلو عجبك، كلمنا على **الواتساب** خلال الأيام دي، وهنفعّله **تفعيل دائم**، وهتلاقي المنيو زي ما سبته.',
+           en: '🎁 **7-day free trial**: try everything and add your items and photos.\nWhen the trial ends, the menu pauses, but **everything you added stays saved for 7 more days**.\nIf you like it, contact us on **WhatsApp** during those days and we\'ll **activate it permanently**, exactly as you left it.' }, rel: [] },
     { id: 'managers', q: { ar: 'أضيف مدير يعدّل المنيو', en: 'Add a manager to edit the menu' }, kw: ['مدير', 'المدير', 'موظف', 'شريك', 'حد تاني', 'صلاحية', 'صلاحيات', 'اذن', 'إذن', 'ايميل تاني', 'manager', 'staff', 'partner', 'access', 'permission', 'another email'],
       a: { ar: '**ليه تضيف مدير؟** لو عندك مدير أو موظف بيظبط المنيو بدالك، يقدر يدخل بإيميله هو **من غير ما تديله إيميلك أو رقمك السري**.\n⚠️ **ضيف حد انت واثق فيه بس**، لأن المدير يقدر يضيف ويعدّل ويمسح الأقسام والأصناف والأسعار والصور وبيانات المحل.\n\n**الخطوات:**\n1) دوس **👥 المديرين** فوق في لوحة التحكم.\n2) اكتب **إيميل الجيميل بتاعه** ودوس **إضافة**.\n3) هيظهرلك تحت لينك **لوحة التحكم**، ابعتهوله (فيه زرار **نسخ** وزرار **واتساب**). يفتحه ويدخل **بالإيميل اللي انت ضفته**، ويعمل رقم سري خاص بيه، ويعدّل المنيو.\n• أقصى عدد **٣ مديرين**.\n• تقدر تشيله في أي وقت، فيتقفل عليه على طول.',
            en: '**Why add a manager?** If a manager or staff member updates the menu for you, they can sign in with their own email **without your email or PIN**.\n⚠️ **Only add someone you trust**: a manager can add, edit and delete sections, items, prices, photos and business info.\n\n**Steps:**\n1) Tap **👥 Managers** at the top of the dashboard.\n2) Enter **their Gmail** and tap **Add**.\n3) A **dashboard link** appears below; send it to them (there\'s **Copy** and **WhatsApp**). They open it, sign in **with the email you added**, create their own PIN, and can edit the menu.\n• Up to **3 managers**.\n• You can remove them any time and they lose access immediately.' }, rel: ['pinwhat'], act: ['mgrs'] },
