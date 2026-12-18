@@ -60,6 +60,25 @@
   .item { display:flex; gap:10px; align-items:center; padding:10px; border-top:1px solid var(--line); }
   .item img, .thumb { width:52px; height:52px; border-radius:8px; object-fit:cover; background:#e4e4e7; flex:none; }
   .item .t { flex:1; min-width:0; }
+  .stper { display:flex; gap:6px; margin:10px 0; }
+  .stper button { flex:1; border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 4px; font:inherit; font-size:13px; font-weight:bold; cursor:pointer; color:var(--ink); }
+  .stper button.on { background:var(--blue, #2563eb); border-color:var(--blue, #2563eb); color:#fff; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .kpi { background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:10px; }
+  .kpi span { font-size:12px; color:var(--muted); display:block; }
+  .kpi b { display:block; font-size:24px; line-height:1.4; }
+  .kpi i { font-style:normal; font-size:12px; font-weight:bold; }
+  .kpi i.up { color:#16a34a; } .kpi i.dn { color:#dc2626; }
+  .bars { display:flex; align-items:flex-end; gap:3px; height:130px; margin-top:10px; direction:ltr; }
+  .bars div { flex:1; background:#93c5fd; border-radius:4px 4px 0 0; min-height:2px; position:relative; }
+  .bars div.t { background:#2563eb; }
+  .bars div span { position:absolute; top:-17px; left:0; right:0; text-align:center; font-size:10px; color:var(--muted); }
+  .blbl { display:flex; gap:3px; font-size:10px; color:var(--muted); margin-top:4px; direction:ltr; }
+  .blbl span { flex:1; text-align:center; white-space:nowrap; width:0; overflow:visible; display:flex; justify-content:center; }
+  .strow { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .strow:last-child { border-bottom:0; }
+  .strow b { color:#2563eb; }
+  .sttip { background:#eff6ff; border-radius:10px; padding:10px; font-size:14px; line-height:1.8; margin-top:8px; }
   .xbox { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:12px; background:#fafafa; }
   .xbox > b { display:block; font-size:15px; margin-bottom:6px; }
   .xrow { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
@@ -223,6 +242,18 @@
     <input id="mg-in" type="email" dir="ltr" autocomplete="off" placeholder="manager@gmail.com">
     <p><button class="btn" id="mg-add" onclick="addMgr()" data-t="mgAdd"></button> <button class="btn sec" onclick="show('v-dash')" data-t="back"></button></p>
   </div>
+  <div id="v-stats" class="hide">
+    <div class="card">
+      <h2 data-t="stT"></h2>
+      <p class="muted" data-t="stB"></p>
+      <div class="stper"><button type="button" onclick="setPer(1)" id="per1" data-t="stToday"></button><button type="button" onclick="setPer(7)" id="per7" data-t="st7"></button><button type="button" onclick="setPer(30)" id="per30" data-t="st30"></button></div>
+      <div class="kpis" id="st-kpis"></div>
+    </div>
+    <div class="card"><b id="st-chT"></b><div class="bars" id="st-bars"></div><div class="blbl" id="st-lbl"></div></div>
+    <div class="card"><b data-t="stTop"></b><div id="st-top"></div></div>
+    <div class="card"><b data-t="stPeak"></b><div class="sttip" id="st-peak"></div></div>
+    <p><button class="btn sec" onclick="show('v-dash')" data-t="back"></button></p>
+  </div>
   <div id="v-dash" class="hide">
     <div class="card">
       <h2 id="d-title"></h2>
@@ -234,6 +265,7 @@
         <button class="btn sec sm" onclick="copyLink()" data-t="copy"></button>
         <button class="btn sec sm" onclick="show('v-pinchange')" data-t="changePin"></button>
         <button class="btn sec sm hide" id="d-mgrs" onclick="openMgrs()" data-t="mgBtn"></button>
+        <button class="btn sec sm" onclick="openStats()" data-t="stBtn"></button>
       </div>
       <div class="role-note hide" id="d-role"></div>
       <div class="role-note hide" id="d-trial" style="background:#f0fdf4;border-color:#86efac;color:#14532d"><div id="d-trial-t"></div><a class="btn ok sm" id="d-trial-wa" target="_blank" rel="noopener" style="margin-top:8px" data-t="waBtn"></a></div>
@@ -317,6 +349,13 @@
       hoursT: '🕒 مواعيد العمل', hoursOn: 'اعرض مواعيد العمل في المنيو', hoursCopy: 'نسخ مواعيد السبت لكل الأيام', hours24: '٢٤ ساعة كل يوم', dayOff: 'إجازة',
       hoursHint: 'المنيو بيعرض للزبون «مفتوح دلوقتي» أو «مقفول». لو المحل بيقفل بعد نص الليل اكتب الوقت عادي (مثلاً من 9:00 لـ 2:00). ولو اليوم شغال ٢٤ ساعة، خلّي وقت الفتح زي وقت القفل.',
       days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+      stBtn: '📊 الإحصائيات', stT: '📊 إحصائيات المنيو', stB: 'الأرقام بتتحدّث كل شوية، ومحدش بيشوفها غيرك انت والمديرين. الحساب بدأ من يوم ما الإحصائيات نزلت.',
+      stToday: 'النهارده', st7: 'آخر ٧ أيام', st30: 'آخر ٣٠ يوم',
+      stV: '👀 فتحوا المنيو', stA: '🛒 ضافوا للسلة', stW: '💬 طلبات واتساب', stS: '🪑 طلبات جوه المحل', stWsub: 'دليفري {d} · تيك أواي {t}', stSsub: 'فتحوا شاشة «ورّي الطلب»',
+      stVsDay: 'عن امبارح', stVsPer: 'عن الفترة اللي قبلها', stChDays: '👀 فتح المنيو كل يوم', stChHours: '👀 فتح المنيو النهارده حسب الساعة',
+      stTop: '🔥 أكتر الأصناف اللي اتضافت للسلة', stNoTop: 'لسه محدش ضاف حاجة للسلة في الفترة دي.', stPeak: '⏰ أكتر وقت الناس بتفتح فيه المنيو',
+      stPeakTxt: 'من <b>{a}</b> لـ <b>{b}</b>', stPeakDay: '، ويوم <b>{d}</b> أكتر يوم', stPeakTip: '💡 ده وقت مناسب تنزّل فيه عرض أو بوست.', stNoData: 'لسه مفيش بيانات كفاية. استنى كام يوم بعد ما الزباين يبدأوا يفتحوا المنيو.',
+      wdays: ['حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'], wdaysFull: ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'],
       done: 'تمام', delItem: '🗑 مسح الصنف', translating: 'جاري الترجمة…', needName: '⚠️ اكتب اسم الصنف', needPrice: '⚠️ اكتب السعر', secNoName: '⚠️ فيه قسم من غير اسم',
       uploading: 'جاري رفع الصورة…', uploaded: '✅ الصورة اترفعت. متنساش تدوس حفظ', imgBad: 'نوع الصورة دي مش مدعوم', imgRead: 'مش قادر أقرا الصورة. جرّب صورة JPG أو PNG.',
       conflictT: 'المنيو اتعدّل من مكان تاني', conflictQ: 'المنيو اتحفظ من تاب أو جهاز تاني بعد ما فتحته. تحب تحفظ النسخة اللي قدامك دلوقتي فوقه؟ (أي تعديل اتعمل في المكان التاني هيتلغي)', conflictKeep: 'احفظ نسختي',
@@ -381,6 +420,13 @@
       hoursT: '🕒 Working hours', hoursOn: 'Show working hours on the menu', hoursCopy: 'Copy Saturday\'s hours to all days', hours24: '24 hours every day', dayOff: 'Closed',
       hoursHint: 'The menu shows customers "Open now" or "Closed". If you close after midnight, enter the time normally (e.g. 9:00 to 2:00). For a 24-hour day, make the opening time the same as the closing time.',
       days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      stBtn: '📊 Statistics', stT: '📊 Menu statistics', stB: 'Numbers update every few minutes and only you and your managers can see them. Counting started when statistics were launched.',
+      stToday: 'Today', st7: 'Last 7 days', st30: 'Last 30 days',
+      stV: '👀 Menu opens', stA: '🛒 Added to cart', stW: '💬 WhatsApp orders', stS: '🪑 In-store orders', stWsub: 'Delivery {d} · Takeaway {t}', stSsub: 'Opened the "show order" screen',
+      stVsDay: 'vs yesterday', stVsPer: 'vs previous period', stChDays: '👀 Menu opens per day', stChHours: '👀 Menu opens today by hour',
+      stTop: '🔥 Most added to cart', stNoTop: 'Nothing was added to the cart in this period yet.', stPeak: '⏰ When people open your menu most',
+      stPeakTxt: 'From <b>{a}</b> to <b>{b}</b>', stPeakDay: ', and <b>{d}</b> is the busiest day', stPeakTip: '💡 A good time to post an offer.', stNoData: 'Not enough data yet. Give it a few days after customers start opening the menu.',
+      wdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], wdaysFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
       done: 'Done', delItem: '🗑 Delete item', translating: 'Translating…', needName: '⚠️ Enter the item name', needPrice: '⚠️ Enter the price', secNoName: '⚠️ A section has no name',
       uploading: 'Uploading image…', uploaded: '✅ Image uploaded. Don\'t forget to save', imgBad: 'This image type is not supported', imgRead: 'Couldn\'t read the image. Try a JPG or PNG photo.',
       conflictT: 'The menu was changed elsewhere', conflictQ: 'The menu was saved from another tab or device after you opened it. Save the version in front of you over it? (Changes made elsewhere will be lost.)', conflictKeep: 'Save my version',
@@ -419,7 +465,7 @@
   const T = (k, v) => { let s = (STR[L][k] != null ? STR[L][k] : STR.ar[k]) || k; if (v) s = s.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)); return s; };
 
   const TYPES = [['مطعم', 'Restaurant'], ['كافيه', 'Cafe'], ['محل حلويات', 'Dessert shop'], ['عصائر', 'Juice bar'], ['مخبز', 'Bakery'], ['أخرى', 'Other']];
-  const VIEWS = ['v-signin', 'v-loading', 'v-register', 'v-msg', 'v-pinset', 'v-pin', 'v-pinchange', 'v-mgrs', 'v-dash'];
+  const VIEWS = ['v-signin', 'v-loading', 'v-register', 'v-msg', 'v-pinset', 'v-pin', 'v-pinchange', 'v-mgrs', 'v-stats', 'v-dash'];
   const INFO_FIELDS = [['nameAr', 0], ['nameEn', 1], ['phone', 1], ['whatsapp', 1], ['addressAr', 0], ['addressEn', 1], ['mapUrl', 1], ['googleReview', 1],
     ['instagram', 1], ['facebook', 1], ['tiktok', 1], ['snapchat', 1], ['twitter', 1]];
   const THEME_KEYS = ['header', 'bg', 'card', 'text', 'accent'];
@@ -555,6 +601,7 @@
     uploadImage: (b64, mime, name) => ['uploadImage', { b64, mime, name }],
     translate: (text, from, to) => ['translate', { text, from, to }],
     listManagers: () => ['listManagers', {}],
+    stats: () => ['stats', {}],
     addManager: e => ['addManager', { email: String(e) }],
     removeManager: e => ['removeManager', { email: String(e) }]
   };
@@ -623,6 +670,7 @@
     if (curView === 'v-msg' && lastMsg) renderMsg();
     if (MENU) { $('d-title').textContent = loc(MENU.info, 'name') || ST.bizAr; renderInfo(); renderSections(); setDirty(dirty, false); roleUi(); }
     if (curView === 'v-mgrs') renderMgrs(MGRS);
+    if (curView === 'v-stats' && STATS) renderStats();
     if (EDIT) { grab(); renderModal(); }
     if (window.helpLang) window.helpLang();
   }
@@ -872,6 +920,79 @@
     const full = MGRS.length >= 3;
     $('mg-in').disabled = full; $('mg-add').disabled = full;
   }
+  let STATS = null, PER = 7;
+  async function openStats() {
+    busy(true, 'busyWork');
+    try { const r = await run('stats'); busy(false); STATS = r.days || {}; renderStats(); show('v-stats'); window.scrollTo(0, 0); }
+    catch (e) { busy(false); err(e); }
+  }
+  function setPer(p) { PER = p; renderStats(); }
+  function d8(dt) { const z = n => String(n).padStart(2, '0'); return dt.getFullYear() + z(dt.getMonth() + 1) + z(dt.getDate()); }
+  function dayList(from, n) { const out = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - from - i); out.push(d); } return out; }
+  function sumDays(ds) {
+    const t = { v: 0, a: 0, wd: 0, wt: 0, s: 0, h: new Array(24).fill(0), i: {}, wk: new Array(7).fill(0) };
+    ds.forEach(dt => {
+      const x = STATS[d8(dt)]; if (!x) return;
+      ['v', 'a', 'wd', 'wt', 's'].forEach(k => { t[k] += Number(x[k]) || 0; });
+      (x.h || []).forEach((n, i) => { t.h[i] += Number(n) || 0; });
+      Object.keys(x.i || {}).forEach(k => { t.i[k] = (t.i[k] || 0) + (Number(x.i[k]) || 0); });
+      t.wk[dt.getDay()] += Number(x.v) || 0;
+    });
+    return t;
+  }
+  function itemNames() {
+    const m = {};
+    ((MENU && MENU.sections) || []).filter(s => (s.items || []).length).forEach((s, k) => s.items.forEach((it, j) => {
+      m[String(it.id || ('k' + k + '_' + j)).replace(/[^\w-]/g, '')] = loc(it, 'name');
+    }));
+    return m;
+  }
+  function hr12(h) {
+    h = h % 24;
+    const h12 = h % 12 || 12;
+    if (L === 'en') return h12 + (h < 12 ? ' AM' : ' PM');
+    return h12 + ' ' + (h < 5 ? 'بالليل' : h < 12 ? 'الصبح' : h < 15 ? 'الضهر' : h < 18 ? 'العصر' : 'بالليل');
+  }
+  function renderStats() {
+    ['1', '7', '30'].forEach(p => $('per' + p).classList.toggle('on', String(PER) === p));
+    const cur = dayList(0, PER), prev = dayList(PER, PER);
+    const a = sumDays(cur), b = sumDays(prev);
+    const pct = (x, y) => {
+      if (!y || PER === 1) return '';
+      const d = Math.round((x - y) * 100 / y);
+      return '<i class="' + (d >= 0 ? 'up' : 'dn') + '">' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d) + '٪ ' + esc(T(PER === 1 ? 'stVsDay' : 'stVsPer')) + '</i>';
+    };
+    const fmt = n => Number(n).toLocaleString('en-US');
+    $('st-kpis').innerHTML =
+      '<div class="kpi"><span>' + esc(T('stV')) + '</span><b>' + fmt(a.v) + '</b>' + pct(a.v, b.v) + '</div>' +
+      '<div class="kpi"><span>' + esc(T('stA')) + '</span><b>' + fmt(a.a) + '</b>' + pct(a.a, b.a) + '</div>' +
+      '<div class="kpi"><span>' + esc(T('stW')) + '</span><b>' + fmt(a.wd + a.wt) + '</b><span>' + esc(T('stWsub', { d: a.wd, t: a.wt })) + '</span></div>' +
+      '<div class="kpi"><span>' + esc(T('stS')) + '</span><b>' + fmt(a.s) + '</b><span>' + esc(T('stSsub')) + '</span></div>';
+    let vals, lbls;
+    if (PER === 1) {
+      $('st-chT').textContent = T('stChHours');
+      vals = a.h; lbls = a.h.map((_, i) => i % 3 === 0 ? String(i) : '');
+    } else {
+      $('st-chT').textContent = T('stChDays');
+      vals = cur.map(dt => Number((STATS[d8(dt)] || {}).v) || 0);
+      lbls = cur.map((dt, i) => PER === 7 ? T('wdays')[dt.getDay()] : (i % 5 === 4 || i === cur.length - 1 ? String(dt.getDate()) : ''));
+    }
+    const mx = Math.max(1, ...vals);
+    $('st-bars').innerHTML = vals.map((v, i) => '<div' + (i === vals.length - 1 && PER !== 1 ? ' class="t"' : '') + ' style="height:' + Math.max(2, Math.round(v * 100 / mx)) + '%">' + (PER === 7 && v ? '<span>' + v + '</span>' : '') + '</div>').join('');
+    $('st-lbl').innerHTML = lbls.map(l => '<span>' + esc(l) + '</span>').join('');
+    const names = itemNames();
+    const top = Object.keys(a.i).filter(k => names[k]).sort((x, y) => a.i[y] - a.i[x]).slice(0, 5);
+    $('st-top').innerHTML = top.length
+      ? top.map((k, i) => '<div class="strow"><span>' + (i + 1) + '. ' + esc(names[k]) + '</span><b>' + a.i[k] + '</b></div>').join('')
+      : '<p class="muted">' + esc(T('stNoTop')) + '</p>';
+    if (a.v < 5) { $('st-peak').innerHTML = esc(T('stNoData')); return; }
+    let best = 0, bh = 0;
+    for (let h = 0; h < 24; h++) { const w = a.h[h] + a.h[(h + 1) % 24]; if (w > best) { best = w; bh = h; } }
+    let txt = T('stPeakTxt', { a: hr12(bh), b: hr12(bh + 2) });
+    if (PER > 1) { const wd = a.wk.indexOf(Math.max(...a.wk)); txt += T('stPeakDay', { d: T('wdaysFull')[wd] }); }
+    $('st-peak').innerHTML = txt + '.<br>' + esc(T('stPeakTip'));
+  }
+
   async function openMgrs() {
     busy(true, 'busyWork');
     try { const r = await run('listManagers'); busy(false); renderMgrs(r.managers); $('mg-in').value = ''; show('v-mgrs'); }
