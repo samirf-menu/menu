@@ -141,7 +141,7 @@
   #aiFab.on { display:flex; }
   #aiFab small { font-size:11px; font-weight:bold; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:1px 8px; }
   #aiBtn { width:56px; height:56px; border-radius:50%; border:0; background:var(--acc); color:var(--on-acc, #fff); font-size:26px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.25); }
-  #aiPanel { position:fixed; z-index:21; bottom:96px; left:16px; width:min(370px, calc(100vw - 32px)); max-height:min(540px, calc(100vh - 120px));
+  #aiPanel { position:fixed; z-index:21; bottom:96px; left:16px; width:min(370px, calc(100vw - 32px)); max-height:min(540px, calc(var(--vvh, 100vh) - 120px));
              display:none; flex-direction:column; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.25); overflow:hidden; }
   [dir=ltr] #aiPanel { left:auto; right:16px; }
   #aiPanel.open { display:flex; }
@@ -162,10 +162,8 @@
   #aiForm { display:flex; gap:6px; padding:8px 10px 10px; }
   #aiForm input { flex:1; min-width:0; padding:9px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; font-size:16px; background:var(--bg); color:var(--ink); }
   #aiForm button { border:0; border-radius:10px; padding:0 14px; background:var(--acc); color:var(--on-acc, #fff); font:inherit; font-weight:bold; cursor:pointer; }
-  @media (max-width:600px) {
-    #aiPanel { inset:0; left:0; right:0; bottom:0; top:auto; width:100%; max-height:none; height:var(--vvh, 100dvh); border-radius:0; border:0; }
-    [dir=ltr] #aiPanel { right:0; }
-  }
+  body.hasCart #aiPanel { bottom:164px; max-height:min(500px, calc(var(--vvh, 100vh) - 190px)); }
+  #aiPanel.kb { max-height:calc(var(--vvh, 100vh) - 40px); }
 </style>
 </head>
 <body>
@@ -1159,7 +1157,11 @@
 
   function fitPanel() {
     const vv = window.visualViewport;
-    if (vv) { document.documentElement.style.setProperty('--vvh', vv.height + 'px'); $a('aiPanel').style.top = innerWidth <= 600 ? vv.offsetTop + 'px' : ''; }
+    if (!vv) return;
+    document.documentElement.style.setProperty('--vvh', vv.height + 'px');
+    const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop), p = $a('aiPanel');
+    p.classList.toggle('kb', kb > 80);
+    p.style.bottom = kb > 80 ? (kb + 12) + 'px' : '';
   }
   if (window.visualViewport) { visualViewport.addEventListener('resize', fitPanel); visualViewport.addEventListener('scroll', fitPanel); }
   function toggle(open) {
