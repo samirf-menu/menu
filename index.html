@@ -755,7 +755,14 @@
       wrong: 'إجابة غلط 😅\nالإجابة الصح: «{a}»\nولا يهمك، هديك فرصة تانية 💪',
       giveup: 'الإجابة: «{a}» 😉\nولا يهمك، هديك فرصة تانية 💪',
       joke: 'بص… هضحك عليك وأقولك إنها صح 😅 عشان نفسك تتفتح ونكمل لعب!\nبس بيني وبينك، الإجابة كانت «{a}» 😉',
-      another: '🧩 فزورة تانية', stopped: 'تمام، وقفنا الفوازير 👍 اسألني عن أي حاجة في المنيو.'
+      another: '🧩 فزورة تانية', stopped: 'تمام، وقفنا الفوازير 👍 اسألني عن أي حاجة في المنيو.',
+      offersChip: '🔥 العروض', orderChip: '🛒 أطلب إزاي؟',
+      offers: '🔥 **العروض اللي عندنا دلوقتي** 👇 دوس على أي صنف وأوديك عنده:', noOffers: 'مفيش عروض دلوقتي 🙏 بس دي أرخص حاجات عندنا:',
+      offLbl: 'خصم {n}٪', offTo: 'لحد {d}',
+      order: '🛒 **الطلب سهل:**\n1) دوس **«+ ضيف للسلة»** جنب أي صنف، واختار الحجم والإضافات لو موجودة.\n2) افتح **السلة** من تحت.\n3) اختار:\n• **🪑 أنا في المحل:** ورّي الطلب للي بياخد الأوردر.\n• **🚚 دليفري:** اكتب اسمك ورقمك وعنوانك، والطلب يتبعت على الواتساب.\n• **🛍️ تيك أواي:** اكتب اسمك ورقمك، وتستلم الطلب بنفسك.\nوالمحل بيرد عليك بوقت التجهيز وسعر التوصيل.',
+      orderIn: '🛒 **الطلب سهل:**\n1) دوس **«+ ضيف للسلة»** جنب أي صنف، واختار الحجم والإضافات لو موجودة.\n2) افتح **السلة** من تحت.\n3) ورّي الطلب للي بياخد الأوردر.\nالطلب أونلاين (دليفري أو تيك أواي) مش متاح في المحل ده، بس تقدر تتواصل معاهم:',
+      orderClosed: '🔴 المحل مقفول دلوقتي، بس تقدر تبعت طلبك على الواتساب عادي، وهيردوا عليك أول ما يفتحوا.',
+      openCart: '🛒 افتح السلة'
     },
     en: {
       note: 'Ask the menu', title: 'Menu assistant 🤖', ph: 'Ask about any item or price…', send: 'Send',
@@ -776,7 +783,14 @@
       wrong: 'Not quite 😅\nThe answer is: «{a}»\nNo worries, here\'s another chance 💪',
       giveup: 'The answer is: «{a}» 😉\nNo worries, here\'s another chance 💪',
       joke: 'Okay… I\'ll pretend that\'s right 😅 so you don\'t lose heart and we keep playing!\nBetween us, the answer was «{a}» 😉',
-      another: '🧩 Another riddle', stopped: 'OK, riddles stopped 👍 Ask me anything about the menu.'
+      another: '🧩 Another riddle', stopped: 'OK, riddles stopped 👍 Ask me anything about the menu.',
+      offersChip: '🔥 Offers', orderChip: '🛒 How to order?',
+      offers: '🔥 **Our current offers** 👇 Tap any item to jump to it:', noOffers: 'No offers right now 🙏 but here are our cheapest items:',
+      offLbl: '{n}% OFF', offTo: 'until {d}',
+      order: '🛒 **Ordering is easy:**\n1) Tap **"+ Add to cart"** next to any item, and pick the size and add-ons if any.\n2) Open the **cart** at the bottom.\n3) Choose:\n• **🪑 I\'m here:** show the order to the staff taking orders.\n• **🚚 Delivery:** enter your name, number and address, and the order is sent on WhatsApp.\n• **🛍️ Takeaway:** enter your name and number, and pick up the order yourself.\nThe place will reply with the preparation time and delivery fee.',
+      orderIn: '🛒 **Ordering is easy:**\n1) Tap **"+ Add to cart"** next to any item, and pick the size and add-ons if any.\n2) Open the **cart** at the bottom.\n3) Show the order to the staff taking orders.\nOnline orders (delivery or takeaway) aren\'t available at this place, but you can contact them:',
+      orderClosed: '🔴 The place is closed now, but you can still send your order on WhatsApp and they\'ll reply as soon as they open.',
+      openCart: '🛒 Open cart'
     }
   };
   const lg = () => TX[L] || TX.ar;
@@ -808,6 +822,8 @@
     thanks: ['شكرا', 'تسلم', 'متشكر', 'ميرسي', 'مع السلامه', 'باي', 'thanks', 'thank you', 'bye'],
     stop: ['خلاص', 'كفايه', 'مش عايز', 'مش عاوز', 'بطل', 'stop', 'enough', 'no more', 'cancel'],
     giveup: ['مش عارف', 'معرفش', 'مش عارفه', 'مش عارفين', 'قولي الاجابه', 'قولي الحل', 'استسلم', 'give up', 'i dont know', 'dont know', 'don t know', 'no idea', 'idk', 'tell me the answer'],
+    offers: ['عرض', 'عروض', 'خصم', 'خصومات', 'تخفيض', 'تخفيضات', 'اوفر', 'اوفرات', 'offer', 'offers', 'discount', 'discounts', 'deal', 'deals', 'sale', 'promo'],
+    order: ['ازاي اطلب', 'اطلب ازاي', 'اعمل طلب', 'اعمل اوردر', 'ابعت طلب', 'اوردر', 'دليفري', 'ديليفري', 'توصيل', 'بتوصلوا', 'توصلوا', 'توصلولي', 'تيك اواي', 'تيك اوي', 'تيك واي', 'سفري', 'استلم', 'سله', 'how to order', 'how do i order', 'place an order', 'delivery', 'deliver', 'takeaway', 'take away', 'pickup', 'pick up', 'cart'],
     budget: ['معايا', 'معي', 'ميزانيه', 'ميزانيتي', 'اقل من', 'تحت', 'budget', 'under', 'less than', 'i have']
   };
   const STOP = new Set(['عندكم', 'عندك', 'فيه', 'في', 'عايز', 'عاوز', 'عايزه', 'اريد', 'ممكن', 'لو', 'سمحت', 'من', 'على', 'علي', 'عن', 'ايه', 'اي', 'هل', 'بكام', 'سعر', 'كام', 'تمن',
@@ -844,15 +860,17 @@
   }
 
   function add(text, who) {
-    const d = document.createElement('div'); d.className = 'aiMsg ' + who; d.textContent = text;
+    const d = document.createElement('div'); d.className = 'aiMsg ' + who;
+    if (who === 'bot') d.innerHTML = esc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); else d.textContent = text;
     $a('aiLog').appendChild(d); $a('aiLog').scrollTop = 1e9; return d;
   }
-  function addItems(list) {
+  function addItems(list, withDisc) {
     const w = document.createElement('div'); w.className = 'aiList';
     list.forEach(x => {
       const b = document.createElement('button'); b.type = 'button';
-      const name = pick(x.it, 'name');
+      const name = pick(x.it, 'name'), dc = withDisc ? discOf(x.it, today()) : 0;
       b.innerHTML = esc(name) + (x.price != null ? ' — <b>' + esc(price(x.it.price)) + '</b>' : '') +
+        (dc ? '<small>🔥 ' + esc(fill(lg().offLbl, { n: dc })) + (x.it.discTo ? ' · ' + esc(fill(lg().offTo, { d: fmtDate(x.it.discTo) })) : '') + '</small>' : '') +
         (!x.on ? ' <small>(' + lg().off + ')</small>' : '') +
         (x.cal ? '<small>🔥 ' + esc(x.cal) + ' ' + lg().cal + '</small>' : '') +
         (pick(x.it, 'desc') ? '<small>' + esc(pick(x.it, 'desc').slice(0, 70)) + '</small>' : '');
@@ -894,6 +912,19 @@
   }
   const todays = () => IDX.filter(x => x.on && x.fav);
   function doToday() { add(lg().today, 'bot'); addItems(todays()); }
+  function offerList() { const td = today(); return avail().filter(x => discOf(x.it, td)); }
+  function doOffers() {
+    const l = offerList();
+    if (!l.length) { add(lg().noOffers, 'bot'); return addItems(avail().filter(x => x.price != null).sort((a, b) => a.price - b.price).slice(0, 3)); }
+    add(lg().offers, 'bot'); addItems(l.slice(0, 8), true);
+  }
+  function doOrder() {
+    if (!waNum()) { add(lg().orderIn, 'bot'); return doContact(); }
+    add(lg().order, 'bot');
+    const st = hoursState((D.info || {}).hours);
+    if (st && !st.open) add(lg().orderClosed, 'bot');
+    if (CART.length) addButtons([[lg().openCart, () => { if (window.innerWidth < 700) toggle(false); openCart(); }]]);
+  }
   function doCheap() { const l = avail().filter(x => x.price != null).sort((a, b) => a.price - b.price).slice(0, 5); add(lg().cheap, 'bot'); addItems(l); }
   function doExp() { const l = avail().filter(x => x.price != null).sort((a, b) => b.price - a.price).slice(0, 3); add(lg().exp, 'bot'); addItems(l); }
   function doLight() {
@@ -1093,6 +1124,8 @@
     if (has(q, K.cheap)) return doCheap();
     if (has(q, K.exp)) return doExp();
     if (has(q, K.light)) return doLight();
+    if (has(q, K.offers)) return doOffers();
+    if (has(q, K.order)) return doOrder();
     const found = search(text);
     if (todays().length && (has(q, K.rec) || (has(q, K.today) && !found.length))) return doToday();
     if (has(q, K.rec)) return doRec();
@@ -1107,7 +1140,7 @@
 
   function runChip(id) {
     cancelRiddle();
-    ({ review: doReview, today: doToday, sections: doSections, recommend: doRec, cheap: doCheap, light: doLight, riddle: nextRiddle, contact: doContact })[id]();
+    ({ review: doReview, today: doToday, sections: doSections, recommend: doRec, cheap: doCheap, light: doLight, riddle: nextRiddle, contact: doContact, offers: doOffers, order: doOrder })[id]();
   }
 
   let shownLang = '';
@@ -1115,7 +1148,7 @@
     $a('aiNote').textContent = lg().note; $a('aiTitle').textContent = lg().title;
     $a('aiInput').placeholder = lg().ph; $a('aiSend').textContent = lg().send;
     $a('aiChips').innerHTML = '';
-    const chips = (todays().length ? [[lg().todayChip, 'today']] : []).concat(lg().chips).concat(reviewUrl() ? [[lg().reviewChip, 'review']] : []);
+    const chips = (todays().length ? [[lg().todayChip, 'today']] : []).concat(offerList().length ? [[lg().offersChip, 'offers']] : []).concat(lg().chips).concat([[lg().orderChip, 'order']]).concat(reviewUrl() ? [[lg().reviewChip, 'review']] : []);
     chips.forEach(([label, id]) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
       b.onclick = () => { add(label, 'me'); setTimeout(() => runChip(id), 200); };
