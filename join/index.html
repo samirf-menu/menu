@@ -1711,7 +1711,9 @@
   let mode = 'other';
   function chips() {
     H('hChips').innerHTML = '';
-    (CHIPS[mode] || CHIPS.other).forEach(id => {
+    const ids = (CHIPS[mode] || CHIPS.other).slice();
+    if ((mode === 'dash' || mode === 'stats') && ST && ST.trial && !ST.trial.ended && ids.indexOf('trial') === -1) ids.unshift('trial');
+    ids.forEach(id => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = tr(BYID[id].q); b.onclick = () => askId(id); H('hChips').appendChild(b);
     });
   }
