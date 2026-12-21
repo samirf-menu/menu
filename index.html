@@ -96,8 +96,36 @@
   .mode button { flex:1; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:10px; padding:10px 4px; font:inherit; font-size:13px; font-weight:bold; cursor:pointer; }
   .mode button.on { background:var(--acc); color:var(--on-acc, #fff); border-color:var(--acc); }
   .waiter { background:#fef9c3; color:#713f12; border-radius:10px; padding:10px; font-weight:bold; text-align:center; font-size:15px; }
-  .show { border:2px dashed var(--acc); border-radius:14px; padding:12px 14px; margin-top:10px; font-size:17px; line-height:2; }
-  .show small { display:block; font-size:13px; color:var(--muted); line-height:1.5; margin-bottom:4px; }
+  .show { border:2px dashed var(--acc); border-radius:14px; padding:6px 14px; margin-top:10px; }
+  .show .sl { padding:10px 0; border-bottom:1px solid var(--line); font-size:21px; font-weight:bold; line-height:1.45; overflow-wrap:anywhere; }
+  .show .sl:last-of-type { border-bottom:0; }
+  .show .sl b { color:var(--acc); unicode-bidi:isolate; }
+  .show .sl .ar { display:block; direction:rtl; text-align:right; font-size:18px; color:var(--muted); margin-top:2px; }
+  .show small { display:block; font-size:15px; font-weight:normal; color:var(--muted); line-height:1.5; margin-top:3px; }
+  .show .stot { display:flex; justify-content:space-between; font-size:19px; font-weight:bold; padding:10px 0 6px; border-top:2px dashed var(--line); }
+  .show .stot b { color:var(--acc); unicode-bidi:isolate; }
+  .bigbtn.done { background:#16a34a; color:#fff; font-size:17px; padding:14px; }
+  #cfm { position:fixed; inset:0; z-index:35; background:rgba(15,15,15,.5); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:opacity .18s; }
+  #cfm.on { opacity:1; pointer-events:auto; }
+  #cfm .cbox { background:var(--card); color:var(--ink); width:100%; max-width:340px; border-radius:22px; padding:24px 20px 18px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.3); transform:scale(.92); transition:transform .18s; }
+  #cfm.on .cbox { transform:scale(1); }
+  #cfm .cic { width:64px; height:64px; margin:0 auto 12px; border-radius:50%; background:color-mix(in srgb, #16a34a 14%, var(--card)); display:flex; align-items:center; justify-content:center; font-size:32px; }
+  #cfm h4 { margin:0 0 6px; font-size:19px; }
+  #cfm p { margin:0 0 16px; font-size:14px; color:var(--muted); line-height:1.7; }
+  #cfm .cbt { display:flex; gap:8px; }
+  #cfm .cbt .bigbtn { margin:0; flex:1; }
+  #cfm .cbt .bigbtn.yes { background:#dc2626; color:#fff; }
+  .hist { margin-top:18px; }
+  .hist .hh { font-weight:bold; font-size:15px; margin-bottom:8px; }
+  .hc { border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:8px; background:var(--bg); }
+  .hc .hm { font-size:13px; color:var(--muted); }
+  .hc .hm b { color:var(--ink); }
+  .hc .hn { font-size:14px; margin:4px 0 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hc .hf { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .hc .hf b { color:var(--acc); unicode-bidi:isolate; }
+  .hc .hf button { border:0; background:var(--acc); color:var(--on-acc, #fff); border-radius:999px; padding:7px 16px; font:inherit; font-size:13px; font-weight:bold; cursor:pointer; }
+  .hc .hf button:disabled { opacity:.45; cursor:default; }
+  #cartBar.past button { justify-content:center; background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:0 6px 18px rgba(0,0,0,.15); }
   .hint { font-size:12px; color:var(--muted); text-align:center; margin-top:8px; line-height:1.7; }
   .warn { background:#fee2e2; color:#991b1b; border-radius:10px; padding:8px 10px; font-size:13px; margin-bottom:8px; text-align:center; }
   #toast { position:fixed; z-index:40; left:50%; bottom:90px; transform:translateX(-50%); background:#1c1917; color:#fff; padding:8px 16px; border-radius:999px; font-size:14px; font-weight:bold; opacity:0; transition:opacity .2s; pointer-events:none; }
@@ -147,6 +175,8 @@
   const API = 'https://script.google.com/macros/s/AKfycbwHGxc1jhd85FVX73Fie7hGhHadM6OGVMsZ04pLUx4xaEJ8v4t4mKZzlngMTqZ-L2r6/exec';
   let D = null;
   let L = 'ar';
+  try { if (localStorage.getItem('menuLang') === 'en') L = 'en'; } catch (e) {}
+  function setLang(x) { L = x === 'en' ? 'en' : 'ar'; try { localStorage.setItem('menuLang', L); } catch (e) {} render(); }
   const T = {
     ar: { empty:'المنيو لسه بيتجهز.', off:'غير متاح', cal:'سعرة', call:'📞 اتصال', wa:'💬 واتساب', map:'📍 اللوكيشن', lang:'English',
           offers:'🔥 العروض', disc:'خصم {n}٪', until:'⏰ العرض لحد {d}', addons:'➕ إضافات:',
@@ -154,7 +184,7 @@
           tomorrow:'بكرة', dayOff:'إجازة', allDay:'٢٤ ساعة',
           addc:'+ ضيف للسلة', cart:'🛒 السلة', view:'شوف الطلب', yourOrder:'🛒 طلبك', total:'الإجمالي', size:'اختار الحجم', extras:'إضافات (اختياري)',
           note:'ملاحظة (مثلاً: من غير سكر)', addBtn:'ضيف للسلة', added:'✓ اتضاف للسلة', inStore:'🪑 أنا في المحل', delivery:'🚚 دليفري', takeBtn:'🛍️ تيك أواي',
-          waiter:'🙋 ورّي الطلب ده للي بياخد الأوردر', clear:'🗑 فضّي السلة', cartEmpty:'السلة فاضية', dlv:'🚚 دليفري', take:'🛍️ تيك أواي (هاستلم بنفسي)',
+          waiter:'🙋 ورّي الطلب ده للي بياخد الأوردر', clear:'🗑 فضّي السلة', taken:'✅ الطلب اتاخد، احذف السلة', cfmT:'الطلب اتاخد؟', cfmP:'السلة هتتمسح، وتقدر تطلبه تاني في أي وقت من «طلباتك اللي فاتت».', cfmYes:'أيوه، احذف السلة', cfmNo:'إلغاء', bon:'✅ بالهنا والشفا', past:'🕘 طلباتك اللي فاتت', again:'🔁 اطلبه تاني', reAdded:'✓ الطلب اتضاف للسلة', miss:'⚠️ مش متاح دلوقتي: {x}', missGone:'⚠️ فيه أصناف اتشالت من المنيو', noneAv:'⚠️ أصناف الطلب ده مش متاحة دلوقتي', cartEmpty:'السلة فاضية', dlv:'🚚 دليفري', take:'🛍️ تيك أواي (هاستلم بنفسي)',
           name:'الاسم', phone:'رقم الموبايل', addr:'العنوان بالتفصيل', notes:'ملاحظات (اختياري)', send:'💬 ابعت الطلب على واتساب',
           sendHint:'هيفتح واتساب برسالة جاهزة فيها طلبك، وانت تدوس إرسال.\nالمحل هيرد عليك بوقت التجهيز وسعر التوصيل.',
           sendHintTake:'هيفتح واتساب برسالة جاهزة فيها طلبك، وانت تدوس إرسال.\nالمحل هيرد عليك بالوقت اللي الطلب هيبقى جاهز فيه.', need:'⚠️ اكتب الاسم ورقم الموبايل', badPhone:'⚠️ رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015', badPhone2:'⚠️ اكتب رقم موبايل صحيح', needAddr:'⚠️ اكتب العنوان', closedNote:'المحل مقفول دلوقتي، وهيرد على طلبك أول ما يفتح.',
@@ -166,7 +196,7 @@
           tomorrow:'tomorrow', dayOff:'Closed', allDay:'24 hours',
           addc:'+ Add to cart', cart:'🛒 Cart', view:'View order', yourOrder:'🛒 Your order', total:'Total', size:'Choose a size', extras:'Add-ons (optional)',
           note:'Note (e.g. no sugar)', addBtn:'Add to cart', added:'✓ Added to cart', inStore:'🪑 I\'m here', delivery:'🚚 Delivery', takeBtn:'🛍️ Takeaway',
-          waiter:'🙋 Show this order to the staff taking orders', clear:'🗑 Empty cart', cartEmpty:'Your cart is empty', dlv:'🚚 Delivery', take:'🛍️ Takeaway (I\'ll pick it up)',
+          waiter:'🙋 Show this order to the staff taking orders', clear:'🗑 Empty cart', taken:'✅ Order taken, clear cart', cfmT:'Was your order taken?', cfmP:'Your cart will be cleared. You can reorder it anytime from «Your past orders».', cfmYes:'Yes, clear cart', cfmNo:'Cancel', bon:'✅ Enjoy your meal!', past:'🕘 Your past orders', again:'🔁 Order again', reAdded:'✓ Order added to your cart', miss:'⚠️ Unavailable now: {x}', missGone:'⚠️ Some items were removed from the menu', noneAv:'⚠️ The items in this order aren\'t available now', cartEmpty:'Your cart is empty', dlv:'🚚 Delivery', take:'🛍️ Takeaway (I\'ll pick it up)',
           name:'Name', phone:'Mobile number', addr:'Full address', notes:'Notes (optional)', send:'💬 Send order on WhatsApp',
           sendHint:'WhatsApp opens with your order ready; just tap send.\nThe place will reply with the preparation time and delivery fee.',
           sendHintTake:'WhatsApp opens with your order ready; just tap send.\nThe place will reply with when your order will be ready.', need:'⚠️ Enter your name and mobile number', badPhone:'⚠️ The mobile number must be 11 digits starting with 010, 011, 012 or 015', badPhone2:'⚠️ Enter a valid mobile number', needAddr:'⚠️ Enter your address', closedNote:'The place is closed now and will reply when it opens.',
@@ -315,15 +345,18 @@
     let bar = document.getElementById('cartBar');
     if (!bar) { bar = document.createElement('div'); bar.id = 'cartBar'; document.body.appendChild(bar); }
     const n = cartCount();
-    bar.classList.toggle('on', n > 0);
-    document.body.classList.toggle('hasCart', n > 0);
-    bar.innerHTML = n ? '<button type="button" onclick="openCart()"><span>' + T[L].cart + '<i>' + n + '</i></span><span>' + T[L].view + ' · ' + esc(price(cartTotal())) + '</span></button>' : '';
+    const ph = !n && getHist().length > 0;
+    bar.classList.toggle('on', n > 0 || ph);
+    bar.classList.toggle('past', ph);
+    document.body.classList.toggle('hasCart', n > 0 || ph);
+    bar.innerHTML = n ? '<button type="button" onclick="openCart()"><span>' + T[L].cart + '<i>' + n + '</i></span><span>' + T[L].view + ' · ' + esc(price(cartTotal())) + '</span></button>'
+      : ph ? '<button type="button" onclick="openCart()"><span>' + T[L].past + '</span></button>' : '';
   }
-  function toast(t) {
+  function toast(t, ms) {
     let el = document.getElementById('toast');
     if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
     el.textContent = t; el.classList.add('on');
-    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1600);
+    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms || 1600);
   }
   function sheet(html) {
     let w = document.getElementById('sheetWrap');
@@ -381,6 +414,83 @@
     openCart();
   }
   function clearCart() { CART = []; saveCart(); paintBar(); closeSheet(); }
+  function cartSig() { return CART.map(l => l.k + 'x' + l.q).join('.').slice(0, 200); }
+  function askTaken() {
+    let c = document.getElementById('cfm');
+    if (!c) {
+      c = document.createElement('div'); c.id = 'cfm';
+      c.addEventListener('click', e => { if (e.target === c) closeCfm(); });
+      document.body.appendChild(c);
+    }
+    c.innerHTML = '<div class="cbox" role="alertdialog" aria-modal="true"><div class="cic">🧾</div><h4>' + T[L].cfmT + '</h4><p>' + T[L].cfmP + '</p>' +
+      '<div class="cbt"><button type="button" class="bigbtn yes" onclick="takenYes()">' + T[L].cfmYes + '</button><button type="button" class="bigbtn sec" onclick="closeCfm()">' + T[L].cfmNo + '</button></div></div>';
+    c.offsetWidth;
+    c.classList.add('on');
+  }
+  function closeCfm() { const c = document.getElementById('cfm'); if (c) c.classList.remove('on'); }
+  function takenYes() {
+    if (CART.length) { track('s', cartSig()); saveHist(); }
+    closeCfm(); clearCart(); toast(T[L].bon, 2200);
+  }
+  function histKey() { return 'hist_' + uname(); }
+  function getHist() {
+    try { const a = JSON.parse(localStorage.getItem(histKey()) || '[]'); return Array.isArray(a) ? a.filter(r => r && Array.isArray(r.l) && r.l.length) : []; } catch (e) { return []; }
+  }
+  function lineSig(ls) { return JSON.stringify(ls.map(l => [l.k, l.s || 0, (l.a || []).join(','), l.q, l.n || ''])); }
+  function saveHist() {
+    if (!CART.length) return;
+    const ls = CART.map(l => ({ k: l.k, s: l.s || 0, a: (l.a || []).slice(), q: l.q, n: l.n || '' }));
+    const sg = lineSig(ls);
+    const a = getHist().filter(r => lineSig(r.l) !== sg);
+    a.unshift({ t: Date.now(), l: ls });
+    try { localStorage.setItem(histKey(), JSON.stringify(a.slice(0, 3))); } catch (e) {}
+  }
+  function okLine(l) {
+    const it = ITEMS[l.k];
+    if (!it || it.available === false) return false;
+    const zs = sizesOf(it);
+    return !zs.length || !!zs[l.s || 0];
+  }
+  function countTxt(n) {
+    if (L !== 'ar') return n + (n === 1 ? ' item' : ' items');
+    return n === 1 ? 'صنف واحد' : n === 2 ? 'صنفين' : n <= 10 ? n + ' أصناف' : n + ' صنف';
+  }
+  function histDate(t) { const d = new Date(t); return d.getDate() + ' ' + T[L].months[d.getMonth()]; }
+  function histHtml() {
+    const a = getHist();
+    if (!a.length) return '';
+    return '<div class="hist"><div class="hh">' + T[L].past + '</div>' + a.map((r, i) => {
+      const ok = r.l.filter(okLine);
+      const names = r.l.filter(l => ITEMS[l.k]).map(l => pick(ITEMS[l.k], 'name'));
+      const cnt = r.l.reduce((t, l) => t + (Number(l.q) || 0), 0);
+      const tot = ok.reduce((t, l) => t + unitOf(l) * l.q, 0);
+      return '<div class="hc"><div class="hm"><b>' + esc(histDate(r.t)) + '</b> · ' + esc(countTxt(cnt)) + '</div>' +
+        '<div class="hn">' + esc(names.join(L === 'ar' ? '، ' : ', ')) + '</div>' +
+        '<div class="hf"><b>' + (ok.length ? esc(price(tot)) : '') + '</b><button type="button" onclick="reorder(' + i + ')"' + (ok.length ? '' : ' disabled') + '>' + T[L].again + '</button></div></div>';
+    }).join('') + '</div>';
+  }
+  function reorder(i) {
+    const r = getHist()[i];
+    if (!r) return;
+    const miss = [];
+    let gone = false, added = 0;
+    r.l.forEach(l => {
+      const it = ITEMS[l.k];
+      if (!it) { gone = true; return; }
+      if (!okLine(l)) { miss.push(pick(it, 'name')); return; }
+      const ads = addonsOf(it);
+      const nl = { k: l.k, s: l.s || 0, a: (l.a || []).filter(x => ads[x]), q: Math.max(1, Math.min(50, Number(l.q) || 1)), n: l.n || '' };
+      const same = CART.find(x => x.k === nl.k && x.s === nl.s && String(x.a) === String(nl.a) && (x.n || '') === nl.n);
+      if (same) same.q += nl.q; else CART.push(nl);
+      track('a', nl.k);
+      added++;
+    });
+    if (!added) return toast(T[L].noneAv, 2600);
+    saveCart(); paintBar(); openCart();
+    if (miss.length) toast(T[L].miss.replace('{x}', miss.join(L === 'ar' ? '، ' : ', ')), 3200);
+    else if (gone) toast(T[L].missGone, 3200);
+    else toast(T[L].reAdded);
+  }
   function waNum() { const i = D.info || {}; return intl(i.whatsapp) || intl(i.phone) || ''; }
   function keepForm() {
     const g = id => { const e = document.getElementById(id); return e ? e.value : null; };
@@ -394,7 +504,7 @@
     const wa = waNum();
     if (!wa) MODE = 'in';
     let h = '<h3><span>' + T[L].yourOrder + '</span><button type="button" onclick="closeSheet()">×</button></h3>';
-    if (!CART.length) return sheet(h + '<div class="hint">' + T[L].cartEmpty + '</div>');
+    if (!CART.length) return sheet(h + '<div class="hint">' + T[L].cartEmpty + '</div>' + histHtml());
     h += CART.map((l, i) => '<div class="line"><div class="nm">' + esc(lineName(l)) + (l.n ? '<small>📝 ' + esc(l.n) + '</small>' : '') + '</div>' +
       '<div class="qty"><button type="button" onclick="setQ(' + i + ',-1)">−</button><span>' + l.q + '</span><button type="button" onclick="setQ(' + i + ',1)">+</button></div>' +
       '<div class="lp">' + esc(price(unitOf(l) * l.q)) + '</div></div>').join('');
@@ -402,10 +512,12 @@
     if (wa) h += '<div class="mode">' + [['in', 'inStore'], ['dlv', 'delivery'], ['take', 'takeBtn']].map(([m, t]) =>
       '<button type="button"' + (MODE === m ? ' class="on"' : '') + ' onclick="setMode(\'' + m + '\')">' + T[L][t] + '</button>').join('') + '</div>';
     if (MODE === 'in') {
-      track('s', CART.map(l => l.k + 'x' + l.q).join('.').slice(0, 200));
       h += '<div class="waiter">' + T[L].waiter + '</div>';
-      h += '<div class="show">' + CART.map(l => esc(l.q + ' × ' + lineName(l)) + (l.n ? '<small>📝 ' + esc(l.n) + '</small>' : '')).join('<br>') + '</div>';
-      h += '<button type="button" class="bigbtn sec" onclick="clearCart()">' + T[L].clear + '</button>';
+      h += '<div class="show">' + CART.map(l => {
+        const nm = lineName(l), ar = lineName(l, 'ar');
+        return '<div class="sl"><b>' + l.q + ' ×</b> ' + esc(nm) + (L !== 'ar' && ar && ar !== nm ? '<span class="ar">' + esc(ar) + '</span>' : '') + (l.n ? '<small>📝 ' + esc(l.n) + '</small>' : '') + '</div>';
+      }).join('') + '<div class="stot"><span>' + T[L].total + '</span><b>' + esc(price(cartTotal())) + '</b></div></div>';
+      h += '<button type="button" class="bigbtn done" onclick="askTaken()">' + T[L].taken + '</button>';
     } else {
       const ty = MODE;
       const st = hoursState((D.info || {}).hours);
@@ -417,6 +529,7 @@
            '<button type="button" class="bigbtn wa" onclick="sendWa()">' + T[L].send + '</button>' +
            '<div class="hint" style="white-space:pre-line">' + T[L][ty === 'take' ? 'sendHintTake' : 'sendHint'] + '</div>';
     }
+    h += histHtml();
     sheet(h);
     const f = formVal();
     [['cName', 'cName'], ['cPhone', 'cPhone'], ['cAddr', 'cAddr'], ['cNotes', 'cNotes']].forEach(([id, k]) => { const e = document.getElementById(id); if (e && f[k]) e.value = f[k]; });
@@ -440,6 +553,7 @@
     lines.push(sep, '💰 *الإجمالي: ' + priceAr(cartTotal()) + '*');
     if (ty === 'dlv' && v('cNotes')) lines.push('📝 ملاحظات: ' + v('cNotes'));
     track(ty === 'take' ? 'wt' : 'wd');
+    saveHist();
     location.href = 'https://wa.me/' + waNum() + '?text=' + encodeURIComponent(lines.join('\n'));
   }
 
@@ -511,7 +625,7 @@
 
     const i = D.info || {};
     const secs = (D.sections || []).filter(s => (s.items || []).length);
-    let h = '<button class="lang" onclick="L = L === \'ar\' ? \'en\' : \'ar\'; render()">' + T[L].lang + '</button>';
+    let h = '<button class="lang" onclick="setLang(L === \'ar\' ? \'en\' : \'ar\')">' + T[L].lang + '</button>';
     h += '<div class="cover"' + (i.cover ? ' style="background-image:url(\'' + img(i.cover, 1200) + '\')"' : '') + '></div>';
     h += '<div class="head">' +
          (i.logo ? '<div class="logo" style="background-image:url(\'' + img(i.logo, 300) + '\')"></div>' : '<div class="logo">🍽️</div>') +
