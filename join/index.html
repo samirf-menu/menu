@@ -520,6 +520,8 @@
 
   const API = 'https://script.google.com/macros/s/AKfycbwHGxc1jhd85FVX73Fie7hGhHadM6OGVMsZ04pLUx4xaEJ8v4t4mKZzlngMTqZ-L2r6/exec';
   const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k) || ''; if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) { return ''; } };
+  const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { return ''; } };
+  let DTK = ls('dtk');
   let IDT = ss('idt'), SESS = ss('sess'), CID = '674602175886-0u0u25net82nk02o5ds8qpb71n7p6g3d.apps.googleusercontent.com', gsiInit = false, waiters = [];
   function tokExp(t) {
     try { const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(atob(p + '==='.slice((p.length + 3) % 4))).exp * 1000; }
@@ -586,7 +588,7 @@
   }
   function signOut() {
     try { google.accounts.id.disableAutoSelect(); } catch (e) {}
-    ss('idt', ''); ss('sess', '');
+    ss('idt', ''); ss('sess', ''); ls('dtk', ''); DTK = '';
     location.reload();
   }
   const ACTIONS = {
@@ -608,7 +610,7 @@
   async function run(fn, ...args) {
     const [action, data] = ACTIONS[fn](...args);
     for (let attempt = 0; attempt < 2; attempt++) {
-      if (!tokOk()) {
+      if (!tokOk() && !DTK) {
         await reauth();
         if (ST && ST.email && tokEmail(IDT) && tokEmail(IDT) !== String(ST.email).toLowerCase()) {
           IDT = ''; ss('idt', '');
@@ -618,17 +620,18 @@
       let out;
       try {
         const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, idToken: IDT, data: Object.assign({ sess: SESS }, data) }) });
+          body: JSON.stringify({ action, idToken: tokOk() ? IDT : '', devTok: tokOk() ? '' : DTK, data: Object.assign({ sess: SESS }, data) }) });
         out = await r.json();
       } catch (e) { throw new Error('السيرفر مش بيرد، جرّب تاني.'); }
       if (!out || !out.ok) {
         const m = (out && out.error) || 'حصلت مشكلة.';
-        if (attempt === 0 && /تسجيل الدخول انتهى|لازم تسجل دخول/.test(m)) { IDT = ''; ss('idt', ''); continue; }
+        if (attempt === 0 && /تسجيل الدخول انتهى|لازم تسجل دخول/.test(m)) { IDT = ''; ss('idt', ''); DTK = ''; ls('dtk', ''); continue; }
 
         if (attempt === 0 && /الجلسة انتهت/.test(m) && MENU && fn !== 'verifyPin' && (await pinAgain())) continue;
         throw new Error(m);
       }
       if (out.sess) { SESS = out.sess; ss('sess', SESS); }
+      if (out.dev) { DTK = out.dev; ls('dtk', DTK); }
       if (fn === 'forgotPin') { SESS = ''; ss('sess', ''); }
       return fn === 'translate' ? out.text : out;
     }
@@ -718,7 +721,7 @@
   async function start() {
     applyStatic();
     show('v-loading');
-    if (!tokOk()) {
+    if (!tokOk() && !DTK) {
       show('v-signin');
       if (IN_APP) $('iab-hint').classList.remove('hide');
       try { await signIn($('gsi-btn')); } catch (e) { return msgErr(e); }
