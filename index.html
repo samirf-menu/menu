@@ -48,6 +48,8 @@
   .sizes { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
   .sizes span { border:1px solid var(--line); border-radius:8px; padding:2px 8px; font-size:12px; background:var(--bg); }
   .sizes span b { color:var(--acc); font-size:12px; }
+  .sizes span s { color:var(--muted); font-size:11px; margin-inline-start:5px; }
+  .opt s { color:var(--muted); font-size:12px; margin-inline-start:6px; font-weight:normal; }
   .addons { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.7; }
   .addons i { font-style:normal; color:var(--acc); font-weight:bold; }
   .until { font-size:11px; color:#dc2626; margin-top:4px; }
@@ -281,7 +283,7 @@
     const zs = sizesOf(it), ads = addonsOf(it);
     let pr;
     if (zs.length) {
-      pr = '<div class="sizes">' + zs.map(z => '<span>' + esc(pick(z, 'name')) + ' <b>' + esc(price(after(z.price, dc))) + '</b></span>').join('') + '</div>';
+      pr = '<div class="sizes">' + zs.map(z => '<span>' + esc(pick(z, 'name')) + ' <b>' + esc(price(after(z.price, dc))) + '</b>' + (dc ? '<s>' + esc(price(z.price)) + '</s>' : '') + '</span>').join('') + '</div>';
     } else {
       pr = '<span class="price">' + esc(price(after(it.price, dc))) + (dc ? '<span class="old">' + esc(price(it.price)) + '</span>' : '') + '</span>';
     }
@@ -386,7 +388,7 @@
     const nEl = document.getElementById('pkNote'), note = nEl ? nEl.value : (SH.n || '');
     let h = '<h3><span>' + esc(pick(it, 'name')) + '</span><button type="button" onclick="closeSheet()">×</button></h3>';
     if (zs.length) h += '<div class="lbl">' + T[L].size + '</div>' + zs.map((z, i) =>
-      '<label class="opt' + (SH.s === i ? ' on' : '') + '"><span><input type="radio" name="pz"' + (SH.s === i ? ' checked' : '') + ' onchange="SH.s=' + i + ';paintPick()">' + esc(pick(z, 'name')) + '</span><span>' + esc(price(after(z.price, d))) + '</span></label>').join('');
+      '<label class="opt' + (SH.s === i ? ' on' : '') + '"><span><input type="radio" name="pz"' + (SH.s === i ? ' checked' : '') + ' onchange="SH.s=' + i + ';paintPick()">' + esc(pick(z, 'name')) + '</span><span>' + esc(price(after(z.price, d))) + (d ? '<s>' + esc(price(z.price)) + '</s>' : '') + '</span></label>').join('');
     if (ads.length) h += '<div class="lbl">' + T[L].extras + '</div>' + ads.map((a, i) => {
       const on = SH.a.indexOf(i) !== -1;
       return '<label class="opt' + (on ? ' on' : '') + '"><span><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="togA(' + i + ')">' + esc(pick(a, 'name')) + '</span><span dir="ltr">' + (num(a.price) ? '+' + esc(Number(a.price).toLocaleString('en-US')) : '') + '</span></label>';
