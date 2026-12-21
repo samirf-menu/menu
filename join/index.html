@@ -1500,9 +1500,11 @@
   const UI = {
     ar: { note: 'مساعدة', title: 'مساعد المنصة 🤖', ph: 'اكتب سؤالك…', send: 'إرسال',
       hi: 'أهلاً بيك 👋 أنا مساعد المنصة.\nاسألني عن أي حاجة في **التسجيل** أو **لوحة التحكم**: إزاي تضيف أصناف وصور، والترجمة، والألوان، والباركود، والرقم السري… أو اختار من تحت 👇',
+      hiDash: 'أهلاً بيك 👋 أنا مساعد المنصة.\nاسألني عن أي حاجة في **لوحة التحكم**: الأصناف والصور، والأحجام والعروض، ومواعيد العمل، والطلبات، والإحصائيات… أو اختار من تحت 👇',
       unsure: 'مش متأكد إني فهمت سؤالك 🤔\nجرّب تكتبه بكلمات تانية، أو اختار من الاختيارات اللي تحت. ولو محتاج حد يساعدك، رد على أي إيميل جالك من المنصة.' },
     en: { note: 'Help', title: 'Platform assistant 🤖', ph: 'Type your question…', send: 'Send',
       hi: 'Hi 👋 I\'m the platform assistant.\nAsk me anything about **signing up** or the **dashboard**: adding items and photos, translation, colors, the QR code, your PIN… or pick from below 👇',
+      hiDash: 'Hi 👋 I\'m the platform assistant.\nAsk me anything about the **dashboard**: items and photos, sizes and offers, working hours, orders, statistics… or pick from below 👇',
       unsure: 'I\'m not sure I understood 🤔\nTry rephrasing, or pick one of the options below. If you need a person, reply to any email you got from the platform.' }
   };
   const u = k => (UI[L] || UI.ar)[k];
@@ -1517,7 +1519,8 @@
     save: [{ ar: '💾 احفظ دلوقتي', en: '💾 Save now' }, () => dirty && save()],
     pin: [{ ar: '🔒 غيّر الرقم السري', en: '🔒 Change PIN' }, () => MENU && show('v-pinchange')],
     mgrs: [{ ar: '👥 افتح المديرين', en: '👥 Open managers' }, () => MENU && ST && ST.role !== 'manager' && openMgrs()],
-    forgot: [{ ar: '📧 ابعتلي لينك إعادة التعيين', en: '📧 Send me a reset link' }, () => forgotPin()]
+    forgot: [{ ar: '📧 ابعتلي لينك إعادة التعيين', en: '📧 Send me a reset link' }, () => forgotPin()],
+    stats: [{ ar: '📊 افتح الإحصائيات', en: '📊 Open statistics' }, () => MENU && openStats()]
   };
   function goDash(t) { if (!MENU) return; show('v-dash'); tab(t); if (innerWidth < 700) toggle(false); }
 
@@ -1630,6 +1633,21 @@
     { id: 'app', q: { ar: 'فيه تطبيق؟', en: 'Is there an app?' }, kw: ['تطبيق', 'ابلكيشن', 'app', 'الشاشه الرئيسيه', 'ايقونه', 'اندرويد', 'ايفون', 'android', 'iphone', 'home screen'],
       a: { ar: 'تقدر تخلي لوحة التحكم زي التطبيق على موبايلك:\n1) افتح لينك لوحة التحكم من **كروم**.\n2) دوس **⋮** فوق.\n3) اختار **إضافة إلى الشاشة الرئيسية**.\nوهيظهرلك أيقونة تفتح منها على طول.',
            en: 'You can use the dashboard like an app on your phone:\n1) Open the dashboard link in **Chrome**.\n2) Tap **⋮** at the top.\n3) Choose **Add to Home screen**.\nYou\'ll get an icon to open it directly.' }, rel: ['browser'] },
+    { id: 'sizes', q: { ar: 'أحجام وإضافات', en: 'Sizes and add-ons' }, kw: ['حجم', 'احجام', 'صغير', 'وسط', 'كبير', 'اضافه', 'اضافات', 'زياده', 'جبنه زياده', 'size', 'sizes', 'small', 'medium', 'large', 'addon', 'addons', 'extra', 'extras'],
+      a: { ar: 'افتح الصنف بـ ✏️ وانزل تحت:\n• **📏 الأحجام:** دوس **+ ضيف حجم**، واكتب اسم الحجم (صغير / وسط / كبير) وسعره. لو الصنف ليه سعر واحد، سيب الأحجام فاضية.\n• **➕ الإضافات:** دوس **+ ضيف إضافة**، واكتب اسمها (جبنة زيادة، صوص…) وسعرها الزيادة.\nالزبون بيختار الحجم والإضافات وهو بيضيف للسلة، والحساب بيتعمل لوحده. دوس **تمام** وبعدين **💾 حفظ التعديلات**.',
+           en: 'Open the item with ✏️ and scroll down:\n• **📏 Sizes:** tap **+ Add size**, then type the size name (small / medium / large) and its price. If the item has one price, leave sizes empty.\n• **➕ Add-ons:** tap **+ Add add-on**, then type its name (extra cheese, sauce…) and its extra price.\nCustomers pick the size and add-ons when adding to the cart, and the total is calculated automatically. Tap **Done** then **💾 Save changes**.' }, rel: ['offers', 'item'], act: ['menu'] },
+    { id: 'offers', q: { ar: 'أعمل عرض أو خصم', en: 'Make an offer or discount' }, kw: ['عرض', 'عروض', 'خصم', 'تخفيض', 'اوفر', 'نسبه', 'offer', 'offers', 'discount', 'sale', 'promo'],
+      a: { ar: 'افتح الصنف بـ ✏️، وفي **🔥 عرض / خصم** اكتب:\n• **نسبة الخصم ٪**، والسعر الجديد بيتحسب لوحده على كل الأحجام.\n• **لحد يوم** (اختياري): لما اليوم ده يعدّي، العرض بيختفي لوحده.\nالصنف بيظهر في قسم **«🔥 العروض»** في أول المنيو، والسعر القديم مشطوب جنب الجديد. دوس **تمام** وبعدين **💾 حفظ التعديلات**.',
+           en: 'Open the item with ✏️, and under **🔥 Offer / discount** enter:\n• **Discount %**: the new price is calculated automatically for all sizes.\n• **Until** (optional): when that day passes, the offer disappears by itself.\nThe item shows in the **"🔥 Offers"** section at the top of the menu, with the old price crossed out. Tap **Done** then **💾 Save changes**.' }, rel: ['sizes', 'today'], act: ['menu'] },
+    { id: 'hours', q: { ar: 'مواعيد العمل', en: 'Working hours' }, kw: ['مواعيد', 'ميعاد', 'ساعات', 'بيفتح', 'بيقفل', 'مفتوح', 'مقفول', 'اجازه', '24 ساعه', 'hours', 'open', 'closed', 'opening', 'schedule'],
+      a: { ar: 'روح لـ **🏪 بيانات المحل** وانزل لـ **🕒 مواعيد العمل**:\n• علّم على **اعرض مواعيد العمل في المنيو**.\n• لكل يوم: علّم عليه لو شغال، واكتب الفتح والقفل. لو بتقفل بعد نص الليل اكتبه عادي (مثلاً من 9:00 ص لـ 2:00 ص).\n• **نسخ مواعيد السبت لكل الأيام** لو المواعيد واحدة، أو **٢٤ ساعة كل يوم**.\nالمنيو بيعرض للزبون **«🟢 مفتوح دلوقتي»** أو **«🔴 مقفول»** لوحده. وحتى وانت مقفول، الزبون يقدر يبعت طلب واتساب وترد عليه لما تفتح.',
+           en: 'Go to **🏪 Business info** and scroll to **🕒 Working hours**:\n• Tick **Show working hours on the menu**.\n• For each day: tick it if you\'re open, and set opening and closing times. If you close after midnight, just enter it (e.g. 9:00 AM to 2:00 AM).\n• Use **Copy Saturday\'s hours to all days** if they\'re the same, or **24 hours every day**.\nThe menu shows customers **"🟢 Open now"** or **"🔴 Closed now"** automatically. Even when you\'re closed, customers can still send a WhatsApp order and you reply when you open.' }, rel: ['info', 'orders'], act: ['info'] },
+    { id: 'orders', q: { ar: 'الطلبات بتوصلني إزاي؟', en: 'How do orders reach me?' }, kw: ['طلب', 'طلبات', 'اوردر', 'سله', 'واتساب', 'دليفري', 'توصيل', 'تيك اواي', 'جوه محل', 'ويتر', 'order', 'orders', 'cart', 'whatsapp', 'delivery', 'takeaway', 'waiter'],
+      a: { ar: 'الزبون بيضيف الأصناف للسلة، والحساب بيتعمل لوحده، وبعدين بيختار:\n• **🪑 أنا في المحل:** بيورّي الطلب على موبايله للي بياخد الأوردر، ولما الطلب يتاخد بيدوس **«الطلب اتاخد، احذف السلة»**.\n• **🚚 دليفري:** بيكتب اسمه ورقمه وعنوانه، والطلب يوصلك **على الواتساب** مترتب بالأصناف والإجمالي.\n• **🛍️ تيك أواي:** بيكتب اسمه ورقمه، والطلب يوصلك على الواتساب.\nالطلبات بتروح على رقم **الواتساب** اللي في بيانات المحل، ومن غير أي عمولة. وانت بترد على الزبون بوقت التجهيز وسعر التوصيل.',
+           en: 'Customers add items to the cart (the total is calculated automatically), then choose:\n• **🪑 I\'m here:** they show the order on their phone to the staff, then tap **"Order taken, clear cart"**.\n• **🚚 Delivery:** they enter their name, number and address, and the order reaches you **on WhatsApp**, listed with items and total.\n• **🛍️ Takeaway:** they enter their name and number, and the order reaches you on WhatsApp.\nOrders go to the **WhatsApp** number in your business info, with no commission. You reply with the preparation time and delivery fee.' }, rel: ['info', 'stats'], act: ['info'] },
+    { id: 'stats', q: { ar: 'الإحصائيات بتقول إيه؟', en: 'What do the statistics show?' }, kw: ['احصائيات', 'احصائيه', 'ارقام', 'زوار', 'زيارات', 'فتحوا', 'اكتر صنف', 'اكتر وقت', 'تقرير', 'stats', 'statistics', 'analytics', 'visits', 'views', 'report'],
+      a: { ar: 'الإحصائيات بتعرّفك:\n• **👀 فتحوا المنيو:** كام زبون فتح المنيو (الزبون بيتحسب مرة واحدة في اليوم).\n• **🛒 ضافوا للسلة:** كام مرة أصناف اتضافت.\n• **💬 طلبات واتساب:** دليفري وتيك أواي.\n• **🪑 طلبات جوه المحل:** الزباين اللي دوسوا «الطلب اتاخد».\n• **🔥 أكتر الأصناف** اللي بتتضاف للسلة، و**أكتر وقت** الناس بتفتح فيه المنيو.\nتقدر تختار **النهارده** أو **٧ أيام** أو **٣٠ يوم**. الأرقام بتتحدث كل شوية، فممكن تتأخر دقايق.',
+           en: 'Statistics show you:\n• **👀 Menu opens:** how many customers opened the menu (each counted once a day).\n• **🛒 Added to cart:** how many times items were added.\n• **💬 WhatsApp orders:** delivery and takeaway.\n• **🪑 In-store orders:** customers who tapped "Order taken".\n• **🔥 Top items** added to the cart, and the **busiest time** people open the menu.\nPick **Today**, **7 days** or **30 days**. Numbers update every few minutes, so they may lag a little.' }, rel: ['orders', 'offers'], act: ['stats'] },
     { id: 'account', q: { ar: 'أغيّر الإيميل أو ألغي', en: 'Change email or cancel' }, kw: ['اغير الايميل', 'ايميل تاني', 'الغي', 'الغاء', 'اقفل الحساب', 'امسح الحساب', 'فرع', 'فروع', 'منيو تاني', 'cancel', 'delete account', 'branch', 'change email'],
       a: { ar: 'كل إيميل ليه **منيو واحد بس**.\n• عشان تغيّر الإيميل، أو تلغي الحساب، أو تعمل منيو لفرع تاني، رد على أي إيميل جالك من المنصة وهنساعدك.',
            en: 'Each email has **one menu only**.\n• To change your email, cancel your account, or create a menu for another branch, reply to any email from the platform and we\'ll help.' }, rel: [] },
@@ -1660,7 +1678,7 @@
     (ids || []).forEach(id => {
       const a = ACT[id]; if (!a) return;
       if ((id === 'openMenu' || id === 'sticker' || id === 'copy') && !(ST && ST.menuUrl)) return;
-      if ((id === 'info' || id === 'menu' || id === 'addSec' || id === 'save' || id === 'pin') && !MENU) return;
+      if ((id === 'info' || id === 'menu' || id === 'addSec' || id === 'save' || id === 'pin' || id === 'stats') && !MENU) return;
       if (id === 'forgot' && !(ST && ST.status === 'accepted' && ST.hasPin && !MENU)) return;
       const b = document.createElement('button'); b.type = 'button'; b.textContent = tr(a[0]); b.onclick = a[1]; w.appendChild(b);
     });
@@ -1685,7 +1703,9 @@
     reg: ['reg', 'fields', 'fees', 'after', 'gmail', 'unverified'],
     wait: ['after', 'spam', 'fees', 'rejected'],
     pin: ['pinwhat', 'forgot', 'session'],
-    dash: ['item', 'section', 'photo', 'translate', 'today', 'review', 'colors', 'link', 'save', 'assistant'],
+    dash: ['item', 'sizes', 'offers', 'hours', 'orders', 'stats', 'photo', 'translate', 'colors', 'link'],
+    stats: ['stats', 'orders', 'offers', 'today'],
+    mgrs: ['managers', 'pinchange', 'session'],
     other: ['browser', 'what', 'reg']
   };
   let mode = 'other';
@@ -1701,7 +1721,7 @@
     chips();
   }
   window.helpView = function (v) {
-    mode = v === 'v-register' ? 'reg' : v === 'v-msg' ? 'wait' : (v === 'v-pin' || v === 'v-pinset' || v === 'v-pinchange') ? 'pin' : v === 'v-dash' ? 'dash' : 'other';
+    mode = v === 'v-register' ? 'reg' : v === 'v-msg' ? 'wait' : (v === 'v-pin' || v === 'v-pinset' || v === 'v-pinchange') ? 'pin' : v === 'v-dash' ? 'dash' : v === 'v-stats' ? 'stats' : v === 'v-mgrs' ? 'mgrs' : MENU ? 'dash' : 'other';
     chips();
   };
   window.helpLang = function () {
@@ -1710,7 +1730,7 @@
   };
 
   let greetedLang = '';
-  function greet() { add(u('hi'), 'bot'); greetedLang = L; }
+  function greet() { add(u(MENU ? 'hiDash' : 'hi'), 'bot'); greetedLang = L; }
   function toggle(open) {
     const p = H('hPanel'), o = open == null ? !p.classList.contains('open') : open;
     p.classList.toggle('open', o);
