@@ -1737,7 +1737,7 @@
     const p = H('hPanel'), o = open == null ? !p.classList.contains('open') : open;
     p.classList.toggle('open', o);
     if (o && !greetedLang) greet();
-    if (o) { labels(); setTimeout(() => H('hInput').focus(), 50); }
+    if (o) { labels(); if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) setTimeout(() => H('hInput').focus(), 50); }
   }
   H('hBtn').onclick = () => toggle();
   H('hClose').onclick = () => toggle(false);
